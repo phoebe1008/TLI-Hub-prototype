@@ -189,6 +189,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .empty-state p{font-size:12.5px;margin:0;}
 .ww-embed-wrap{position:relative;width:100%;padding-top:56%;border:1px solid var(--c-border);border-radius:var(--radius-sm);overflow:hidden;background:var(--c-bg);}
 .ww-embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+/* 20261130 使用者指示：線上測驗頁的作答畫面與教室頁測驗共用同一個滿版版面（html.qfs）；教室頁以嵌入模式開啟本頁，一直是滿版 */
+.qfs-hd{display:none}html.qfs .qfs-hd{display:flex;position:sticky;top:0;z-index:60;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--c-border)}.qfs-hd .t{display:flex;flex-direction:column;min-width:0}.qfs-hd .t b{font-size:15px;overflow-wrap:anywhere}.qfs-hd .t span{font-size:12px;color:var(--c-muted)}.qfs-hd .btn{flex:none}
+html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qfs .nav-segment,html.qfs #pageTabs,html.qfs #courseSubTabs,html.qfs .back-list-btn,html.qfs .tli-idle-badge,html.qfs-embed a[href*="m20_transcripts"]{display:none!important}html.qfs .app.has-side .content{margin-left:auto!important}html.qfs .content{padding-top:18px!important;margin:0 auto!important;max-width:960px}
 .badge-ww{background:#FCEBDC;color:#9A4A0F;}
 
 /* ---------- 次層切換（segment，跨頁導覽） ---------- */
@@ -206,6 +209,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
+<!-- 20261130 滿版測驗上方列（線上測驗頁與教室頁共用）：測驗名稱＋關閉 -->
+<div class="qfs-hd" id="qfsHd"><div class="t"><b id="qfsTitle"></b><span id="qfsSub"></span></div><button type="button" class="btn btn-outline btn-sm" id="qfsClose" onclick="qfsClose()">✕ 關閉</button></div>
 <div class="app has-side">
   <nav class="side-nav" data-i18n-aria-label="member.nav.aria" aria-label="主導覽">
     <div class="side-brand"><a href="../公開網站/p01_home.html" data-i18n-aria-label="member.logoAria" aria-label="TLI 官網"><img src="../assets/tli-logo.svg" alt="TLI"><span class="cobrand-x" aria-hidden="true">×</span><span class="cobrand-name">CONNECT</span></a></div>
@@ -361,8 +366,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
           <p class="muted small" style="margin-top:6px;" id="resultRate"></p>
           <span class="badge badge-ok" id="resultLevel"></span>
         </div>
+        <!-- 20261126 使用者指示：移除「四技能小結」，改為個人表現與全體平均比較（花費時間、正確率） -->
         <div class="divider"></div>
-        <div class="small muted" style="font-weight:700;" data-i18n="m11.skillSummary">四技能小結</div>
         <div id="resultSkills"></div>
       </div>
 
@@ -408,6 +413,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script src="../assets/_i18n_dict_member.js"></script>
 <script src="../assets/_i18n_dict_ja.js"></script>
 <script src="../assets/_i18n_dict_de.js"></script>
+<script src="_project_learning.js"></script>
 <script src="../assets/_i18n.js"></script>
 
 <div class="sheet-overlay hidden" id="submitConfirmOverlay" onclick="if(event.target===this) closeSubmitConfirm()">
@@ -493,7 +499,42 @@ var STAGE_EXAMS = {
   s7:{id:'s7', kind:'stage', src:'tli', range:'第 1–12 課', status:'absent', title:'發音基礎 20 講・第 1–12 課階段考', course:'發音基礎 20 講', level:'Lv.5', required:false, passScore:70, cert:true, due:'2026-09-30', attempts:0}
 };
 Object.keys(STAGE_EXAMS).forEach(function(k){ COURSE_ASSESSMENTS[k]=STAGE_EXAMS[k]; });
+/* 20261126：專案合作學員的實體課單元測驗（教室頁「開始測驗」→ ?type=course&course=qz_w02）。題目讀共用主檔 onsiteQuizQuestions（W02 為使用者提供的 5 題；W03 尚未提供題目，沿用示範題） */
+var BASE_QUESTIONS = QUESTIONS;
+(function(){
+  if(!window.TLI_PL || TLI_PL.me().mode!=='project') return;
+  var u = TLI_PL.me(), QB = TLI_MASTERS.onsiteQuizQuestions || {};
+  /* 20261126：「線上測驗」獨立成選單後，專案合作學員只列自己班級的測驗；原本的示範測驗（一般學員的一對一、商務華語等課程）不顯示 */
+  Object.keys(COURSE_ASSESSMENTS).forEach(function(k){ delete COURSE_ASSESSMENTS[k]; });
+  Object.keys(STAGE_EXAMS).forEach(function(k){ delete STAGE_EXAMS[k]; });
+  /* 20261130 使用者指示：教室頁改接實體課「職場與生活華語（一）」，單元測驗改讀該課程第 n 單元掛的測驗（TLI_PL.classUnitQuiz） */
+  for(var n = 1; n <= (TLI_PL.CLASS_N || 20); n++){
+    var q = TLI_PL.classUnitQuiz(n), p = TLI_PL.classPlan(n); if(!q || COURSE_ASSESSMENTS[q.id]) continue; var st = TLI_PL.unitQuizState(u.rid, n) || {done:false};
+    var qs = (QB[q.id] || []).map(function(x){ return {type:'single', skill:'讀', text:x.text+'\n'+x.pinyin, options:x.options, answer:x.answer, explain:x.en}; });
+    COURSE_ASSESSMENTS[q.id] = {id:q.id, status: st.done ? (st.score >= 60 ? 'passed' : 'failed') : 'pending', /* 未達門檻列為未及格 */ title:q.name, course:u.className+'・第 '+n+' 堂', level:p ? p.lv : '', required:false, timeLimit:5, /* 同 a22 測驗管理設定（限時 5 分鐘） */
+      onsite:true, n:n, retake: q.retake !== false, spent: st.done ? st.spent : null, attempts: st.done ? (st.attempts || 1) : 0, doneDate: st.done ? st.date : undefined, score: st.done ? st.score : undefined, due: st.date ? TLI_PL.addDays(st.date, 7) : '', questions: qs.length ? qs : null};
+  }
+})();
 /* 隨堂考／單元考：依名稱歸類，達標門檻預設 60 分，期中複習類為 70 分 */
+/* 20261126 嵌入模式（?embed=1）：教室頁「開始測驗」用滿版視窗開啟本頁作答（使用者指示，避免上課測驗到一半跳到「線上測驗」頁）。
+   隱藏選單、上方列、分頁與返回鈕；「回列表」改為通知教室頁關閉視窗；開始作答、交卷都通知教室頁。 */
+var EMBED = new URLSearchParams(location.search).get('embed')==='1';
+if(EMBED){ document.documentElement.classList.add('qfs','qfs-embed'); } /* 20261130：隱藏規則改寫在 <style> 的 html.qfs（與線上測驗頁滿版共用） */
+function embedPost(m){ if(EMBED && window.parent!==window){ try{ m.tliQuiz=1; window.parent.postMessage(m,'*'); }catch(e){} } }
+/* 20261130 使用者指示：線上測驗頁的作答畫面改成滿版，與教室頁測驗共用同一個版面。開始作答、查看結果時切成滿版；按「關閉」、Esc 或「回列表」恢復。
+   作答中關閉會先確認（原本在教室頁，改由本頁處理，教室頁與線上測驗頁一致）。 */
+var qfsName='';
+function qfsOn(name){ qfsName=name||''; document.documentElement.classList.add('qfs'); renderQfsHd(); }
+function qfsOff(){ if(!EMBED) document.documentElement.classList.remove('qfs'); }
+function renderQfsHd(){ var T=TLI_I18N.t, t=document.getElementById('qfsTitle'); if(!t) return;
+  t.textContent = qfsName ? NM(qfsName) : '';
+  document.getElementById('qfsSub').textContent = EMBED ? T('交卷或關閉後會回到教室頁',{en:'You will return to the classroom after submitting or closing',ja:'提出または閉じると教室ページに戻ります'}) : T('交卷或關閉後會回到測驗列表',{en:'You will return to the quiz list after submitting or closing',ja:'提出または閉じるとテスト一覧に戻ります'});
+  document.getElementById('qfsClose').textContent = '✕ ' + T('關閉',{en:'Close',ja:'閉じる'}); }
+function qfsClose(){
+  var answering = !!(aState && aState.timerId && !document.getElementById('view-answer').classList.contains('hidden'));
+  if(answering && !confirm(TLI_I18N.t('測驗還沒交卷，關閉後本次作答不會保留。確定要關閉嗎？',{en:'You have not submitted. Your answers will be lost. Close anyway?',ja:'まだ提出していません。閉じると今回の解答は保存されません。閉じてもよろしいですか？'}))) return;
+  backToQuizList(); }
+document.addEventListener('keydown', function(e){ if(e.key!=='Escape' || !document.documentElement.classList.contains('qfs')) return; if(document.querySelector('.sheet-overlay:not(.hidden)')) return; qfsClose(); }, true);
 Object.keys(COURSE_ASSESSMENTS).forEach(function(k){
   var a=COURSE_ASSESSMENTS[k]; if(a.kind) return;
   a.kind = /隨堂/.test(a.title) ? 'quiz' : 'unit';
@@ -533,14 +574,13 @@ function renderCourseList(){
   var all=Object.keys(COURSE_ASSESSMENTS).map(function(k){return COURSE_ASSESSMENTS[k];}).filter(function(a){
     return !isStageKind(a) && (!qv || (a.title+' '+a.course).toLowerCase().indexOf(qv)>-1);
   });
-  var pend = all.filter(function(a){return a.status==='pending'||a.status==='failed';})
+  /* 20261130 使用者指示：「待完成」只放沒考過的；考過但不及格的放「已完成」（標未及格） */
+  var pend = all.filter(function(a){return a.status==='pending';})
     .sort(function(a,b){
-      if(a.status==='failed'&&b.status!=='failed') return -1;
-      if(a.status!=='failed'&&b.status==='failed') return 1;
       if(sortBy==='name') return a.title.localeCompare(b.title,'zh-Hant');
       return new Date(a.due||a.doneDate) - new Date(b.due||b.doneDate);
     });
-  var done = all.filter(function(a){return a.status==='passed';})
+  var done = all.filter(function(a){return a.status==='passed'||a.status==='failed';})
     .sort(function(a,b){
       if(sortBy==='score') return (b.score||0)-(a.score||0);
       if(sortBy==='name') return a.title.localeCompare(b.title,'zh-Hant');
@@ -590,7 +630,7 @@ function srcBadge(a){ return a.source==='wordwall' ? ' <span class="badge badge-
 function pendingCardHtml(a){
   var isRetake = a.status==='failed';
   var descText = a.source==='wordwall' ? TLI_I18N.t('Wordwall 互動練習',{en:'Wordwall Interactive Practice',ja:'Wordwall インタラクティブ練習',de:'Wordwall interaktive Übung'})
-    : TLI_I18N.t('共 '+QUESTIONS.length+' 題・限時 15 分鐘・達標門檻 '+(a.passScore||60)+' 分',{en:'Total '+QUESTIONS.length+' questions · 15-minute limit · Pass mark '+(a.passScore||60),ja:'全'+QUESTIONS.length+'問・制限時間15分・合格点'+(a.passScore||60)+'点'});
+    : TLI_I18N.t('共 '+(a.questions || BASE_QUESTIONS).length+' 題・限時 '+(a.timeLimit||15)+' 分鐘・達標門檻 '+(a.passScore||60)+' 分',{en:'Total '+(a.questions || BASE_QUESTIONS).length+' questions · '+(a.timeLimit||15)+'-minute limit · Pass mark '+(a.passScore||60),ja:'全'+(a.questions || BASE_QUESTIONS).length+'問・制限時間'+(a.timeLimit||15)+'分・合格点'+(a.passScore||60)+'点'});
   var dueText = a.due ? (TLI_I18N.t('・期限 ',{en:' · Due ',ja:'・期限 ',de:' · Frist '})+a.due) : '';
   var statusText = isRetake ? TLI_I18N.t('未及格待補考',{en:'Failed, retake needed',ja:'不合格・再受験が必要',de:'Nicht bestanden, Wiederholung erforderlich'})
     : TLI_I18N.t('尚未作答',{en:'Not answered yet',ja:'未回答',de:'Noch nicht beantwortet'});
@@ -613,15 +653,19 @@ function doneCardHtml(a){
     : (a.score+TLI_I18N.t(' 分',{en:' pts',ja:'点',de:' Punkte'}));
   var actionText = a.source==='wordwall' ? TLI_I18N.t('再次開啟',{en:'Reopen',ja:'もう一度開く',de:'Erneut öffnen'})
     : TLI_I18N.t('查看結果',{en:'View Result',ja:'結果を見る',de:'Ergebnis ansehen'});
+  var failed = a.status==='failed'; /* 20261130：不及格也列在已完成 */
+  var scoreBadge = a.source==='wordwall' ? '<span class="badge badge-ok">'+scoreText+'</span>'
+    : '<span class="badge '+(failed?'badge-full':'badge-ok')+'">'+(failed?TLI_I18N.t('未及格・',{en:'Fail · ',ja:'不合格・'}):'')+TLI_I18N.t('最佳 ','Best ')+scoreText+'</span>';
+  var viewFn = a.source==='wordwall' ? 'startAssessment' : 'viewDoneResult', retakeFn = failed ? 'retakeFailed' : 'startDrill';
   return '' +
     '<div class="card quiz-card">' +
       '<span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> <span class="badge badge-muted">'+(KIND_LABEL[a.kind]||'')+'</span> '+reqBadge(a)+srcBadge(a)+
       '<h3 style="margin:8px 0 4px;font-size:15.5px;">'+NM(a.title)+'</h3>' +
       '<p class="small muted" style="margin:0;">'+TLI_I18N.t('完成日 ',{en:'Completed on ',ja:'完了日 ',de:'Abgeschlossen am '})+a.doneDate+(a.source==='wordwall'?'':TLI_I18N.t('・達標門檻 '+(a.passScore||60)+' 分・已刷題 '+(a.attempts||1)+' 次',' · Pass mark '+(a.passScore||60)+' · Attempts: '+(a.attempts||1)))+'</p>' +
       '<div class="flex-between" style="margin-top:12px;">' +
-        '<span class="badge badge-ok">'+(a.source==='wordwall'?scoreText:TLI_I18N.t('最佳 ','Best ')+scoreText)+'</span>' +
-        '<span class="cd-bar"><button class="btn btn-outline btn-sm" onclick="startAssessment(\''+a.id+'\')">'+actionText+'</button>'+
-        (a.source==='wordwall'?'':'<a class="btn btn-outline btn-sm" href="'+trHref(a)+'">'+TLI_I18N.t('查看成績單','View transcript')+'</a><button class="btn btn-accent btn-sm" onclick="startDrill(\''+a.id+'\')">'+TLI_I18N.t('再刷一次','Practice again')+'</button>')+'</span>' +
+        scoreBadge +
+        '<span class="cd-bar"><button class="btn btn-outline btn-sm" onclick="'+viewFn+'(\''+a.id+'\')">'+actionText+'</button>'+
+        (a.source==='wordwall'?'':'<a class="btn btn-outline btn-sm" href="'+trHref(a)+'">'+TLI_I18N.t('查看成績單','View transcript')+'</a><button class="btn btn-accent btn-sm"'+(a.retake===false?' style="display:none"':'')+' onclick="'+retakeFn+'(\''+a.id+'\')">'+TLI_I18N.t('重新測驗','Retake test')+'</button>' /* 20261126 使用者指示「再刷一次」改「重新測驗」 */)+'</span>' +
       '</div>' +
     '</div>';
 }
@@ -636,6 +680,7 @@ function setListTab(name,btn){
 function startAssessment(id){
   var a = COURSE_ASSESSMENTS[id];
   if(!a) return;
+  QUESTIONS = a.questions || BASE_QUESTIONS; /* 20261126：有專屬題目的測驗（實體課單元測驗）用自己的題目 */
   var subBtns=document.querySelectorAll('#courseSubTabs .tab-btn');
   if(a.source==='wordwall'){
     setListTab(a.status==='passed'?'done':'pending', subBtns[a.status==='passed'?1:0]);
@@ -647,13 +692,18 @@ function startAssessment(id){
   beginAnswer(id,false);
 }
 function startDrill(id){ beginAnswer(id,true); }
+/* 20261130：已完成清單的「查看結果」（及格、不及格都直接看成績）；不及格的「重新測驗」是正式重考，及格後移到及格（不是刷題） */
+function viewDoneResult(id){ var a = COURSE_ASSESSMENTS[id]; if(!a) return; if(a.questions) QUESTIONS = a.questions; else QUESTIONS = BASE_QUESTIONS; showResultDirect(a); }
+function retakeFailed(id){ beginAnswer(id,false); }
 function beginAnswer(id,drill){
   var a = COURSE_ASSESSMENTS[id];
-  aState = {mode:'course', refId:id, idx:0, answers:{}, flags:{}, secLeft:15*60, timerId:null, drill:!!drill};
+  if(a) QUESTIONS = a.questions || BASE_QUESTIONS;
+  aState = {mode:'course', refId:id, idx:0, answers:{}, flags:{}, secLeft:((a && a.timeLimit) || 15)*60, timerId:null, drill:!!drill};
   document.getElementById('view-list').classList.add('hidden');
   document.getElementById('view-result').classList.add('hidden');
   document.getElementById('view-answer').classList.remove('hidden');
   document.getElementById('answerTitle').textContent = a.title;
+  qfsOn(a.title); /* 20261130 滿版 */
   renderQNav();
   renderQuestion();
   startTimer();
@@ -691,6 +741,7 @@ function refreshPracticeTexts(){
   document.getElementById('practiceSub').textContent = a.course+'・'+a.level;
 }
 function backToQuizList(){
+  qfsOff(); /* 20261130 離開滿版 */
   stopTimer();
   aState = null;
   document.getElementById('view-answer').classList.add('hidden');
@@ -751,6 +802,7 @@ function renderQuestion(){
   var q = QUESTIONS[aState.idx];
   document.getElementById('qTypeBadge').textContent = TYPE_LABEL[q.type]() + (q.type==='multi'?TLI_I18N.t('（可複選）',{en:' (multi-select)',ja:'（複数選択可）',de:' (Mehrfachauswahl möglich)'}):'');
   document.getElementById('qText').textContent = (aState.idx+1)+'. '+q.text;
+  document.getElementById('qText').style.whiteSpace = 'pre-line'; /* 題目第二行為拼音 */
   document.getElementById('qFlagBtn').classList.toggle('on', !!aState.flags[aState.idx]);
   document.getElementById('qPrevBtn').disabled = aState.idx===0;
   document.getElementById('qNextBtn').disabled = aState.idx===QUESTIONS.length-1;
@@ -880,7 +932,7 @@ function showCourseResult(result, a){
   document.getElementById('view-list').classList.add('hidden');
   document.getElementById('view-result').classList.remove('hidden');
   var pass = result.score>=(a.passScore||60);
-  window._lastResultView = {mode:'normal', a:a, result:result, pass:pass};
+  window._lastResultView = {mode:'normal', a:a, result:result, pass:pass}; qfsOn(a.title);
   renderResultHeader(a, result.score, pass, 'normal', result);
   renderResultSkills(result);
   renderReview(result);
@@ -924,8 +976,9 @@ function showResultDirect(a){
     else aState.answers[i]=qq.answer;
   });
   var demoResult = scoreQuiz();
-  window._lastResultView = {mode:'direct', a:a, result:demoResult, pass:true};
-  renderResultHeader(a, a.score, true, 'direct', demoResult);
+  var passD = a.score == null || a.score >= (a.passScore||60); /* 20261126：依分數顯示及格／未及格（原本固定及格） */
+  window._lastResultView = {mode:'direct', a:a, result:demoResult, pass:passD}; qfsOn(a.title);
+  renderResultHeader(a, a.score, passD, 'direct', demoResult);
   renderResultSkills(demoResult);
   renderReview(demoResult);
   window.scrollTo(0,0);
@@ -944,7 +997,28 @@ var SKILL_LABEL = {
   '讀': function(){ return TLI_I18N.t('讀',{en:'Re',ja:'読',de:'Le'}); },
   '寫': function(){ return TLI_I18N.t('寫',{en:'Wr',ja:'書',de:'Sc'}); }
 };
+/* 20261126 使用者指示：結果頁移除「四技能小結」，改列「項目／個人表現／全體平均」：花費時間、正確率。
+   個人：剛交卷＝本次作答時間與答對率；查看既有成績＝紀錄的作答時間與分數。全體平均：實體課單元測驗取同班已作答學員（PL.unitQuizState），其他測驗為示意值。 */
+function fmtSpent(sec){ if(sec==null||isNaN(sec)) return '—'; sec=Math.max(0,Math.round(sec)); var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60, p=function(x){ return (x<10?'0':'')+x; }; return (h?p(h)+':':'')+p(m)+':'+p(s); }
+function fmtPct(x){ return x==null||isNaN(x) ? '—' : Number(x.toFixed(2))+'%'; }
+function classCompare(a){
+  if(a && a.onsite && window.TLI_PL){ var u=TLI_PL.me(), st=TLI_PL.students(u.classId).map(function(r){ return TLI_PL.unitQuizState(r.id, a.n) || {}; }).filter(function(x){ return x.done; });
+    if(st.length) return {acc: st.reduce(function(s,x){ return s+x.score; },0)/st.length, spent: st.filter(function(x){ return x.spent!=null; }).reduce(function(s,x,i,arr){ return s+x.spent/arr.length; },0), n:st.length}; }
+  var h=String(a&&a.id||'').split('').reduce(function(s,c){ return s+c.charCodeAt(0); },0);
+  return {acc: 65+(h%25)+(h%100)/100, spent: 120+(h%90), n:null, demo:true};
+}
 function renderResultSkills(result){
+  var v=window._lastResultView||{}, a=v.a||{}, direct=v.mode==='direct';
+  /* 20261126：不可重複作答的測驗不顯示「再測一次」 */
+  var rb=document.querySelector('#view-result button[onclick="retakeQuiz()"]'); if(rb) rb.style.display = (a.retake===false) ? 'none' : '';
+  var myAcc = direct ? a.score : (result.total ? result.correctCount/result.total*100 : null), mySpent = direct ? (a.spent != null ? a.spent : 100 + (String(a.id||'').length * 41) % 140) : window._quizSpent, /* 既有示範成績沒有作答時間時用示意值 */ cc = classCompare(a);
+  var th='text-align:left;padding:10px 12px;font-size:12.5px;color:var(--c-muted);font-weight:700;border-bottom:1px solid var(--c-border);', td='padding:10px 12px;font-size:13.5px;border-bottom:1px solid var(--c-border);';
+  document.getElementById('resultSkills').innerHTML = '<table style="width:100%;border-collapse:collapse;"><thead><tr><th style="'+th+'">'+TLI_I18N.t('項目','Item')+'</th><th style="'+th+'">'+TLI_I18N.t('個人表現','You')+'</th><th style="'+th+'">'+TLI_I18N.t('全體平均','Average')+'</th></tr></thead><tbody>'+
+    '<tr><td style="'+td+'">'+TLI_I18N.t('花費時間','Time spent')+'</td><td style="'+td+'">'+fmtSpent(mySpent)+'</td><td style="'+td+'">'+fmtSpent(cc.spent)+'</td></tr>'+
+    '<tr><td style="'+td+'border-bottom:0;">'+TLI_I18N.t('正確率','Accuracy')+'</td><td style="'+td+'border-bottom:0;">'+fmtPct(myAcc)+'</td><td style="'+td+'border-bottom:0;">'+fmtPct(cc.acc)+'</td></tr></tbody></table>'+
+    '<p class="small muted" style="margin:8px 0 0;">'+(cc.n ? TLI_I18N.t('全體平均＝本班已作答的 '+cc.n+' 位學員（示意資料）。','Average of '+cc.n+' classmates who took it (sample data).') : TLI_I18N.t('全體平均為示意資料。','Averages are sample data.'))+'</p>';
+}
+function renderResultSkills_unused(result){
   var order=['聽','說','讀','寫'];
   document.getElementById('resultSkills').innerHTML = order.map(function(s){
     var t=result.skillTotal[s]||0, c=result.skillCorrect[s]||0;
@@ -987,11 +1061,25 @@ function toggleReview(i){ document.getElementById('reviewDetail'+i).classList.to
 function retakeQuiz(){
   if(!aState){ backToQuizList(); return; }
   var a=COURSE_ASSESSMENTS[aState.refId];
+  if(a && a.onsite && a.retake!==false && a.status==='passed'){ beginAnswer(a.id,true); return; } /* 20261126：已完成且可重複作答 → 直接再刷一次 */
   if(a && aState.drill){ beginAnswer(a.id,true); }
   else if(a){ if(a.status!=='passed') a.status='pending'; startAssessment(a.id); }
   else backToQuizList();
 }
 
+/* 20261126：實體課單元測驗交卷後寫回作答結果（TLI_PL.saveUnitQuiz），教室頁、線上測驗清單、教師端作答人數一致；嵌入模式另通知教室頁 */
+(function(){
+  var _submit = confirmSubmit, _begin = beginAnswer, _back = backToQuizList;
+  confirmSubmit = function(){ var id = aState && aState.refId, res = aState ? scoreQuiz() : null, a = id ? COURSE_ASSESSMENTS[id] : null;
+    /* 原有成績（示範資料）還沒存進紀錄時先補進去，刷題才能保留最佳一次 */
+    if(a && a.onsite && window.TLI_PL && a.score != null && a.status === 'passed'){ var _st0 = TLI_PL.unitQuizState(TLI_PL.me().rid, a.n) || {}; if(!_st0.real){ TLI_PL.saveUnitQuiz(TLI_PL.me().rid, id, a.score, a.spent); } }
+    window._quizSpent = (aState && aState.secLeft != null) ? ((a && a.timeLimit) || 15) * 60 - aState.secLeft : null; /* 本次作答時間（秒） */
+    _submit();
+    if(a && a.onsite && res && window.TLI_PL){ TLI_PL.saveUnitQuiz(TLI_PL.me().rid, id, res.score, window._quizSpent); if(!(aState && aState.drill)){ a.spent = window._quizSpent; } }
+    embedPost({type:'done', id:id, score: res ? res.score : null}); };
+  beginAnswer = function(id, drill){ _begin(id, drill); embedPost({type:'answering', id:id}); };
+  if(EMBED){ backToQuizList = function(){ stopTimer(); embedPost({type:'close'}); }; }
+})();
 /* ================= 深連結：?type=course&course=<id>
    20260929 曾下架分級測驗（2026-10-05 客戶會議已恢復為一階段 B 程度測驗，見 m11／a22）；當時移除原 ?type=level&level=<n> 分支。 ================= */
 function applyDeepLinks(){
@@ -999,7 +1087,9 @@ function applyDeepLinks(){
   var type=params.get('type');
   if(type==='course' || type==='stage'){
     var cid=params.get('course');
-    if(cid && COURSE_ASSESSMENTS[cid]) startAssessment(cid);
+    if(cid && COURSE_ASSESSMENTS[cid] && params.get('drill')==='1' && COURSE_ASSESSMENTS[cid].retake!==false) startDrill(cid); /* 20261126：教室頁「再刷一次」 */
+    else if(cid && COURSE_ASSESSMENTS[cid] && params.get('view')==='result' && COURSE_ASSESSMENTS[cid].score != null) showResultDirect(COURSE_ASSESSMENTS[cid]); /* 教室頁「查看結果」：未達標也直接看成績 */
+    else if(cid && COURSE_ASSESSMENTS[cid]) startAssessment(cid);
   }
 }
 
@@ -1053,7 +1143,8 @@ var PL_RANGE_EN={'初級':'Beginner','中級':'Intermediate','中高級':'Upper-
 function plLangName(l){ return TLI_I18N.t(l, PL_LANG_EN[l]||l); }
 function renderPlacement(){
   var recs=plRecords();
-  var sel=document.getElementById('plLang'), cur=sel.value;
+  var sel=document.getElementById('plLang'); if(!sel) return; /* 20261130：專案合作學員已移除程度測驗面板，回列表時不再報錯 */
+  var cur=sel.value;
   var langs=[]; recs.forEach(function(r){ if(langs.indexOf(r.langName)<0) langs.push(r.langName); });
   sel.innerHTML='<option value="">'+TLI_I18N.t('全部語言','All languages')+'</option>'+langs.map(function(l){return '<option value="'+l+'">'+plLangName(l)+'</option>';}).join(''); sel.value=cur;
   var sort=document.getElementById('plSort').value;
@@ -1074,7 +1165,7 @@ function renderPlacement(){
 function togglePl(i){ var el=document.getElementById('plDetail'+i); if(el) el.classList.toggle('open'); }
 function setPageTab(name){
   document.querySelectorAll('#pageTabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.pt===name); });
-  ['unit','stage','placement'].forEach(function(n){ document.getElementById('pagepanel-'+n).classList.toggle('active', n===name); });
+  ['unit','stage','placement'].forEach(function(n){ var el = document.getElementById('pagepanel-'+n); if(el) el.classList.toggle('active', n===name); /* 專案合作學員已移除程度測驗面板 */ });
 }
 
 /* ================= 初始化 ================= */
@@ -1103,6 +1194,7 @@ function refreshAllDynamic(){
   }
   refreshResultView();
   refreshPracticeTexts();
+  renderQfsHd();
 }
 TLI_I18N.onRefresh(refreshAllDynamic);
 TLI_I18N.init();

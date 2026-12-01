@@ -18,7 +18,17 @@
   /* 語系頁籤：與 a25 教材管理相同樣式（使用者 2026-11-10 要求） */
   '.loctabs{display:flex;gap:2px;border-bottom:1px solid var(--g200);margin-bottom:10px;flex-wrap:wrap}' +
   '.loctabs button{background:none;border:1px solid transparent;border-bottom:0;padding:8px 14px;font-size:13px;color:var(--g500);cursor:pointer;border-radius:6px 6px 0 0;font-family:inherit}' +
-  '.loctabs button.on{background:#fff;border-color:var(--g200);color:var(--g900);font-weight:600;margin-bottom:-1px}'; document.head.appendChild(st); })();
+  '.loctabs button.on{background:#fff;border-color:var(--g200);color:var(--g900);font-weight:600;margin-bottom:-1px}' +
+  /* 20261201 使用者指示：單元「核心目標」改簡易文字編輯器（換行、粗體、編號／圓點清單、文字顏色；不含圖片） */
+  '.sse-rte{border:1px solid var(--g200);border-radius:8px;overflow:hidden;background:#fff}' +
+  '.sse-rte-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:4px 6px;background:var(--g50);border-bottom:1px solid var(--g200)}' +
+  '.sse-rte-bar .btn.sm{min-width:30px;padding:2px 8px}' +
+  '.sse-rte-sep{width:1px;height:18px;background:var(--g200);margin:0 4px}' +
+  '.sse-rte-sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}' +
+  '.sse-rte-area{min-height:64px;padding:8px 10px;font-size:13.5px;line-height:1.6;outline:none}' +
+  '.sse-rte-area:focus{box-shadow:inset 0 0 0 2px #C7DAF0}' +
+  '.sse-rte-area:empty:before{content:attr(data-ph);color:var(--g500)}' +
+  '.sse-rte-area ol,.sse-rte-area ul{margin:2px 0;padding-left:22px}'; document.head.appendChild(st); })();
 /* 錨點：目標位置＝區塊頂端 − 浮動區塊底緣（top 107px＋本身高度）− 12px 間距；捲動時標示目前所在區塊 */
 (function(){ var st = document.createElement('style'); st.textContent =
   '.sse-anchors{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--g200);font-size:13px}' +
@@ -59,12 +69,30 @@ function sseLocName(l){ var t = SSE_LOC.filter(function(x){ return x[0] === l; }
 function sseTxt(html){ return String(html||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim(); }
 function sseLibs(){ return TLI_MASTERS.resourceLibraries; }
 /* 加入項目的素材類型多一個「測驗」（使用者 2026-11-19 決定，回應 BugSmash #9「每章會有練習題或小測，可新增項目類型以匯入測驗」）：
-   只列出測驗管理（a22）中類型為「隨堂單元考」的測驗；測驗在測驗管理建立，這裡只能選用、不能新增。
-   名稱抄自 a22_quizzes.html 的 QUIZZES（qtype＝隨堂單元考），兩邊改名稱時要同步 */
+   基本清單抄自 a22_quizzes.html 的 QUIZZES（單元考、隨堂考、兩份階段考），兩邊改名稱時要同步；測驗管理建立的測驗另由 sseQuizSync 載入。
+   20261201 使用者指示：測驗也要跟其他素材類型一樣有「新增」分頁（取代 11/19「這裡只能選用、不能新增」）；
+   採方案 A：「新增」直接開測驗管理的「建立測驗」整頁（同一個畫面），見 ssePickQzCreateOpen。 */
 var SSE_QUIZ_LIB = {key:'quizzes', label:'測驗', prefix:'qz', quiz:true, items:[
   '第 1 單元：機場入境與問候・單元測驗','第 2 單元：校園生活會話・單元測驗','第 3 單元：商務會議開場・單元測驗','第 4 單元：電話聯繫用語・單元測驗',
   '第 5 單元：Email 商務書信・單元測驗','第 6 單元：產品簡報練習・單元測驗','第 7 單元：價格協商情境・單元測驗','第 8 單元：期中口說總複習・單元測驗',
-  '機場情境互動練習（Wordwall・配對遊戲）','商務會話綜合練習（Wordwall・隨機轉盤）']};
+  '機場情境互動練習（Wordwall・配對遊戲）','商務會話綜合練習（Wordwall・隨機轉盤）',
+  'TLI 教材 第 1–12 課階段考','企業華語客製課程・階段考（老師自訂題）',
+  /* 20261126：實體課 W02、W03 單元測驗（a22 同名） */
+  'W02 自我介紹・單元測驗','W03 請給我會議連結（上）・單元測驗'],
+  /* 測驗類別（2026-11-25 使用者要求可依「隨堂考／單元考／階段考」篩選）＝測驗管理的「類型」：
+     20261201 使用者決定測驗管理的「隨堂單元考」拆成「隨堂考」「單元考」，由 TLI 建立測驗時自己選；示意測驗歸類：單元測驗＝單元考，Wordwall 練習＝隨堂考 */
+  cats:{qz0:'單元考',qz1:'單元考',qz2:'單元考',qz3:'單元考',qz4:'單元考',qz5:'單元考',qz6:'單元考',qz7:'單元考',qz8:'隨堂考',qz9:'隨堂考',qz10:'階段考',qz11:'階段考',qz12:'單元考',qz13:'單元考'}};
+var SSE_QCATS = [['程度測驗','Placement test'],['隨堂考','Quiz'],['單元考','Unit test'],['階段考','Stage exam'],['模擬考','Mock exam']];   // 20261201 與測驗管理類型一致（新增測驗類型全部開放）
+function sseQCat(libKey, id){ var l = sseLib(libKey); return (l && l.cats && l.cats[id]) || ''; }
+/* 20261201：測驗管理建立的測驗（含從這裡「新增」建立的）存在 localStorage tli_quiz_created_v1（a22 寫入），載入後接在測驗清單後面；srcIds 記對應的測驗管理 id */
+function sseQuizAdd(q){
+  var L = SSE_QUIZ_LIB; L.srcIds = L.srcIds || {};
+  var id = sseQuizIdOf(q.id); if (id) return id;
+  L.items.push(q.name); id = L.prefix + (L.items.length - 1); L.cats[id] = q.qtype; L.srcIds[id] = q.id; return id;
+}
+function sseQuizIdOf(srcId){ var m = SSE_QUIZ_LIB.srcIds || {}; return Object.keys(m).filter(function(k){ return m[k] === srcId; })[0] || ''; }
+function sseQuizSync(){ var a; try { a = JSON.parse(localStorage.getItem('tli_quiz_created_v1') || '[]'); } catch(e){ a = []; } a.forEach(sseQuizAdd); }
+sseQuizSync();
 function sseItemLibs(){ return sseLibs().concat([SSE_QUIZ_LIB]); }
 function sseLib(key){ return sseItemLibs().find(function(l){ return l.key === key; }); }
 function sseAsset(libKey, assetId){
@@ -78,7 +106,7 @@ function sseIsAV(libKey){ return libKey === 'videos' || libKey === 'audio'; }
 /* ---------- 開啟 ---------- */
 function sseBlank(){
   return { id:null, code:'', subId:(typeof COURSE_SUB!=='undefined' ? COURSE_SUB : ''), locale:'zh', name:sseML(), desc:sseML(), level:'', tags:[], cover:{d:null,m:null},
-    teachers:[], chapters:[], resources:[], status:'草稿', hasDraft:false, dirty:false, savedAt:null, audit:[] };
+    teachers:[], chapters:[], resources:[], stageExams:[], status:'草稿', hasDraft:false, dirty:false, savedAt:null, audit:[] };
 }
 function ssEdOpen(id){
   var p = id ? ssFind(id) : null;
@@ -89,11 +117,16 @@ function ssEdOpen(id){
     SSE.status = p.status; SSE.hasDraft = !!p.draft; SSE.savedAt = p.at; SSE.legacy = {ch:p.ch, sec:p.sec, items:p.items, min:p.min, unk:p.unk};
     SSE.audit = [{at:p.at, actor:p.actor||'', act:p.act || (p.status==='封存'?'封存':p.status==='已發佈'?'發佈':'儲存草稿')}];
   }
+  if (!SSE.stageExams) SSE.stageExams = [];
   SSE.chapters.forEach(function(c){ if (!c.items) c.items = []; });   // 2026-11-24：單元可直接放項目，舊資料補空陣列
   SSE_AUDIT_ALL = false;
   curView = 'ssEdit'; closeSsMenu(); renderAll(); window.scrollTo(0,0);
 }
-function sseDirty(){ SSE.dirty = true; var el = document.getElementById('sse_savestate'); if (el) el.innerHTML = sseSaveStateHtml(); }
+function sseDirty(){
+  SSE.dirty = true;
+  if (SSE.group){ var e2 = document.getElementById('ed_savestate'); if (e2) e2.innerHTML = edSaveStateHtml(true, SSE.savedAt); return; }   // 預約編輯頁共用本區塊，儲存狀態在 ed_savestate
+  var el = document.getElementById('sse_savestate'); if (el) el.innerHTML = sseSaveStateHtml();
+}
 function sseSaveStateHtml(){
   if (SSE.dirty) return '<span class="badge orange">'+T('有未儲存變更','Unsaved changes')+'</span>';
   return '<span class="badge green">'+(SSE.savedAt ? T('已儲存（'+ssFmtTime(SSE.savedAt)+'）','Saved ('+ssFmtTime(SSE.savedAt)+')') : T('尚未儲存','Not saved yet'))+'</span>';
@@ -184,7 +217,8 @@ function sseFieldCounts(){
   var out = {}; SSE_LKEYS.forEach(function(l){ out[l] = {f:0,t:0}; });
   function add(obj, isHtml){ SSE_LKEYS.forEach(function(l){ out[l].t++; if ((isHtml ? sseTxt(sseV(obj,l)) : String(sseV(obj,l)).trim())) out[l].f++; }); }
   add(SSE.name); add(SSE.desc, true);
-  SSE.chapters.forEach(function(c){ add(c.title); c.items.forEach(function(x){ add(x.title); }); c.sections.forEach(function(s){ add(s.title); s.items.forEach(function(x){ add(x.title); }); }); });
+  /* 核心目標為選填：有任一語系填了才列入翻譯完成度（20261130） */
+  SSE.chapters.forEach(function(c){ add(c.title); if (c.goal && SSE_LKEYS.some(function(l){ return sseTxt(sseV(c.goal,l)); })) add(c.goal, true);   /* 20261201 核心目標改存 HTML */ c.items.forEach(function(x){ add(x.title); }); c.sections.forEach(function(s){ add(s.title); s.items.forEach(function(x){ add(x.title); }); }); });
   return out;
 }
 function sseLocaleTabsHtml(){
@@ -328,18 +362,51 @@ function sseFind(kind, id){
 }
 function sseTypesOf(items){ var seen = {}, out = []; items.forEach(function(x){ var t = sseTypeLabel(x.libKey); if (t && !seen[t]){ seen[t] = 1; out.push(t); } }); return out; }
 function sseTypeTags(types){ return types.map(function(t){ return '<span class="badge grey" style="margin-left:4px">'+t+'</span>'; }).join(''); }
+/* 20261130 使用者指示：課程內容項目、教材資源可勾選「課前準備」，勾選的教材顯示在前台教室頁「課前準備」（學員端 m16、教師端 t16）。
+   目前只有實體課（子分類 c_onsite，前台班級課第 N 堂＝W0N）有教室頁課前準備，所以只在實體課顯示；測驗項目不提供（測驗在教室頁另有「單元測驗」）。 */
+function ssePrepOn(){ return !!(SSE && SSE.subId === 'c_onsite'); }
+function ssePrepBox(onchange, checked){
+  return '<label class="small" style="white-space:nowrap" title="'+T('勾選後顯示在前台教室頁「課前準備」','Shown under “Before class” in the classroom page when checked')+'"><input type="checkbox" '+(checked?'checked':'')+' onchange="'+onchange+'" style="width:auto"> '+T('課前準備','Before class')+'</label>';
+}
+/* 20261130 使用者指示：測驗項目沒有「開放試聽」勾選（只有影音、圖片等素材項目才有）。 */
 function sseItemRow(x, L){
         var a = sseAsset(x.libKey, x.assetId);
+        var trial = x.libKey !== 'quizzes' ? '<label class="small" style="white-space:nowrap"><input type="checkbox" '+(x.trial?'checked':'')+' onchange="sseFind(\'it\',\''+x.id+'\').o.trial=this.checked;sseDirty()" style="width:auto"> '+T('開放試聽','Free preview')+'</label>' : '';
+        var prep = (ssePrepOn() && x.libKey !== 'quizzes') ? ssePrepBox('sseFind(\'it\',\''+x.id+'\').o.prep=this.checked;sseDirty()', x.prep) : '';
         return '<div class="pickrow" style="gap:8px;padding-left:34px;flex-wrap:wrap"><span class="badge blue">'+sseTypeLabel(x.libKey)+'</span>' +
           '<div style="flex:1;min-width:200px"><input type="text" id="it_'+x.id+'" value="'+escAttr(sseV(x.title,L))+'" placeholder="'+T('項目標題（學員看到的）','Item title (seen by students)')+'" oninput="sseFind(\'it\',\''+x.id+'\').o.title[SSE.locale]=this.value;sseDirty()">'+sseRefHtml(x.title)+'<div class="hint">'+T('素材：','Asset: ')+escHtml(a?a.name:x.assetId)+'（'+(a?a.lib.label:'')+'）</div></div>' +
-          '<label class="small" style="white-space:nowrap"><input type="checkbox" '+(x.trial?'checked':'')+' onchange="sseFind(\'it\',\''+x.id+'\').o.trial=this.checked;sseDirty()" style="width:auto"> '+T('開放試聽','Free preview')+'</label>' +
+          trial + prep +
           '<button class="btn ghost sm" onclick="sseMove(\'it\',\''+x.id+'\',-1)">↑</button><button class="btn ghost sm" onclick="sseMove(\'it\',\''+x.id+'\',1)">↓</button>' +
           '<button class="btn ghost sm" onclick="ssePickOpen(\'replace\',\''+x.id+'\')">'+T('更換素材','Replace')+'</button><button class="btn ghost sm" onclick="sseRemove(\'it\',\''+x.id+'\')">'+T('移除','Remove')+'</button></div>';
+}
+/* 20261130 使用者指示：課程內容每個單元新增「核心目標」欄位（多語、選填；實體課與自學課程都有）。
+   依據：使用者 2026-11-30 指示；欄位名稱取自客戶「GateWay_60小時課程進度表」20週課程進度表的「核心目標」欄。舊資料沒有此欄，顯示時補空白。 */
+/* 20261201 使用者指示：核心目標改簡易文字編輯器，支援換行、粗體、清單標號（1、2 或圓點）、顏色標記，以便並列多項教學重點（不需圖片）。
+   內容存 HTML；前台教室頁用 TLI_MASTERS.richHtml 只保留這幾種格式。顏色四色取自前台既有配色（紅 #B42318、藍 #1B4E8C、綠 #0B6B52、橘 #CF691F），為推論、待確認。 */
+var SSE_GOAL_COLORS = [['#B42318','紅','Red'],['#1B4E8C','藍','Blue'],['#0B6B52','綠','Green'],['#CF691F','橘','Orange']];
+function sseGoalHtml(ch, L){
+  var tb = function(label, cmd, val, tip){ return '<button type="button" class="btn ghost sm" title="'+escAttr(tip)+'" aria-label="'+escAttr(tip)+'" onmousedown="event.preventDefault()" onclick="sseGoalFmt(\''+ch.id+'\',\''+cmd+'\''+(val?',\''+val+'\'':'')+')">'+label+'</button>'; };
+  var sw = function(c){ return '<span class="sse-rte-sw" style="background:'+c+'"></span>'; };
+  return '<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start;padding:2px 14px 8px 48px"><label class="small" for="chg_'+ch.id+'" style="color:var(--g500);white-space:nowrap;padding-top:8px">'+T('核心目標','Core objective')+'</label>' +
+    '<div style="flex:1;min-width:200px"><div class="sse-rte"><div class="sse-rte-bar">' +
+      tb('<b>B</b>','bold','',T('粗體','Bold')) + tb('1.','insertOrderedList','',T('編號清單（1、2…）','Numbered list')) + tb('•','insertUnorderedList','',T('圓點清單','Bulleted list')) + '<span class="sse-rte-sep"></span>' +
+      SSE_GOAL_COLORS.map(function(c){ return tb(sw(c[0]),'foreColor',c[0],T('文字顏色：'+c[1],'Text color: '+c[2])); }).join('') + tb(sw('#101828'),'foreColor','#101828',T('恢復預設顏色','Default color')) + '</div>' +
+      '<div class="sse-rte-area" id="chg_'+ch.id+'" contenteditable="true" role="textbox" aria-multiline="true" data-ph="'+escAttr(T('本單元的核心目標（選填）；可換行、粗體、清單、顏色標記','Core objective of this lesson (optional)'))+'" oninput="sseGoalSet(\''+ch.id+'\')" onblur="sseGoalBlur(\''+ch.id+'\')">'+sseV(ch.goal,L)+'</div></div>'+sseRefHtml(ch.goal,true)+'</div></div>';
+}
+function sseGoalSet(id){ var el = document.getElementById('chg_'+id); if (!el) return; sseFind('ch',id).o.goal[SSE.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; sseDirty(); }
+function sseGoalBlur(id){ var el = document.getElementById('chg_'+id); if (el && !sseTxt(el.innerHTML)) el.innerHTML = ''; }   /* 清空後讓提示文字再出現 */
+function sseGoalFmt(id, cmd, val){
+  var el = document.getElementById('chg_'+id); if (!el) return; el.focus();
+  if (cmd === 'foreColor') document.execCommand('styleWithCSS', false, true);   /* 顏色存成 <span style="color">，粗體仍是 <b> */
+  document.execCommand(cmd, false, val || null);
+  if (cmd === 'foreColor') document.execCommand('styleWithCSS', false, false);
+  sseGoalSet(id);
 }
 function sseStructureHtml(){
   var L = SSE.locale, c = sseCounts();
   var totalTxt = c.items ? (c.av ? T('總時長尚不完整（影音素材時長未知）','Total duration incomplete (some media durations unknown)') : T('無影音素材','No audio/video')) : '—';
   var chap = SSE.chapters.map(function(ch, ci){
+    if (!ch.goal) ch.goal = sseML();
     var direct = ch.items.map(function(x){ return sseItemRow(x, L); }).join('');
     var secs = ch.sections.map(function(s, si){
       var items = s.items.map(function(x){ return sseItemRow(x, L); }).join('');
@@ -354,7 +421,7 @@ function sseStructureHtml(){
       '<b>'+T('第 '+(ci+1)+' 單元','Lesson '+(ci+1))+'</b><div style="flex:1;min-width:200px"><input type="text" value="'+escAttr(sseV(ch.title,L))+'" placeholder="'+T('單元標題','Lesson title')+'" oninput="sseFind(\'ch\',\''+ch.id+'\').o.title[SSE.locale]=this.value;sseDirty()">'+sseRefHtml(ch.title)+'</div>' + sseTypeTags(sseTypesOf(allItems)) +
       '<button class="btn ghost sm" onclick="sseMove(\'ch\',\''+ch.id+'\',-1)">↑</button><button class="btn ghost sm" onclick="sseMove(\'ch\',\''+ch.id+'\',1)">↓</button>' +
       '<button class="btn ghost sm" onclick="ssePickOpen(\'item\',\''+ch.id+'\')">'+T('＋ 加入項目','+ Add item')+'</button><button class="btn ghost sm" onclick="sseSecNew(\''+ch.id+'\')">'+T('＋ 新增節','+ Add section')+'</button><button class="btn ghost sm" onclick="sseRemove(\'ch\',\''+ch.id+'\')">'+T('移除','Remove')+'</button></div>' +
-      (ch.open ? ((direct + secs) || '<div class="small" style="padding:8px 14px;color:var(--g500)">'+T('此單元尚無項目。可直接加入項目，或先新增節再加入項目。','No items yet. Add items directly, or add a section first.')+'</div>') : '') + '</div>';
+      (ch.open ? sseGoalHtml(ch, L) + ((direct + secs) || '<div class="small" style="padding:8px 14px;color:var(--g500)">'+T('此單元尚無項目。可直接加入項目，或先新增節再加入項目。','No items yet. Add items directly, or add a section first.')+'</div>') : '') + '</div>';
   }).join('');
   var res = SSE.resources.map(function(r, i){
     var name, type;
@@ -362,19 +429,31 @@ function sseStructureHtml(){
     else { var a = sseAsset(r.libKey, r.assetId); name = a ? a.name : r.assetId; type = sseTypeLabel(r.libKey); }
     var titleIn = r.kind === 'asset' ? '<input type="text" value="'+escAttr(sseV(r.title,L))+'" placeholder="'+T('前台標題（多語）','Front-end title (per language)')+'" oninput="SSE.resources['+i+'].title[SSE.locale]=this.value;sseDirty()">' : '';
     return '<div class="pickrow" style="gap:8px;flex-wrap:wrap"><span class="badge blue">'+type+'</span><div style="flex:1;min-width:200px"><b>'+escHtml(name)+'</b>'+titleIn+'</div>' +
+      (ssePrepOn() ? ssePrepBox('SSE.resources['+i+'].prep=this.checked;sseDirty()', r.prep) : '') +
       '<button class="btn ghost sm" onclick="sseResMove('+i+',-1)">↑</button><button class="btn ghost sm" onclick="sseResMove('+i+',1)">↓</button><button class="btn ghost sm" onclick="sseResRemove('+i+')">'+T('移除','Remove')+'</button></div>';
+  }).join('');
+  /* 20261130 使用者指示：課程層「階段考」區塊改為「測驗」，按「新增測驗」後在彈窗選測驗類別（隨堂考／單元考／階段考）再選測驗；
+     每列標示該測驗的類別。資料欄位沿用 stageExams（不改名，避免舊資料失效）。 */
+  var stg = (SSE.stageExams || []).map(function(x, i){
+    var a = sseAsset(x.libKey, x.assetId), qc = sseQCat(x.libKey, x.assetId), qce = (SSE_QCATS.filter(function(c){ return c[0] === qc; })[0] || [])[1];
+    return '<div class="pickrow" style="gap:8px;flex-wrap:wrap"><span class="badge blue">'+(qc ? T(qc, qce) : T('測驗','Quiz'))+'</span><div style="flex:1;min-width:200px"><b>'+escHtml(a ? a.name : x.assetId)+'</b></div>' +
+      '<button class="btn ghost sm" onclick="sseStageMove('+i+',-1)">↑</button><button class="btn ghost sm" onclick="sseStageMove('+i+',1)">↓</button><button class="btn ghost sm" onclick="sseStageRemove('+i+')">'+T('移除','Remove')+'</button></div>';
   }).join('');
   return '<div class="card" id="sse_structure"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">'+T('課程內容（單元 → 節 → 項目）','Course content (Lesson → Section → Item)')+'</h2>' +
     '<span><button class="btn ghost sm" onclick="sseExpand(false)">'+T('全部收合','Collapse all')+'</button> <button class="btn ghost sm" onclick="sseExpand(true)">'+T('全部展開','Expand all')+'</button> <button class="btn sm" onclick="sseChNew()">'+T('＋ 新增單元','+ Add lesson')+'</button></span></div>' +
-    '<div class="hint" style="margin:6px 0 10px">'+T('每個項目引用一筆素材；項目可直接加在單元下，也可先分節再加入（節可省略）。單元、節的編號依位置自動產生。項目標題是學員看到的內容，素材名稱只供後台辨識。','Each item links one asset; items can go directly under a lesson or into sections (sections are optional). Lesson and section numbers follow their position. Item titles are what students see; asset names are for admins only.')+'</div>' +
+    '<div class="hint" style="margin:6px 0 10px">'+T('每個項目引用一筆素材；項目可直接加在單元下，也可先分節再加入（節可省略）。單元、節的編號依位置自動產生。項目標題是學員看到的內容，素材名稱只供後台辨識。','Each item links one asset; items can go directly under a lesson or into sections (sections are optional). Lesson and section numbers follow their position. Item titles are what students see; asset names are for admins only.')+
+      (ssePrepOn() ? ' '+T('勾選「課前準備」的項目與教材資源，會顯示在學員與老師教室頁的「課前準備」。','Items and resources checked “Before class” appear under “Before class” on the student and teacher classroom pages.') : '')+'</div>' +
     '<div class="small" style="margin-bottom:8px"><b>'+T('內容摘要：','Summary: ')+'</b>'+c.ch+T(' 單元 · ',' lessons · ')+c.sec+T(' 節 · ',' sections · ')+c.items+T(' 項',' items')+'　<b>'+T('總時長：','Total duration: ')+'</b>'+totalTxt+'</div>' +
-    (chap || '<div class="note">'+T('尚未建立單元。草稿可先留空；發佈前至少一個單元、每個單元至少一個項目；有建立節的話，每節至少一個項目。','No lessons yet. A draft may stay empty; publishing needs at least one lesson with at least one item, and every section you add needs an item.')+'</div>') +
+    (chap || '<div class="note">'+(SSE.group ? T('尚未建立單元。','No lessons yet.') : T('尚未建立單元。草稿可先留空；發佈前至少一個單元、每個單元至少一個項目；有建立節的話，每節至少一個項目。','No lessons yet. A draft may stay empty; publishing needs at least one lesson with at least one item, and every section you add needs an item.'))+'</div>') +
     '<div style="border-top:1px dashed var(--g200);margin-top:14px;padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">'+T('教材資源','Course resources')+'</h2><button class="btn ghost sm" onclick="sseResOpen()">'+T('＋ 新增教材資源','+ Add resource')+'</button></div>' +
     '<div class="hint" style="margin:6px 0">'+T('教材資源不列入學習進度計算。','Course resources are not counted in learning progress.')+' '+T('可混合加入多本教材與資源庫素材，並可排序、移除。','Mix textbooks and library assets; reorder or remove them anytime.')+'</div>' +
-    (res || '<div class="note">'+T('尚未加入教材資源。','No resources yet.')+'</div>') + '</div></div>';
+    (res || '<div class="note">'+T('尚未加入教材資源。','No resources yet.')+'</div>') + '</div>' +
+    '<div style="border-top:1px dashed var(--g200);margin-top:14px;padding-top:12px" id="sse_stage"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">'+T('測驗','Quizzes')+'</h2><button class="btn ghost sm" onclick="ssePickOpen(\'stage\',null)">'+T('＋ 新增測驗','+ Add quiz')+'</button></div>' +
+    '<div class="hint" style="margin:6px 0">'+T('新增時先選測驗類別，再選測驗；沒有合適的測驗，可在彈窗按「新增」直接建立。階段考非強制，不列入學習進度與完課；成績只列在成績單。','When adding, choose a quiz category first, then the quiz; if none fits, click New in the dialog to create one. Stage exams are optional and not counted in progress or completion; scores appear only on the transcript.')+'</div>' +
+    (stg || '<div class="note">'+T('尚未設定測驗。','No quizzes yet.')+'</div>') + '</div></div>';
 }
 function sseExpand(open){ SSE.chapters.forEach(function(c){ c.open = open; c.sections.forEach(function(s){ s.open = open; }); }); renderAll(); }
-function sseChNew(){ SSE.chapters.push({id:sseUid('ch'), title:sseML(), open:true, items:[], sections:[]}); sseDirty(); renderAll(); }
+function sseChNew(){ SSE.chapters.push({id:sseUid('ch'), title:sseML(), goal:sseML(), open:true, items:[], sections:[]}); sseDirty(); renderAll(); }
 function sseSecNew(chId){
   document.getElementById('ssModalBody').innerHTML = '<h3>'+T('新增節','Add section')+'</h3><div class="formrow"><label>'+T('目前資料語系的節標題（'+sseLocName(SSE.locale)+'）','Section title in the current data language ('+sseLocName(SSE.locale)+')')+'</label><span class="req">*</span><input type="text" id="sse_secname"><div class="hint">'+T('草稿可先建立空白節；發佈前每一節至少需有一個項目。','A draft may start with an empty section; each section needs at least one item before publishing.')+'</div></div>' +
     '<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn ghost" onclick="closeModalId(\'ssModal\')">'+T('取消','Cancel')+'</button><button class="btn" onclick="sseSecCreate(\''+chId+'\')">'+T('建立節','Create')+'</button></div>';
@@ -400,23 +479,28 @@ function sseRemove(kind, id){
 function ssePickOpen(mode, target){
   SSE_P = { mode:mode, target:target, lib:'videos', q:'', sel:[], tab:'lib', newName:'', newTags:[], newFile:'', nameAuto:false, src:'上傳檔案', newEmbed:'' };
   if (mode === 'replace'){ var f = sseFind('it', target); if (f) SSE_P.lib = f.o.libKey; }
+  SSE_P.qcat = '';
+  if (mode === 'stage'){ SSE_P.lib = 'quizzes'; }   // 課程層測驗（20261130 由「階段考」改為「測驗」）：素材類型固定為測驗，測驗類別在彈窗內選
   if (mode === 'cover'){ SSE_P.lib = 'images'; if (SSE.cover[target]) SSE_P.sel = [SSE.cover[target]]; }   // 封面只能從圖片庫選，素材類型固定
   ssePickRender(); document.getElementById('ssModal').classList.add('open');
 }
 function ssePickRender(){
   var P = SSE_P, lib = sseLib(P.lib), multi = P.mode !== 'replace' && P.mode !== 'cover';
+  P.qcat = P.qcat || '';
   var q = P.q.trim().toLowerCase();
-  var typeSel = P.mode === 'cover' ? '<select disabled><option>'+lib.label+'</option></select>' : '<select onchange="SSE_P.lib=this.value;SSE_P.sel=[];ssePickTypeChanged();ssePickRender()">'+((P.mode==='item'||P.mode==='replace') ? sseItemLibs() : sseLibs()).map(function(l){ return '<option value="'+l.key+'"'+(P.lib===l.key?' selected':'')+'>'+l.label+'</option>'; }).join('')+'</select>';
+  var typeSel = (P.mode === 'cover' || P.mode === 'stage') ? '<select disabled><option>'+lib.label+'</option></select>' : '<select onchange="SSE_P.lib=this.value;SSE_P.sel=[];ssePickTypeChanged();ssePickRender()">'+((P.mode==='item'||P.mode==='replace') ? sseItemLibs() : sseLibs()).map(function(l){ return '<option value="'+l.key+'"'+(P.lib===l.key?' selected':'')+'>'+l.label+'</option>'; }).join('')+'</select>';
   var body, isQuiz = !!lib.quiz;
   if (isQuiz) P.tab = 'lib';
   if (P.tab === 'lib'){
     var tagF = P.tagF || [];
     var rows = lib.items.map(function(n, i){ var id = lib.prefix+i; return {id:id, name:n, tags:(lib.tags||{})[id]||[]}; })
       .filter(function(x){ return !q || x.name.toLowerCase().indexOf(q) >= 0; })
+      .filter(function(x){ return !isQuiz || !P.qcat || sseQCat(P.lib, x.id) === P.qcat; })
       .filter(function(x){ return !tagF.length || x.tags.some(function(t){ return tagF.indexOf(t) >= 0; }); });   // 4.9 §二：同時符合類型、名稱、標籤；多選標籤符合任一個
-    body = '<input type="text" placeholder="'+T('搜尋素材名稱','Search asset name')+'" value="'+escAttr(P.q)+'" id="sse_pq" oninput="SSE_P.q=this.value;ssePickRender();var e=document.getElementById(\'sse_pq\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">' +
+    var qcatSel = isQuiz ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:13.5px;color:var(--g500)">'+T('測驗類別','Quiz category')+'</span><select style="max-width:200px" onchange="SSE_P.qcat=this.value;SSE_P.sel=[];ssePickRender()"><option value="">'+T('全部','All')+'</option>'+SSE_QCATS.map(function(c){ return '<option value="'+c[0]+'"'+(P.qcat===c[0]?' selected':'')+'>'+T(c[0],c[1])+'</option>'; }).join('')+'</select></div>' : '';
+    body = qcatSel + '<input type="text" placeholder="'+T('搜尋素材名稱','Search asset name')+'" value="'+escAttr(P.q)+'" id="sse_pq" oninput="SSE_P.q=this.value;ssePickRender();var e=document.getElementById(\'sse_pq\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">' +
       (isQuiz ? '' : '<div style="display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:10px"><span style="font-size:13.5px;color:var(--g500)">'+T('內容標籤','Content tags')+'</span>'+CONTENT_TAGS.map(function(t){ return '<label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" '+(tagF.indexOf(t)>=0?'checked':'')+' onchange="ssePickTagFilter(\''+escAttr(t)+'\',this.checked)" style="width:auto"> '+escHtml(t)+'</label>'; }).join('')+'<span class="hint" style="margin:0">'+T('複選時符合任一標籤即可','Matches any selected tag')+'</span></div>') +
-      '<div class="pickListWrap" style="margin-top:8px;max-height:260px">'+(rows.map(function(x){ return '<div class="pickrow"><input type="'+(multi?'checkbox':'radio')+'" name="sse_pk" '+(P.sel.indexOf(x.id)>=0?'checked':'')+' onchange="ssePickToggle(\''+x.id+'\',this.checked)" style="width:auto"><span class="pname" onclick="this.previousElementSibling.click()">'+escHtml(x.name)+(x.tags.length?' <span class="small" style="color:var(--g500)">'+escHtml(x.tags.join('、'))+'</span>':'')+'</span></div>'; }).join('') || '<div class="small" style="padding:8px 0">'+(isQuiz ? T('沒有符合的測驗。','No matching quizzes.') : T('此庫沒有符合的素材。','No matching assets in this library.'))+'</div>')+'</div>' +
+      '<div class="pickListWrap" style="margin-top:8px;max-height:260px">'+(rows.map(function(x){ return '<div class="pickrow"><input type="'+(multi?'checkbox':'radio')+'" name="sse_pk" '+(P.sel.indexOf(x.id)>=0?'checked':'')+' onchange="ssePickToggle(\''+x.id+'\',this.checked)" style="width:auto"><span class="pname" onclick="this.previousElementSibling.click()">'+escHtml(x.name)+(isQuiz && sseQCat(P.lib,x.id) ? ' <span class="badge grey">'+T(sseQCat(P.lib,x.id), (SSE_QCATS.filter(function(c){return c[0]===sseQCat(P.lib,x.id);})[0]||[])[1])+'</span>' : '')+(x.tags.length?' <span class="small" style="color:var(--g500)">'+escHtml(x.tags.join('、'))+'</span>':'')+'</span></div>'; }).join('') || '<div class="small" style="padding:8px 0">'+(isQuiz ? T('沒有符合的測驗。','No matching quizzes.') : T('此庫沒有符合的素材。','No matching assets in this library.'))+'</div>')+'</div>' +
       '';
   } else {
     /* 新增分頁（4.9 §三；版面依客戶 4.4 原型）：上傳檔案、素材名稱（自動帶入可改）、內容標籤必填；必填未完成前插入按鈕停用
@@ -443,11 +527,39 @@ function ssePickRender(){
   var footer = P.tab === 'lib'
     ? '<button class="btn" onclick="ssePickConfirm()">'+(P.mode==='cover' ? T('選用','Use') : P.mode==='replace' ? T('更換','Replace') : T('加入所選（'+P.sel.length+'）','Add selected ('+P.sel.length+')'))+'</button>'
     : '<button class="btn" id="sse_newInsert" onclick="ssePickCreate()"'+(ssePickMiss().miss.length?' disabled':'')+'>'+T('新增並插入','Create and insert')+'</button>';
-  document.getElementById('ssModalBody').innerHTML = '<h3>'+(P.mode==='cover' ? T('選擇封面圖片（'+(P.target==='d'?'桌機版':'手機版')+'）','Choose cover image ('+(P.target==='d'?'desktop':'mobile')+')') : P.mode==='replace' ? T('更換素材','Replace asset') : P.mode==='edres' ? T('新增資源・選擇素材','Add resource · choose asset') : P.mode==='res' ? T('從素材庫取用','Take from the library') : T('加入項目・選擇素材','Add item · choose asset'))+'</h3>' +
-    '<div class="formrow"><label>'+T('素材類型','Asset type')+'</label>'+typeSel+'<div class="hint">'+(P.mode==='cover' ? T('封面只能從圖片庫選，素材類型固定為圖片庫。','Covers can only come from the image library; the asset type is fixed.') : isQuiz ? T('只列出「測驗管理」中類型為「隨堂單元考」的測驗；要新增測驗請到「測驗管理」建立。','Lists only quizzes of type “Quiz / Unit Test” in Quiz Management; create new quizzes in Quiz Management.') : T('選定後，資源庫只顯示該類型素材。','The library shows only assets of the selected type.'))+'</div></div>' +
-    (isQuiz ? '<div style="margin:6px 0 10px"></div>' : '<div class="tabs" style="margin:6px 0 10px"><button class="'+(P.tab==='lib'?'active':'')+'" onclick="SSE_P.tab=\'lib\';ssePickRender()">'+T('資源庫','Library')+'</button><button class="'+(P.tab==='new'?'active':'')+'" onclick="SSE_P.tab=\'new\';ssePickRender()">'+T('新增','New')+'</button></div>') + body +
+  document.getElementById('ssModalBody').innerHTML = '<h3>'+(P.mode==='cover' ? T('選擇封面圖片（'+(P.target==='d'?'桌機版':'手機版')+'）','Choose cover image ('+(P.target==='d'?'desktop':'mobile')+')') : P.mode==='replace' ? T('更換素材','Replace asset') : P.mode==='stage' ? T('新增測驗','Add quiz') : P.mode==='edres' ? T('新增資源・選擇素材','Add resource · choose asset') : P.mode==='res' ? T('從素材庫取用','Take from the library') : T('加入項目・選擇素材','Add item · choose asset'))+'</h3>' +
+    '<div class="formrow"><label>'+T('素材類型','Asset type')+'</label>'+typeSel+'<div class="hint">'+(P.mode==='cover' ? T('封面只能從圖片庫選，素材類型固定為圖片庫。','Covers can only come from the image library; the asset type is fixed.') : isQuiz ? (P.mode==='stage' ? T('「資源庫」列出「測驗管理」中的測驗，可用「測驗類別」篩選；沒有合適的測驗，按「新增」開啟「建立測驗」直接建立。','The Library tab lists quizzes from Quiz Management; filter by category. If none fits, click New to open Create Quiz.') : T('「資源庫」列出「測驗管理」中的測驗，可用「測驗類別」篩選；沒有合適的測驗，按「新增」開啟「建立測驗」直接建立。','The Library tab lists quizzes from Quiz Management; filter by category. If none fits, click New to open Create Quiz.')) : T('選定後，資源庫只顯示該類型素材。','The library shows only assets of the selected type.'))+'</div></div>' +
+    ('<div class="tabs" style="margin:6px 0 10px"><button class="'+(P.tab==='lib'?'active':'')+'" onclick="SSE_P.tab=\'lib\';ssePickRender()">'+T('資源庫','Library')+'</button><button class="'+(P.tab==='new'?'active':'')+'" onclick="'+(isQuiz ? 'ssePickQzCreateOpen()' : 'SSE_P.tab=\'new\';ssePickRender()')+'">'+T('新增','New')+'</button></div>') + body +
     '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px">'+(P.tab==='new' ? '<span class="hint" id="sse_newWhy" style="margin:0 auto 0 0">'+ssePickMiss().why+'</span>' : '')+'<button class="btn ghost" onclick="closeModalId(\'ssModal\')">'+T('取消','Cancel')+'</button>'+footer+'</div>';
 }
+/* 20261201 使用者指示（方案 A）：素材類型「測驗」按「新增」，開測驗管理的「建立測驗」整頁（a22 嵌入模式，同一個畫面），蓋在本頁上；
+   建立後直接加入（加入項目／課程層測驗／更換素材都適用），取消回到選素材彈窗。類型全部開放（使用者決定），資源庫分頁已選測驗類別時帶入 */
+function ssePickQzTarget(){
+  var P = SSE_P, f, nm = function(o){ return o ? ((o.title||{})[SSE.locale] || (o.title||{}).zh || '') : ''; };
+  var course = (SSE.name||{})[SSE.locale] || (SSE.name||{}).zh || T('（未命名課程）','(Untitled course)');
+  if (P.mode === 'stage') return course + ' › ' + T('測驗','Quizzes');
+  if (P.mode === 'replace'){ f = sseFind('it', P.target); return course + ' › ' + T('更換「','Replace "') + nm(f && f.o) + T('」','"'); }
+  f = sseFind('sec', P.target); if (f) return course + ' › ' + nm(f.ch) + ' › ' + nm(f.o);
+  f = sseFind('ch', P.target); return course + ' › ' + nm(f && f.o);
+}
+function ssePickQzCreateOpen(){
+  ssePickQzCreateClose();
+  var ov = document.createElement('div'); ov.id = 'sseQzOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff';   // 蓋過閒置登出提示（docs/11 §7）
+  ov.innerHTML = '<iframe title="'+escAttr(T('建立測驗','Create quiz'))+'" style="border:0;width:100%;height:100%;display:block" src="a22_quizzes.html?embed=course&cat='+encodeURIComponent(SSE_P.qcat||'')+'&target='+encodeURIComponent(ssePickQzTarget())+'"></iframe>';
+  document.body.appendChild(ov);
+}
+function ssePickQzCreateClose(){ var ov = document.getElementById('sseQzOv'); if (ov) ov.remove(); }
+window.addEventListener('message', function(e){
+  var d = e.data || {}; if (!d.tliQuiz || !document.getElementById('sseQzOv')) return;
+  ssePickQzCreateClose();
+  if (d.tliQuiz === 'cancel'){ SSE_P.tab = 'lib'; ssePickRender(); return; }
+  if (d.tliQuiz === 'created' && d.quiz){
+    sseQuizSync(); var id = sseQuizAdd(d.quiz);
+    SSE_P.lib = 'quizzes'; SSE_P.sel = [id]; ssePickConfirm();
+    showToast(T('已建立測驗「'+d.quiz.name+'」並加入課程','Quiz "'+d.quiz.name+'" created and added to the course'));
+  }
+});
 function ssePickToggle(id, on){
   var P = SSE_P;
   if (P.mode === 'replace' || P.mode === 'cover'){ P.sel = on ? [id] : []; }
@@ -512,10 +624,12 @@ function ssePickConfirm(){
     if (!s){ var ch = sseFind('ch', P.target).o; s = {items:ch.items}; ch.open = true; }   // 2026-11-24：目標是單元時，直接加在單元下
     P.sel.forEach(function(id){ var a = sseAsset(P.lib, id), t = sseML(); t[SSE.locale] = a ? a.name : ''; s.items.push({id:sseUid('it'), title:t, libKey:P.lib, assetId:id, trial:false}); });
     s.open = true;
+  } else if (P.mode === 'stage'){
+    P.sel.forEach(function(id){ if (!SSE.stageExams.some(function(x){ return x.assetId === id; })) SSE.stageExams.push({id:sseUid('sx'), libKey:'quizzes', assetId:id}); });
   } else if (P.mode === 'cover'){
     SSE.cover[P.target] = P.sel[0];
   } else if (P.mode === 'replace'){
-    var it = sseFind('it', P.target).o; it.libKey = P.lib; it.assetId = P.sel[0];
+    var it = sseFind('it', P.target).o; it.libKey = P.lib; it.assetId = P.sel[0]; if (P.lib === 'quizzes'){ it.trial = false; it.prep = false; }
   } else if (P.mode === 'res'){
     P.sel.forEach(function(id){ var a = sseAsset(P.lib, id), t = sseML(); t[SSE.locale] = a ? a.name : ''; SSE.resources.push({id:sseUid('rs'), kind:'asset', libKey:P.lib, assetId:id, title:t}); });
   }
@@ -535,6 +649,8 @@ function sseResRender(){
     '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="closeModalId(\'ssModal\')">'+T('關閉','Close')+'</button></div>';
 }
 function sseResAddBook(id){ SSE.resources.push({id:sseUid('rs'), kind:'book', bookId:id}); sseDirty(); closeModalId('ssModal'); renderAll(); }
+function sseStageMove(i, d){ var a = SSE.stageExams, j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; sseDirty(); renderAll(); }
+function sseStageRemove(i){ ssConfirm(T('移除測驗？','Remove quiz?'), T('只解除與本課程的關聯，不會刪除測驗。','Only the link to this course is removed; the quiz is not deleted.'), T('移除','Remove'), true, function(){ SSE.stageExams.splice(i,1); sseDirty(); renderAll(); }); }
 function sseResMove(i, d){ var a = SSE.resources, j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; sseDirty(); renderAll(); }
 function sseResRemove(i){ ssConfirm(T('移除教材資源？','Remove resource?'), T('只解除與本課程的關聯，不會刪除教材或資源庫素材。','Only the link to this course is removed; the textbook or library asset is not deleted.'), T('移除','Remove'), true, function(){ SSE.resources.splice(i,1); sseDirty(); renderAll(); }); }
 

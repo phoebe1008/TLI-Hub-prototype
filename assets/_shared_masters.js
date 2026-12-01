@@ -161,7 +161,8 @@ var productCategories = [
  {id:'c_group', groupId:'g_appt', name:'團體直播班', desc:'固定班級、多人共學，依課表排定上課時間；含實體、線上與混合班。', order:2, status:'啟用'},
  {id:'c_selfpace', groupId:'g_course', name:'自學課程', desc:'不綁時段的隨選學習內容，含影音課程包。', order:1, status:'啟用'},
  {id:'c_event', groupId:'g_event', name:'活動', desc:'單場次的體驗課、工作坊、講座與相關活動費。', order:1, status:'啟用'},
- {id:'c_chat', groupId:'g_appt', name:'Mandarin Lounge 團體場次', desc:'會員權益型的會話練習，只有 Mandarin Lounge 團體場次（每場 30 分鐘、6–10 人）。', order:3, status:'啟用'}
+ {id:'c_onsite', groupId:'g_appt', name:'實體課', desc:'在校區教室實體上課的課程。', order:3, status:'啟用'},
+ {id:'c_chat', groupId:'g_appt', name:'Mandarin Lounge 團體場次', desc:'會員權益型的會話練習，只有 Mandarin Lounge 團體場次（每場 30 分鐘、6–10 人）。', order:4, status:'啟用'}
 ];
 
 /* ---- 9. 產品（來源 a02「課程管理」＋a04「銷售方案設定」SKU 明細合併，消除兩頁各自一套產品清單的問題）
@@ -184,7 +185,7 @@ var products = [
  {id:'sku10', code:'AP-0013', name:'華語師資培訓認證班 32 小時', categoryId:'c_group', teachLangId:'zh', deliveryModeId:'live', needsVideoRoom:true, mode:'', classType:'師資班', duration:'32 小時／期', unit:'期', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'團體直播', line:'師資班', legacyCategory:'師資認證班', desc:'師資培訓認證班，實體加線上混合排課。', enabled:true},
  {id:'sku12', code:'AP-0014', name:'台語會話 10 堂', categoryId:'c_group', teachLangId:'tw', deliveryModeId:null, needsVideoRoom:false, mode:'實體校', classType:'團體班', duration:'60 分鐘／堂，共 10 堂', unit:'堂', levelRange:'初級會話', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'', line:'方言', legacyCategory:'台語班', desc:'台語會話課程，小組上課。', enabled:true},
 
- {id:'skuC05', code:'SS-0006', name:'自學影音課程包（中文基礎）', categoryId:'c_selfpace', teachLangId:'zh', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:['實用視聽華語 第一冊'], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的中文基礎自學影音課程包。', enabled:true},
+ {id:'skuC05', code:'SS-0006', name:'自學影音課程包（中文基礎）', nameEn:'Self-Paced Video Course Pack (Chinese Basics)' /* 20261201 使用者指示：產品名稱分語系（繁中 name、英文 nameEn）；英文名為示意，待 TLI 提供正式名稱 */, categoryId:'c_selfpace', teachLangId:'zh', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:['實用視聽華語 第一冊'], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的中文基礎自學影音課程包。', enabled:true},
  {id:'p_self02', code:'SS-0007', name:'英語自學影音課程包', categoryId:'c_selfpace', teachLangId:'en', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的英語自學影音課程包。', enabled:true},
 
  {id:'skuC06', code:'EV-0001', name:'文化主題線上工作坊－茶道體驗', categoryId:'c_event', teachLangId:'zh', deliveryModeId:'live', needsVideoRoom:true, mode:'線上', classType:'', duration:'90 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'活動', tax:'應稅', courseType:'團體直播', desc:'線上文化體驗工作坊，單場次活動。', enabled:true},
@@ -450,8 +451,20 @@ var quizzes = [
  {id:'qz_u6', name:'第 6 單元：產品簡報練習・單元測驗', en:'Unit 6: Product Presentation Practice · Unit Quiz', source:'self'},
  {id:'qz_u7', name:'第 7 單元：價格協商情境・單元測驗', en:'Unit 7: Price Negotiation Scenario · Unit Quiz', source:'self'},
  {id:'qz_u8', name:'第 8 單元：期中口說總複習・單元測驗', en:'Unit 8: Midterm Speaking Review · Unit Quiz', source:'self'},
+ {id:'qz_w02', name:'W02 自我介紹・單元測驗', en:'W02 自我介紹・單元測驗', source:'self'},   /* 20261126 實體課單元測驗（onsiteSyllabus）；英文名稱未提供 */
+ {id:'qz_w03', name:'W03 請給我會議連結（上）・單元測驗', en:'W03 請給我會議連結（上）・單元測驗', source:'self'},
  {id:'qz_ww01', name:'機場情境互動練習（Wordwall・配對遊戲）', en:'Airport Scenario Interactive Practice (Wordwall · Matching Game)', source:'wordwall'},
  {id:'qz_ww02', name:'商務會話綜合練習（Wordwall・隨機轉盤）', en:'Business Conversation Practice (Wordwall · Random Wheel)', source:'wordwall'}
+];
+
+/* ---- 16a. 檢定測驗（2026-11-26 使用者要求新增；銷售方案「檢定測驗」頁籤用）
+   kind：'模擬考'＝測驗管理（a22）類型「模擬考」；'標準化語言能力測驗'＝TLI CPT（a29，正式檢定考，需「TLI CPT」權限）。
+   名稱為示意資料，與 a22／a29 的 QUIZZES 同步；只有已發布的可被方案選用。 */
+var certExams = [
+ {id:'qz_mock01', name:'中文模擬考 第 1 回（示意）', kind:'模擬考', status:'已發布'},
+ {id:'qz_mock02', name:'中文模擬考 第 2 回（示意）', kind:'模擬考', status:'已發布'},
+ {id:'qz_cpt01', name:'TLI CPT 標準化語言能力測驗 第 1 回（示意）', kind:'標準化語言能力測驗', status:'已發布'},
+ {id:'qz_cpt02', name:'TLI CPT 標準化語言能力測驗 第 2 回（示意・草稿）', kind:'標準化語言能力測驗', status:'草稿'}
 ];
 
 /* ---- 16b. 自學課程章節結構（20261110 新增）
@@ -586,6 +599,183 @@ var learningTopics = {
    projectClasses：{id, partnerId, projectCode, name, from, to, teacherRid（對應 projectRoster 中 role:'老師' 成員的 id）}
    projectRoster：{id, classId, name, email, role:'學生'|'老師', status:'未寄送'|'已寄開通信'|'連結已作廢'|'已啟用', sentAt, expiresAt（開通連結 14 天有效）, linkToken（目前有效連結版本）, activatedAt（開通時間）}
    頁面存檔至 localStorage（key 見契約檔），本集合為初始值 ---- */
+/* 實體課課綱（20261126 使用者指示：後台「課程管理 › 預約 › 實體課」設定課程，班級課依序參照；同日補齊 W09–W20，共 20 門對應 20 堂，教師端與學員端教室頁同步）。
+   依據：使用者 2026-11-25、11-26 提供的課綱截圖（週次、課次、課程主題、單元名稱、主要句型）。
+   goal＝課綱表「核心目標」欄（W01–W20 皆取自使用者 11-26 提供的完整截圖）。
+   英文名稱未提供，英文介面顯示同一中文。管理後台/a02_products.html 的實體課示範（AP-0018～AP-0037）由此產生。 */
+/* quiz：單元測驗（20261126 使用者指示「第二、三課的單元先上單元測驗」；測驗在 a22 測驗管理，課程內容單元下掛一個測驗項目；學員在教室頁線上作答）。名稱依既有「…・單元測驗」格式。retake＝是否可重複作答（a22 建立測驗時設定，與 a22 QUIZZES 同步；隨堂測驗預設可重複刷題）。 */
+/* 實體課單元測驗題目（20261126 使用者提供的題庫範例：題目、拼音、選項、答案、英文翻譯）。W02 自我介紹 5 題；W03 尚未提供題目。
+   id 與 a22 測驗管理題庫（QUESTION_BANK q39–q43）一致；學員端 m11 作答時讀這裡。answer＝正確選項的索引。 */
+var onsiteQuizQuestions = {
+ qz_w02: [
+  {id:'q39', text:'我______林。', pinyin:'Wǒ ______ Lín.', options:['是 shì','姓 xìng','叫 jiào'], answer:1, en:'My surname is Lin.'},
+  {id:'q40', text:'你______什麼名字？', pinyin:'Nǐ _______ shénme míngzi?', options:['是 shì','姓 xìng','叫 jiào'], answer:2, en:'What is your name?'},
+  {id:'q41', text:'王小姐______學生嗎？', pinyin:'Wáng xiǎojiě ______ xuéshēng ma?', options:['是 shì','姓 xìng','叫 jiào'], answer:0, en:'Is Miss Wang a student?'},
+  {id:'q42', text:'______是我的太太和女兒。', pinyin:'______ shì wǒ de tàitai hé nǚ’ér.', options:['她 tā','他們 tāmen','她們 tāmen'], answer:2, en:'They (all female) are my wife and my daughter.'},
+  {id:'q43', text:'他是王老師的______。', pinyin:'Tā shì Wáng lǎoshī de ______.', options:['學生 xuéshēng','工程師 gōngchéngshī','媽媽 māma'], answer:0, en:'He is Teacher Wang’s student.'}
+ ]
+};
+var onsiteSyllabus = [
+  {wk:'W01', lv:'L0', theme:'發音', unit:'禮貌問候', goal:'能辨識並模仿基本華語發音，使用簡單問候與禮貌用語。', secs:['聲母、韻母、結合韻母','四聲、輕聲','「一／不」變調','三聲變調']},
+  {wk:'W02', lv:'L1', theme:'家庭與溝通', quiz:{id:'qz_w02', name:'W02 自我介紹・單元測驗', retake:true}, unit:'自我介紹', goal:'能介紹姓名、國籍、職務及家人，確認他人身分並交換基本個人資訊。', secs:['S＋是／不是＋N','S＋是＋N＋嗎？','是不是…？','姓／叫；什麼']},
+  {wk:'W03', lv:'L2（上）', theme:'日常生活與網路活動', quiz:{id:'qz_w03', name:'W03 請給我會議連結（上）・單元測驗', retake:true}, unit:'請給我會議連結', goal:'能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。', secs:['S＋(不)＋V＋O','有／沒有＋O','要＋V＋O','V＋給＋IO＋DO','什麼']},
+  {wk:'W04', lv:'L2（下）', theme:'日常生活與網路活動', unit:'請給我會議連結', goal:'能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。', secs:['S＋(不)＋V＋O','有／沒有＋O','要＋V＋O','V＋給＋IO＋DO','什麼']},
+  {wk:'W05', lv:'L3（上）', theme:'健康與就醫', unit:'我今天不舒服', goal:'能描述身體感受與簡單症狀，詢問與確認身體狀況。', secs:['S＋(也)＋(不)＋SV','很／不太／有一點＋SV','SV不SV？','誰＋SV？']},
+  {wk:'W06', lv:'L3（下）', theme:'健康與就醫', unit:'我今天不舒服', goal:'能描述身體感受與簡單症狀，詢問與確認身體狀況。', secs:['S＋(也)＋(不)＋SV','很／不太／有一點＋SV','SV不SV？','誰＋SV？']},
+  {wk:'W07', lv:'L4（上）', theme:'生日與禮物', unit:'這個蛋糕多少錢？', goal:'能選購飲品與點心、確認品項和數量、詢問價格並完成簡單訂購。', secs:['數詞＋量詞＋名詞','價格','這／那／哪＋數詞＋量詞＋名詞','半＋量詞＋名詞','…呢？']},
+  {wk:'W08', lv:'L4（下）', theme:'生日與禮物', unit:'這個蛋糕多少錢？', goal:'能選購飲品與點心、確認品項和數量、詢問價格並完成簡單訂購。', secs:['數詞＋量詞＋名詞','價格','這／那／哪＋數詞＋量詞＋名詞','半＋量詞＋名詞','…呢？']},
+  {wk:'W09', lv:'L5（上）', theme:'科技與溝通', unit:'這台電腦是公司的', goal:'能說明設備的所有關係、特徵及數量，進行基本科技設備溝通。', secs:['所有者＋的＋N','SV＋的＋N','Adj.＋的','主題＋都']},
+  {wk:'W10', lv:'L5（下）', theme:'科技與溝通', unit:'這台電腦是公司的', goal:'能說明設備的所有關係、特徵及數量，進行基本科技設備溝通。', secs:['所有者＋的＋N','SV＋的＋N','Adj.＋的','主題＋都']},
+  {wk:'W11', lv:'L6（上）', theme:'家庭與日常作息', unit:'工作與生活', goal:'能表達能力與建議，說明工作、家庭、興趣及日常活動安排。', secs:['會／可以＋V','好／難／容易＋V','來／去＋地點＋目的','請＋人＋V']},
+  {wk:'W12', lv:'L6（下）', theme:'家庭與日常作息', unit:'工作與生活', goal:'能表達能力與建議，說明工作、家庭、興趣及日常活動安排。', secs:['會／可以＋V','好／難／容易＋V','來／去＋地點＋目的','請＋人＋V']},
+  {wk:'W13', lv:'L7（上）', theme:'租屋與搬家', unit:'我的房間在二樓', goal:'能描述住處位置、空間及家具方位，進行基本租屋與搬家溝通。', secs:['N＋在＋地點','N＋在＋N＋方位詞','地點＋有／沒有＋N','S＋在＋V(O)']},
+  {wk:'W14', lv:'L7（下）', theme:'租屋與搬家', unit:'我的房間在二樓', goal:'能描述住處位置、空間及家具方位，進行基本租屋與搬家溝通。', secs:['N＋在＋地點','N＋在＋N＋方位詞','地點＋有／沒有＋N','S＋在＋V(O)']},
+  {wk:'W15', lv:'L8（上）', theme:'偏好與計畫', unit:'明天下午三點可以嗎？', goal:'能說明時間與行程、協調邀約，並解釋接受或婉拒的原因。', secs:['時間表達（點／分）','時間詞＋V(O)','能／不能／能不能','可以／不可以','因為…所以…']},
+  {wk:'W16', lv:'L8（下）', theme:'偏好與計畫', unit:'明天下午三點可以嗎？', goal:'能說明時間與行程、協調邀約，並解釋接受或婉拒的原因。', secs:['時間表達（點／分）','時間詞＋V(O)','能／不能／能不能','可以／不可以','因為…所以…']},
+  {wk:'W17', lv:'L9（上）', theme:'銀行業務與理財觀念', unit:'從公司到銀行怎麼去？', goal:'能詢問及說明路線、距離與交通方式，處理簡單銀行及換匯需求。', secs:['A離B遠／近','從A到B＋來／去＋目的','交通工具＋來／去','金額表達']},
+  {wk:'W18', lv:'L9（下）', theme:'銀行業務與理財觀念', unit:'從公司到銀行怎麼去？', goal:'能詢問及說明路線、距離與交通方式，處理簡單銀行及換匯需求。', secs:['A離B遠／近','從A到B＋來／去＋目的','交通工具＋來／去','金額表達']},
+  {wk:'W19', lv:'L10（上）', theme:'意外事故與醫療處理', unit:'我昨天在公司受傷了', goal:'能描述事故的時間、地點、經過與後續處理，進行基本緊急溝通。', secs:['S＋V＋了','S＋沒(有)＋V＋O','是…的','V了＋O＋就＋V']},
+  {wk:'W20', lv:'L10（下）', theme:'意外事故與醫療處理', unit:'我昨天在公司受傷了', goal:'能描述事故的時間、地點、經過與後續處理，進行基本緊急溝通。', secs:['S＋V＋了','S＋沒(有)＋V＋O','是…的','V了＋O＋就＋V']}
+];
+/* 20261130 使用者指示：後台「課程管理」實體課的「課程內容」項目與「教材資源」可勾選「課前準備」，勾選的教材顯示在前台教室頁「課前準備」
+   （學員端 m16、教師端 t16 班級課；第 n 堂＝a02 實體課 seed_wNN，同 onsiteSyllabus 第 n 筆）。
+   原型以 localStorage 保存後台「儲存草稿／發佈」後的實體課內容（單元、節、項目、教材資源），前後台讀同一份；沒存過的課程用 onsiteCourseSeed。
+   onsiteCourseSeed：示範資料（示意）——W01 先放兩筆勾選「課前準備」的素材（取自資源庫），讓前台有內容可看；實際要掛哪些預習素材待 TLI 提供。 */
+var ONSITE_COURSE_KEY = 'tli_onsite_course_v1';
+var onsiteCourseSeed = {
+ seed_w01: {
+  secItems: [{sec:1, libKey:'videos', assetId:'vid2', zh:'聲調練習：一聲到四聲', prep:true}],   /* 1-2 四聲、輕聲 */
+  resources: [{libKey:'audio', assetId:'aud2', zh:'四聲練習音檔', prep:true}]
+ }
+};
+function onsiteCourseStore(){ try { return JSON.parse(localStorage.getItem(ONSITE_COURSE_KEY)) || {}; } catch(e){ return {}; } }
+function onsiteCourseSaved(id){ return onsiteCourseStore()[id] || null; }
+function onsiteCourseSave(id, course){
+  var s = onsiteCourseStore();
+  s[id] = {chapters:JSON.parse(JSON.stringify(course.chapters || [])), resources:JSON.parse(JSON.stringify(course.resources || [])), savedAt:new Date().toISOString()};
+  try { localStorage.setItem(ONSITE_COURSE_KEY, JSON.stringify(s)); } catch(e){}
+}
+/* 資源庫素材 id（前綴＋索引，例 vid2）→ 名稱；與 a02_ss_editor.js sseAsset 同一套規則 */
+function libAssetName(libKey, assetId){
+  var lib = resourceLibraries.filter(function(l){ return l.key === libKey; })[0]; if (!lib) return '';
+  var n = parseInt(String(assetId).slice(lib.prefix.length), 10);
+  return lib.items[n] || '';
+}
+var ONSITE_LIB_TYPE = {videos:'video', audio:'audio', materials:'material', images:'image'};
+/* 某門實體課勾選「課前準備」的教材，依後台順序：單元下直接的項目 → 各節項目 → 教材資源。測驗項目不列（測驗另在教室頁「單元測驗」作答）。
+   回傳 [{id, kind:'asset'|'book', type, zh, en, bookId}] */
+function onsitePrepItems(id, n){ /* 20261130：n＝只取第 n 單元（新課程一個單元＝一堂）；教材資源（課程層）勾選的每堂都列 */
+  var st = onsiteCourseSaved(id), out = [];
+  if (!st && id === ONSITE_WL1) st = {chapters:onsiteWl1Seed(), resources:[]}; /* 新課程沒存過時用示範資料 */
+  function asset(x, key, title){
+    var t = (title && typeof title === 'object') ? title : {zh:title || ''};
+    out.push({id:key, kind:'asset', type:ONSITE_LIB_TYPE[x.libKey] || 'material', zh:t.zh || libAssetName(x.libKey, x.assetId), en:t.en || ''});
+  }
+  if (st){
+    (st.chapters || []).forEach(function(c, ci){
+      if (n && ci !== n - 1) return;
+      var all = (c.items || []).slice(); (c.sections || []).forEach(function(s){ all = all.concat(s.items || []); });
+      all.forEach(function(x){ if (x.prep && x.libKey !== 'quizzes') asset(x, x.id, x.title); });
+    });
+    (st.resources || []).forEach(function(r){
+      if (!r.prep) return;
+      if (r.kind === 'book') out.push({id:r.id, kind:'book', bookId:r.bookId}); else asset(r, r.id, r.title);
+    });
+    return out;
+  }
+  var sd = onsiteCourseSeed[id]; if (!sd) return out;
+  (sd.secItems || []).forEach(function(x, i){ if (x.prep) asset(x, id + '_si' + i, x.zh); });
+  (sd.resources || []).forEach(function(x, i){ if (x.prep) asset(x, id + '_rs' + i, x.zh); });
+  return out;
+}
+/* 20261130 使用者指示：前台班級課（學員端 m16、教師端 t16 教室頁）改接實體課「職場與生活華語（一）」（a02 seed_wl1，AP-0038）：第 n 堂＝第 n 單元。
+   本堂課綱（週次・課次・課程主題、單元名稱、核心目標）、課前準備、單元測驗、課程進度每堂展開的資源都讀這門課；「主要句型」不再顯示（使用者指示移除）。
+   舊 W01–W20 二十門（onsiteSyllabus、seed_wNN）前台不再使用，後台保留。
+   onsiteWl1Rows：由 a02_products.html 搬來（客戶「GateWay_60小時課程進度表」20 週），每列 [週次, 課次, 課程主題, 單元名稱, 核心目標, Lesson, Course Theme, Unit Title, Learning Objectives]。 */
+var ONSITE_WL1 = 'seed_wl1';
+var onsiteWl1Rows = [
+  ["W01","L0","發音","禮貌問候","能辨識並模仿基本華語發音，使用簡單問候與禮貌用語。","L0","Pronunciation","Greetings and Polite Expressions","Recognize and produce basic Mandarin sounds, greetings and polite expressions."],
+  ["W02","L1","家庭與溝通","自我介紹","能介紹姓名、國籍、職務及家人，確認他人身分並交換基本個人資訊。","L1","Family and Communication","Self-Introduction","Introduce one’s name, nationality, job and family; confirm identity and exchange basic personal information."],
+  ["W03","L2（上）","日常生活與網路活動","請給我會議連結","能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。","L2 (Part 1)","Daily Life and Online Activities","Please Send Me the Meeting Link","Describe everyday habits and use “have / not have,” “want” and “give” for basic digital and daily requests."],
+  ["W04","L2（下）","日常生活與網路活動","請給我會議連結","能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。","L2 (Part 2)","Daily Life and Online Activities","Please Send Me the Meeting Link","Describe everyday habits and use “have / not have,” “want” and “give” for basic digital and daily requests."],
+  ["W05","L3（上）","健康與就醫","我今天不舒服","能描述身體感受與簡單症狀，詢問與確認身體狀況。","L3 (Part 1)","Health and Medical Visits","I Don't Feel Well Today","Describe feelings and simple symptoms, and ask about or confirm someone’s condition."],
+  ["W06","L3（下）","健康與就醫","我今天不舒服","能描述身體感受與簡單症狀，詢問與確認身體狀況。","L3 (Part 2)","Health and Medical Visits","I Don't Feel Well Today","Describe feelings and simple symptoms, and ask about or confirm someone’s condition."],
+  ["W07","L4（上）","生日與禮物","這個蛋糕多少錢？","能選購飲品與點心、確認品項和數量、詢問價格並完成簡單訂購。","L4 (Part 1)","Birthdays and Gifts","How Much Is This Cake?","Order drinks and snacks, specify items and quantities, and ask about prices."],
+  ["W08","L4（下）","生日與禮物","這個蛋糕多少錢？","能選購飲品與點心、確認品項和數量、詢問價格並完成簡單訂購。","L4 (Part 2)","Birthdays and Gifts","How Much Is This Cake?","Order drinks and snacks, specify items and quantities, and ask about prices."],
+  ["W09","L5（上）","科技與溝通","這台電腦是公司的","能說明設備的所有關係、特徵及數量，進行基本科技設備溝通。","L5 (Part 1)","Technology and Communication","This Computer Belongs to the Company","Describe equipment ownership, features and quantities in basic workplace communication."],
+  ["W10","L5（下）","科技與溝通","這台電腦是公司的","能說明設備的所有關係、特徵及數量，進行基本科技設備溝通。","L5 (Part 2)","Technology and Communication","This Computer Belongs to the Company","Describe equipment ownership, features and quantities in basic workplace communication."],
+  ["W11","L6（上）","家庭與日常作息","工作與生活","能表達能力與建議，說明工作、家庭、興趣及日常活動安排。","L6 (Part 1)","Family and Daily Routines","Work and Life","Express abilities and suggestions, and describe work, family, hobbies and daily routines."],
+  ["W12","L6（下）","家庭與日常作息","工作與生活","能表達能力與建議，說明工作、家庭、興趣及日常活動安排。","L6 (Part 2)","Family and Daily Routines","Work and Life","Express abilities and suggestions, and describe work, family, hobbies and daily routines."],
+  ["W13","L7（上）","租屋與搬家","我的房間在二樓","能描述住處位置、空間及家具方位，進行基本租屋與搬家溝通。","L7 (Part 1)","Renting and Moving","My Room Is on the Second Floor","Describe housing locations, rooms, belongings and furniture positions."],
+  ["W14","L7（下）","租屋與搬家","我的房間在二樓","能描述住處位置、空間及家具方位，進行基本租屋與搬家溝通。","L7 (Part 2)","Renting and Moving","My Room Is on the Second Floor","Describe housing locations, rooms, belongings and furniture positions."],
+  ["W15","L8（上）","偏好與計畫","明天下午三點可以嗎？","能說明時間與行程、協調邀約，並解釋接受或婉拒的原因。","L8 (Part 1)","Preferences and Plans","Would tomorrow at 3:00 PM work for you?","Discuss times and schedules, arrange meetings and explain reasons for accepting or declining."],
+  ["W16","L8（下）","偏好與計畫","明天下午三點可以嗎？","能說明時間與行程、協調邀約，並解釋接受或婉拒的原因。","L8 (Part 2)","Preferences and Plans","Would tomorrow at 3:00 PM work for you?","Discuss times and schedules, arrange meetings and explain reasons for accepting or declining."],
+  ["W17","L9（上）","銀行業務與理財觀念","從公司到銀行怎麼去？","能詢問及說明路線、距離與交通方式，處理簡單銀行及換匯需求。","L9 (Part 1)","Banking and Financial Awareness","How Do I Get from the Company to the Bank?","Ask for routes, distances and transportation, and handle basic banking or currency-exchange needs."],
+  ["W18","L9（下）","銀行業務與理財觀念","從公司到銀行怎麼去？","能詢問及說明路線、距離與交通方式，處理簡單銀行及換匯需求。","L9 (Part 2)","Banking and Financial Awareness","How Do I Get from the Company to the Bank?","Ask for routes, distances and transportation, and handle basic banking or currency-exchange needs."],
+  ["W19","L10（上）","意外事故與醫療處理","我昨天在公司受傷了","能描述事故的時間、地點、經過與後續處理，進行基本緊急溝通。","L10 (Part 1)","Accidents and Medical Care","I Was Injured at Work Yesterday","Report when, where and how an accident happened, and describe follow-up actions."],
+  ["W20","L10（下）","意外事故與醫療處理","我昨天在公司受傷了","能描述事故的時間、地點、經過與後續處理，進行基本緊急溝通。","L10 (Part 2)","Accidents and Medical Care","I Was Injured at Work Yesterday","Report when, where and how an accident happened, and describe follow-up actions."]
+];
+/* 示範素材（示意，使用者 20261130 指示「前後台同步，後台也掛幾個單元示意」）：取自資源庫與測驗管理；u＝第幾單元，unitLevel＝掛在單元層（否則掛在該單元的節），
+   prep＝勾選「課前準備」（第 1 單元兩筆沿用原 W01 的課前準備示範）；quizId＝共用主檔 quizzes 的 id（a02 素材 qz12／qz13＝a22 同名測驗）。實際要掛哪些素材待 TLI 提供。 */
+onsiteCourseSeed.seed_wl1 = {items:[
+ {u:1, libKey:'videos', assetId:'vid2', zh:'聲調練習：一聲到四聲', prep:true},
+ {u:1, libKey:'audio',  assetId:'aud2', zh:'四聲練習音檔', prep:true},
+ {u:1, libKey:'images', assetId:'img0', zh:'L01 打招呼情境圖'},
+ {u:2, libKey:'videos', assetId:'vid4', zh:'老師講解：自我介紹', prep:true},
+ {u:2, libKey:'images', assetId:'img3', zh:'家庭成員關係圖'},
+ {u:2, unitLevel:true, libKey:'quizzes', assetId:'qz12', quizId:'qz_w02', zh:'W02 自我介紹・單元測驗'},
+ {u:3, libKey:'videos', assetId:'vid8', zh:'商用會話：會議開場'},
+ {u:3, libKey:'audio',  assetId:'aud8', zh:'商用會話聽力：電話應對'},
+ {u:3, unitLevel:true, libKey:'quizzes', assetId:'qz13', quizId:'qz_w03', zh:'W03 請給我會議連結（上）・單元測驗'}
+]};
+/* 新課程的單元（沒存過時的示範內容）：單元＝「週次 課次 課程主題」、每單元 1 節＝「單元名稱」，同 a02 */
+function onsiteWl1Seed(){
+  var sd = onsiteCourseSeed[ONSITE_WL1] || {items:[]};
+  return onsiteWl1Rows.map(function(r, i){
+    var nn = ('0' + (i + 1)).slice(-2), ch = {id:'seed_wl1_ch' + nn, title:{zh:r[0] + ' ' + r[1] + ' ' + r[2], en:r[0] + ' ' + r[5] + ' ' + r[6]}, goal:{zh:r[4], en:r[8]}, items:[],
+      sections:[{id:'seed_wl1_sec' + nn, title:{zh:r[3], en:r[7]}, items:[]}]};
+    sd.items.forEach(function(x, j){
+      if (x.u !== i + 1) return;
+      var it = {id:'seed_wl1_it' + nn + '_' + j, title:{zh:x.zh}, libKey:x.libKey, assetId:x.assetId, prep:!!x.prep}; if (x.quizId) it.quizId = x.quizId;
+      (x.unitLevel ? ch.items : ch.sections[0].items).push(it);
+    });
+    return ch;
+  });
+}
+function onsiteWl1Chapters(){ var st = onsiteCourseSaved(ONSITE_WL1); return st ? (st.chapters || []) : onsiteWl1Seed(); }
+/* 20261201 使用者指示：單元「核心目標」改簡易文字編輯器（後台 a02_ss_editor.js），內容為 HTML。前台顯示只保留換行、粗體、清單、文字顏色，其餘標籤拿掉 */
+function richHtml(s){
+  return String(s == null ? '' : s).replace(/<(\/?)([a-z0-9]+)([^>]*)>/gi, function(m, c, t, a){
+    t = t.toLowerCase(); if (t === 'font') t = 'span';
+    if (!/^(b|strong|ol|ul|li|br|div|p|span)$/.test(t)) return '';
+    if (c || t === 'br') return '<' + c + t + '>';
+    /* 文字顏色可能寫在任何標籤上（例：<b style="color:…">、<font color>），只保留 color */
+    var k = /color\s*[:=]\s*["']?\s*(#[0-9a-f]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))/i.exec(a);
+    return '<' + t + (k ? ' style="color:' + k[1] + '"' : '') + '>';
+  });
+}
+function onsiteTxt(o, l){ return (o && typeof o === 'object') ? (o[l] || '') : (l === 'zh' ? (o || '') : ''); }
+/* 測驗項目 → 共用主檔 quizzes（有 quizId 用 id，後台新加的依名稱對）；可否重複作答依 a22 設定，原型先當可重複（示意） */
+function onsiteQuizOf(x){
+  var nm = onsiteTxt(x.title, 'zh'), q = quizzes.filter(function(z){ return x.quizId ? z.id === x.quizId : z.name === nm; })[0];
+  return q ? {id:q.id, name:q.name, en:q.en, retake:true} : null;
+}
+/* 第 n 單元（＝前台第 n 堂）：前台教室頁用。items＝單元層項目＋各節項目（依後台順序），quiz＝第一個可線上作答的測驗 */
+function onsiteUnit(n){
+  var ch = onsiteWl1Chapters()[n - 1]; if (!ch) return null;
+  var t = onsiteTxt(ch.title, 'zh'), tEn = onsiteTxt(ch.title, 'en'), m = t.split(/\s+/), s0 = (ch.sections || [])[0], items = [], groups = [], g = null;
+  /* 20261130 使用者指示（前台少了一層）：groups＝單元層項目＋各節（節號 n-k、節名稱），同後台「單元 → 節 → 項目」 */
+  function add(x){ addItem(x); g.items.push(items[items.length - 1]); }
+  function addItem(x){
+    if (x.libKey === 'quizzes'){ var q = onsiteQuizOf(x); items.push({id:x.id, kind:'quiz', type:'quiz', zh:q ? q.name : onsiteTxt(x.title, 'zh'), en:q ? q.en : onsiteTxt(x.title, 'en'), quiz:q}); return; }
+    items.push({id:x.id, kind:'asset', type:ONSITE_LIB_TYPE[x.libKey] || 'material', zh:onsiteTxt(x.title, 'zh') || libAssetName(x.libKey, x.assetId), en:onsiteTxt(x.title, 'en'), prep:!!x.prep});
+  }
+  g = {no:'', zh:'', en:'', items:[]}; groups.push(g); (ch.items || []).forEach(add);
+  (ch.sections || []).forEach(function(s, k){ g = {no:n + '-' + (k + 1), zh:onsiteTxt(s.title, 'zh'), en:onsiteTxt(s.title, 'en'), items:[]}; groups.push(g); (s.items || []).forEach(add); });
+  var qz = items.filter(function(x){ return x.kind === 'quiz' && x.quiz; })[0];
+  return {wk:m[0] || '', lv:m[1] || '', theme:m.slice(2).join(' '), title:t, titleEn:tEn, unit:s0 ? onsiteTxt(s0.title, 'zh') : t, unitEn:s0 ? onsiteTxt(s0.title, 'en') : '',
+    goal:onsiteTxt(ch.goal, 'zh'), goalEn:onsiteTxt(ch.goal, 'en'), items:items, groups:groups, quiz:qz ? qz.quiz : null};
+}
 var projectClasses = [
  {id:'pcl1', partnerId:'p02', projectCode:'PRJ-EDU-AZU', name:'Chinese 101 Section A', from:'2027-02-01', to:'2027-05-31', teacherRid:'pr07'},
  {id:'pcl2', partnerId:'p02', projectCode:'PRJ-EDU-AZU', name:'Chinese 101 Section B', from:'2027-02-01', to:'2027-05-31', teacherRid:'pr18'},
@@ -734,13 +924,21 @@ var materialBooks = [
  {id:'bk9', titleZh:'商務華語會話教材', titleEn:'', status:'啟用', versions:{}, audios:[]},
  {id:'bk10', titleZh:'兒童華語繪本 第一輯', titleEn:'', status:'啟用', versions:{}, audios:[]},
  {id:'bk11', titleZh:'文化專題選讀（中高級）', titleEn:'', status:'啟用', versions:{}, audios:[]},
- {id:'bk12', titleZh:'量詞與語法手冊', titleEn:'', status:'啟用', versions:{}, audios:[]}
+ {id:'bk12', titleZh:'量詞與語法手冊', titleEn:'', status:'啟用', versions:{}, audios:[]},
+ /* 20261130 使用者指示：實體課「職場與生活華語（一）」（a02 AP-0038）的教材資源放這本課本。目前沒有檔案版本、音檔、英文書名（待 TLI 提供）。 */
+ {id:'bk13', titleZh:'職場與生活華語（一）', titleEn:'', status:'啟用', versions:{}, audios:[]}
 ];
+/* 20261130：主檔之後新增的教材——瀏覽器若已有教材管理存檔（存檔時還沒有這本），讀檔後補上 */
+var MB_ADDED = ['bk13'];
 var MB_KEY = 'tliMaterialBooks_v1';
 function loadMaterialBooks(){
   try {
     var a = JSON.parse(global.localStorage.getItem(MB_KEY) || 'null');
-    if (Array.isArray(a) && a.length){ materialBooks.length = 0; a.forEach(function(x){ materialBooks.push(x); }); }
+    if (Array.isArray(a) && a.length){
+      var seed = materialBooks.slice();
+      materialBooks.length = 0; a.forEach(function(x){ materialBooks.push(x); });
+      seed.forEach(function(x){ if (MB_ADDED.indexOf(x.id) >= 0 && !a.some(function(y){ return y.id === x.id; })) materialBooks.push(x); });
+    }
   } catch(e){}
 }
 function saveMaterialBooks(){
@@ -1108,6 +1306,15 @@ global.TLI_MASTERS = {
   teachers: teachers,
   partners: partners,
   projectClasses: projectClasses,
+  onsiteSyllabus: onsiteSyllabus,
+  onsiteQuizQuestions: onsiteQuizQuestions,
+  onsiteCourseSeed: onsiteCourseSeed,
+  onsiteCourseSaved: onsiteCourseSaved,
+  richHtml: richHtml,
+  onsiteCourseSave: onsiteCourseSave,
+  onsitePrepItems: onsitePrepItems,
+  ONSITE_WL1: ONSITE_WL1, onsiteWl1Rows: onsiteWl1Rows, onsiteWl1Seed: onsiteWl1Seed, onsiteUnit: onsiteUnit, /* 20261130 */
+  libAssetName: libAssetName,
   projectRoster: projectRoster,
   orgCustomers: orgCustomers,
   sourceTypes: sourceTypes,
@@ -1132,7 +1339,7 @@ global.TLI_MASTERS = {
   packages: packages,
   projects: projects,
   videoLibrary: videoLibrary,
-  quizzes: quizzes,
+  quizzes: quizzes, certExams: certExams,
   selfPacedItemTypes: selfPacedItemTypes,
   selfPacedOutlines: selfPacedOutlines,
   selfPacedResources: selfPacedResources,

@@ -14,6 +14,8 @@
    4. 學員首頁：../會員區/m01_home.html?sid=pr12&acct=ma03
   同意紀錄存在 localStorage（key: tliSsoConsent），僅供原型示範。
   頁面右下角「重設示範」可清除同意紀錄，重新體驗首次登入。
+  20261201 使用者指示：SSO 畫面也要支援語系切換。語系同學生系統（繁、簡、英、日；BugSmash #35 使用者 2026-11-19 決定），
+  切換器掛在右上角；英文條款沿用 p13_activate.html，日文為原型示意翻譯。
 -->
 <style>
 :root{--navy:#1B4E8C;--orange:#E8792B;--teal:#0F9B79;--g50:#F5F7FA;--g200:#E4E7EC;--g500:#667085;--g900:#101828;}
@@ -24,7 +26,8 @@ a{color:var(--navy);}
 .wrap{max-width:600px;margin:0 auto;padding:32px 20px 60px;}
 .topmark{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:22px;}
 .topmark img{height:30px;}
-.topmark span{font-size:13px;color:var(--g500);border-left:1px solid var(--g200);padding-left:10px;}
+.topmark span{font-size:13px;color:var(--g500);border-left:1px solid var(--g200);padding-left:10px;white-space:nowrap;}
+@media (max-width:420px){.topmark img{height:24px;min-width:0;}} /* 20261201：語系切換後「SSOログイン」等較長標籤在手機寬不斷行 */
 .card{background:#fff;border:1px solid var(--g200);border-radius:14px;padding:30px;box-shadow:0 1px 3px rgba(16,24,40,.06);}
 h1.sth{font-size:17px;margin:0 0 4px;}
 .stdesc{font-size:12.5px;color:var(--g500);margin-bottom:18px;line-height:1.6;}
@@ -70,49 +73,54 @@ h1.sth{font-size:17px;margin:0 0 4px;}
 </head>
 <body>
 <div class="wrap">
-<div class="topmark"><img src="../assets/tli-logo.svg" alt="TLI"><span>SSO 登入</span></div>
+<div class="topmark"><img src="../assets/tli-logo.svg" alt="TLI"><span data-en="SSO sign-in" data-ja="SSOログイン">SSO 登入</span></div>
 <div class="card">
 
   <!-- 1. 驗證中 -->
-  <div class="pane on" id="paneVerify"><div class="center"><div class="spin"></div><div class="ttl">正在驗證 SSO 登入…</div><div class="dsc">請稍候，驗證完成後會自動繼續。</div></div></div>
+  <div class="pane on" id="paneVerify"><div class="center"><div class="spin"></div><div class="ttl" data-en="Verifying your SSO sign-in…" data-ja="SSOログインを確認しています…">正在驗證 SSO 登入…</div><div class="dsc" data-en="Please wait. You will continue automatically once verified." data-ja="しばらくお待ちください。確認が完了すると自動的に進みます。">請稍候，驗證完成後會自動繼續。</div></div></div>
 
   <!-- 2. 首次登入：同意條款 -->
   <div class="pane" id="paneConsent">
-    <h1 class="sth">完成登入前，請先同意條款</h1>
+    <h1 class="sth" data-en="Please agree to the terms to finish signing in" data-ja="ログインを完了する前に、規約に同意してください">完成登入前，請先同意條款</h1>
     <div class="ctx" id="ctx"></div>
-    <label class="checkbox-label"><input type="checkbox" id="fAgree"><span>我已閱讀並同意<a href="#" onclick="openTerms();return false;">服務條款與隱私權政策</a></span></label>
-    <div class="errmsg" id="errAgree">請先同意服務條款與隱私權政策。</div>
-    <div class="btnrow"><button class="btn orange" id="btnConfirm">確認並進入學員首頁</button></div>
+    <label class="checkbox-label"><input type="checkbox" id="fAgree"><span><span data-en="I have read and agree to the " data-ja="次の内容を確認し、同意します：">我已閱讀並同意</span><a href="#" onclick="openTerms();return false;" data-en="Terms of Service and Privacy Policy" data-ja="利用規約とプライバシーポリシー">服務條款與隱私權政策</a></span></label>
+    <div class="errmsg" id="errAgree" data-en="Please agree to the terms to continue." data-ja="利用規約とプライバシーポリシーに同意してください。">請先同意服務條款與隱私權政策。</div>
+    <div class="btnrow"><button class="btn orange" id="btnConfirm" data-en="Confirm and go to my home page" data-ja="同意してホームへ進む">確認並進入學員首頁</button></div>
   </div>
 
   <!-- 3. 已同意過：直接進入 -->
-  <div class="pane" id="paneGo"><div class="center"><div class="icon ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F9B79" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ttl">登入成功</div><div class="dsc" id="goDesc">你已同意過條款，正在前往學員首頁…</div><a class="btn" id="goLink" href="#">立即前往學員首頁</a></div></div>
+  <div class="pane" id="paneGo"><div class="center"><div class="icon ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F9B79" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ttl" data-en="Signed in" data-ja="ログインしました">登入成功</div><div class="dsc" id="goDesc">你已同意過條款，正在前往學員首頁…</div><a class="btn" id="goLink" href="#" data-en="Go to my home page now" data-ja="今すぐホームへ">立即前往學員首頁</a></div></div>
 
   <!-- 4. auth_token 無效 -->
-  <div class="pane" id="paneBad"><div class="center"><div class="icon bad"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="ttl">SSO 驗證未通過</div><div class="dsc" id="badDesc">網址缺少有效的 auth_token，無法登入。請回到學校的入口重新登入。</div></div></div>
+  <div class="pane" id="paneBad"><div class="center"><div class="icon bad"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="ttl" data-en="SSO verification failed" data-ja="SSO認証に失敗しました">SSO 驗證未通過</div><div class="dsc" id="badDesc">網址缺少有效的 auth_token，無法登入。請回到學校的入口重新登入。</div></div></div>
 
   <div class="demobox">
-    <a href="#" id="resetDemo">重設示範（清除同意紀錄，重新體驗首次登入）</a>
-    <a href="p14_sso_login.html?sid=pr12&amp;acct=ma03">不帶 auth_token 開啟（看驗證失敗）</a>
+    <a href="#" id="resetDemo" data-en="Reset demo (clear the consent record to replay the first sign-in)" data-ja="デモをリセット（同意記録を消去し、初回ログインをもう一度体験）">重設示範（清除同意紀錄，重新體驗首次登入）</a>
+    <a href="p14_sso_login.html?sid=pr12&amp;acct=ma03" data-en="Open without auth_token (see a failed verification)" data-ja="auth_token なしで開く（認証失敗を確認）">不帶 auth_token 開啟（看驗證失敗）</a>
   </div>
 </div>
 </div>
 
 <div class="modal-overlay" id="termsModal">
   <div class="modal-box">
-    <div class="modal-head"><h3>服務條款與隱私權政策</h3><button class="modal-x" onclick="closeTerms()" aria-label="關閉">&times;</button></div>
+    <div class="modal-head"><h3 data-en="Terms of Service and Privacy Policy" data-ja="利用規約とプライバシーポリシー">服務條款與隱私權政策</h3><button class="modal-x" onclick="closeTerms()" aria-label="關閉">&times;</button></div>
     <div class="modal-body">
-      <h4>服務條款</h4>
-      <p>本服務由 TLI 中華語文研習所提供，帳號僅供登記之學生或教師本人使用。學習內容與 Mandarin Lounge 會話場次，依學校與 TLI 的專案合作安排提供。</p>
-      <h4>隱私權政策</h4>
-      <p>我們蒐集姓名、Email、班級與學習紀錄，僅用於課程營運、帳號驗證與必要通知。你的老師可以看到所授班級的學習進度。</p>
+      <h4 data-en="Terms of Service" data-ja="利用規約">服務條款</h4>
+      <p data-en="This service is provided by TLI. The account is for the named student or teacher only. Learning content and Mandarin Lounge sessions are offered under the project arrangement between your school and TLI." data-ja="本サービスは TLI が提供します。アカウントは登録された学生または教師本人のみ利用できます。学習コンテンツと Mandarin Lounge の会話セッションは、学校と TLI のプロジェクト連携に基づいて提供されます。">本服務由 TLI 中華語文研習所提供，帳號僅供登記之學生或教師本人使用。學習內容與 Mandarin Lounge 會話場次，依學校與 TLI 的專案合作安排提供。</p>
+      <h4 data-en="Privacy Policy" data-ja="プライバシーポリシー">隱私權政策</h4>
+      <p data-en="We collect your name, email, class and learning records only to run your courses, verify your account and send necessary notices. Your teacher can see your learning progress in the classes they teach." data-ja="氏名、メールアドレス、クラス、学習記録は、コースの運営、アカウント認証、必要なお知らせのためにのみ収集します。担当教師は、担当クラスの学習進捗を確認できます。">我們蒐集姓名、Email、班級與學習紀錄，僅用於課程營運、帳號驗證與必要通知。你的老師可以看到所授班級的學習進度。</p>
     </div>
-    <div class="modal-foot"><button type="button" class="btn" onclick="closeTerms()">我已閱讀</button></div>
+    <div class="modal-foot"><button type="button" class="btn" onclick="closeTerms()" data-en="I have read it" data-ja="確認しました">我已閱讀</button></div>
   </div>
 </div>
 
+<script>window.TLI_I18N_PAGE_LANGS=['zh-TW','zh-CN','en','ja'];/* 20261201：同學生系統語系（繁、簡、英、日） */</script>
 <script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_i18n_dict.js"></script>
+<script src="../會員區/_project_learning.js"></script>
+<script src="../assets/_i18n.js"></script>
 <script>
+var PL = TLI_PL, T = PL.T;
 /* 條款文字沿用 p13_activate.html（同一份服務條款與隱私權政策） */
 var DEFAULT_SID = 'pr12', DEFAULT_ACCT = 'ma03';
 var CONSENT_KEY = 'tliSsoConsent';
@@ -132,8 +140,17 @@ var HOME = '../會員區/m01_home.html?sid=' + encodeURIComponent(sid) + '&acct=
 
 
 function ctxHtml(){
-  var rows = [['姓名', A ? A.name : acctId], ['Email', A && A.email ? A.email : '—']];
+  var rows = [[T('姓名', {en: 'Name', ja: '氏名'}), A ? A.name : acctId], ['Email', A && A.email ? A.email : '—']];
   return rows.map(function(r){ return '<div class="ctx-row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join('');
+}
+/* 20261201：動態文字依語系產生，切換語系時重畫 */
+var VIEW = '', GO_AT = '';
+function renderDyn(){
+  document.title = T('SSO 登入', {en: 'SSO sign-in', ja: 'SSOログイン'}) + '｜TLI Connect';
+  if (VIEW === 'noToken') $('badDesc').textContent = T('網址缺少有效的 auth_token，無法登入。請回到學校的入口重新登入。', {en: 'The link has no valid auth_token, so you cannot sign in. Please sign in again from your school portal.', ja: 'URL に有効な auth_token がないため、ログインできません。学校のポータルからもう一度ログインしてください。'});
+  if (VIEW === 'noAcct') $('badDesc').textContent = T('找不到這個帳號，請回到學校的入口重新登入。', {en: 'We could not find this account. Please sign in again from your school portal.', ja: 'このアカウントが見つかりません。学校のポータルからもう一度ログインしてください。'});
+  if (VIEW === 'go') $('goDesc').textContent = T('你已於 ' + GO_AT + ' 同意條款，正在前往學員首頁…', {en: 'You agreed to the terms on ' + GO_AT + '. Taking you to your home page…', ja: GO_AT + ' に規約に同意済みです。ホームへ移動しています…'});
+  if (VIEW === 'consent') $('ctx').innerHTML = ctxHtml();
 }
 function enterHome(){
   try{ sessionStorage.setItem('tliAcct', acctId); sessionStorage.setItem('tliLoggedIn', '1'); }catch(e){}
@@ -143,16 +160,15 @@ function init(){
   /* 1. 驗證 auth_token（原型：只檢查有帶值；正式由後端驗證，簽章／效期規則待確認） */
   setTimeout(function(){
     if (!token || !A){
-      $('badDesc').textContent = !token ? '網址缺少有效的 auth_token，無法登入。請回到學校的入口重新登入。' : '找不到這個帳號，請回到學校的入口重新登入。';
-      showPane('paneBad'); return;
+      VIEW = !token ? 'noToken' : 'noAcct'; renderDyn(); showPane('paneBad'); return;
     }
     var rec = readConsent()[acctId];
     if (rec){   /* 3. 再次登入：已同意過，直接進首頁 */
       $('goLink').href = HOME;
-      $('goDesc').textContent = '你已於 ' + rec.at + ' 同意條款，正在前往學員首頁…';
+      VIEW = 'go'; GO_AT = rec.at; renderDyn();
       showPane('paneGo'); setTimeout(enterHome, 1200); return;
     }
-    $('ctx').innerHTML = ctxHtml();   /* 2. 首次登入：同意條款 */
+    VIEW = 'consent'; renderDyn();   /* 2. 首次登入：同意條款 */
     showPane('paneConsent');
   }, 700);
 }
@@ -167,6 +183,9 @@ $('goLink').addEventListener('click', function(e){ e.preventDefault(); enterHome
 $('resetDemo').addEventListener('click', function(e){
   e.preventDefault(); var m = readConsent(); delete m[acctId]; writeConsent(m); location.reload();
 });
+if (window.TLI_I18N){ TLI_I18N.onRefresh(renderDyn); TLI_I18N.init(); }
+PL.xl(document);
+renderDyn();
 init();
 </script>
 </body>

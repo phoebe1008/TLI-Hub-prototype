@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="../assets/_phase_core.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLI Hub 教師端－教學行事曆</title>
+<!-- 20261125 新增：班級老師「教學行事曆」（週／月檢視、多班切換、老師請假、點名、隨堂記錄、出席統計）。
+     依據：使用者 2026-11-25 指示（2027-02-01～05-31 每週一堂 3 小時共 20 週，先假設週三 09:00–12:00；彈窗含課程名稱、當地與台北時間、地點、目前進度、老師隨堂記錄）；
+     使用者選擇：延長到 2027-06-16 共 20 週、請假＝老師請假（彈窗學生名單顯示學生是否請假）、地點依堂次設定（實體／線上）、出席率先不連動學習報告。
+     點名依據：需求訪談紀錄/會議記錄_20261123_需求訪談.docx 決議 1「出席率與時數由教師於課堂點名後系統自動連動計算」；與 SA 功能清單 R137「實體點名與紙本成績不納入」衝突，待確認。
+     資料為本頁示範值，存 localStorage tli_t15_cal_v1。
+     20261125 追加：一對一與 Mandarin Lounge 團體場次也排進行事曆（示意）、可篩選，彈窗與班級堂次共用（使用者 2026-11-25 指示；使用者選擇「假設同一位老師」）。
+     與 docs/02（10-22 拍板：一對一、Lounge 由 TLI 中心教師帶，班級老師不帶）衝突，列待確認。 -->
+<style>
+:root{
+  --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
+  --c-bg:#F5F7FA;--c-border:#E4E7EC;--c-muted:#667085;--c-text:#101828;
+  --c-pre:#D9691C;--c-fin:#2F6DB5;
+  --radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);--shadow-lg:0 8px 24px rgba(16,24,40,.16);
+  --topbar-h:52px;--bottomnav-h:64px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.55;font-size:15px;-webkit-tap-highlight-color:transparent;}
+a{color:inherit;text-decoration:none;}
+img,svg{display:block;}
+button{font-family:inherit;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.app{min-height:100vh;position:relative;}
+.topbar{position:sticky;top:0;z-index:60;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.topbar-logo-wrap{width:26px;height:22px;overflow:hidden;position:relative;flex:none;}
+.topbar-logo-wrap img{position:absolute;left:0;top:0;height:22px;width:auto;max-width:none;}
+.topbar-title{font-size:16.5px;font-weight:700;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;align-items:center;gap:6px;position:relative;}
+.side-nav{display:none;}
+@media(min-width:1024px){
+  .side-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:310px;background:#fff;border-right:1px solid var(--c-border);padding:18px 12px;z-index:50;}
+  .side-role{padding:0 10px 14px;margin-bottom:10px;border-bottom:1px solid var(--c-border);}
+  .side-role strong{display:block;font-size:14px;color:var(--c-primary);font-weight:700;}
+  .side-role span{display:block;font-size:12px;color:var(--c-muted);margin-top:2px;}
+  .side-brand{display:flex;align-items:center;padding:0 8px 18px;}
+  .side-brand img{height:28px;width:auto;}
+  .side-link{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--c-muted);margin-bottom:2px;}
+  .side-link svg{width:19px;height:19px;flex:none;}
+  .side-link.active{background:#E6EEF8;color:var(--c-primary);}
+  .side-link:hover:not(.active){background:var(--c-bg);}
+  .app.has-side .topbar{margin-left:310px;}
+  .app.has-side .content{margin-left:310px;}
+}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--c-border);display:flex;height:var(--bottomnav-h);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(16,24,40,.06);}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--c-muted);font-weight:600;min-height:44px;}
+.bottom-nav a svg{width:20px;height:20px;}
+.bottom-nav a.active{color:var(--c-primary);}
+@media(min-width:1024px){.bottom-nav{display:none;}}
+.content{max-width:1040px;margin:0 auto;padding:18px 16px calc(var(--bottomnav-h) + 24px);}
+@media(min-width:1024px){.content{padding:26px 32px 40px;}}
+.page-sub{color:var(--c-muted);font-size:13px;margin:0 0 12px;}
+.card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;}
+.card + .card{margin-top:12px;}
+.muted{color:var(--c-muted);}
+.small{font-size:12px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;min-height:44px;}
+.btn-primary{background:var(--c-primary);color:#fff;}
+.btn-primary:hover{background:var(--c-primary-dark);}
+.btn-outline{background:#fff;border:1px solid var(--c-border);color:var(--c-text);}
+.btn-outline:hover{background:var(--c-bg);}
+.btn-sm{padding:7px 12px;font-size:12.5px;min-height:36px;}
+.btn-link{background:none;border:none;color:var(--c-primary);font-weight:700;cursor:pointer;font-size:12.5px;padding:4px 0;font-family:inherit;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+.badge-info{background:#E6EEF8;color:var(--c-primary);}
+.badge-warn{background:#FCEBDC;color:#9A4A0F;}
+.badge-ok{background:#E4F5F0;color:#0B6B52;}
+.badge-muted{background:var(--c-border);color:var(--c-muted);}
+.badge-danger{background:#FDE8E8;color:#B42318;}
+.hidden{display:none!important;}
+.toast{position:fixed;left:50%;bottom:calc(var(--bottomnav-h) + 18px);transform:translateX(-50%);background:#101828;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:120;box-shadow:var(--shadow-lg);}
+.toast.hidden{display:none;}
+@media(min-width:1024px){.toast{bottom:24px;}}
+.select-sm{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;min-height:38px;max-width:100%;}
+.fchip-bar{display:flex;gap:8px;flex-wrap:wrap;}
+.fchip{padding:7px 14px;border-radius:20px;border:1px solid var(--c-border);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--c-muted);}
+.fchip.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary);}
+.crumb{font-size:13px;margin-bottom:10px;}
+.crumb a{color:var(--c-primary);font-weight:700;}
+
+/* 本頁 */
+.demo-note{background:#FFF8EC;border:1px solid #F6D9B0;color:#7A4A12;border-radius:var(--radius-sm);padding:9px 12px;font-size:12.5px;margin-bottom:12px;}
+/* 班級顏色（dataviz validate_palette.js 檢核通過；事件上另有班級名稱文字，不單靠顏色辨識） */
+.c-pcl2{--cc:#2F6DB5;--cc-bg:#EAF1FA;}
+.c-pcl1{--cc:#D9691C;--cc-bg:#FCF0E6;}
+.c-pcl3{--cc:#0F8A6C;--cc-bg:#E5F4F0;}
+.c-one{--cc:#7148C2;--cc-bg:#F1ECFA;}
+.c-lng{--cc:#B8336A;--cc-bg:#FBEAF1;}
+.cchip-sep{width:1px;align-self:stretch;background:var(--c-border);margin:2px 4px;}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cls-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.cchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid var(--c-border);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--c-text);min-height:36px;}
+.cchip .dot{width:10px;height:10px;border-radius:50%;background:var(--cc,#98A2B3);flex:none;}
+.cchip.active{border-color:var(--cc,var(--c-primary));background:var(--cc-bg,#E6EEF8);box-shadow:inset 0 0 0 1px var(--cc,var(--c-primary));}
+.cchip.all.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary);box-shadow:none;}
+.seg{display:inline-flex;border:1px solid var(--c-border);border-radius:var(--radius-sm);overflow:hidden;background:#fff;}
+.seg button{border:none;background:none;padding:7px 16px;font-size:13px;font-weight:700;color:var(--c-muted);cursor:pointer;font-family:inherit;min-height:36px;}
+.seg button.active{background:var(--c-primary);color:#fff;}
+.navbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.navbar .lbl{font-size:16px;font-weight:700;min-width:150px;}
+.ibtn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--c-border);background:#fff;cursor:pointer;font-size:16px;color:var(--c-text);display:inline-flex;align-items:center;justify-content:center;}
+.tz-line{font-size:12px;color:var(--c-muted);margin:0 0 8px;}
+.todo-line{font-size:12.5px;margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.todo-line .btn-link{font-size:12.5px;}
+/* 週檢視 */
+.wk{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.wk-head{display:grid;grid-template-columns:52px repeat(7,1fr);border-bottom:1px solid var(--c-border);background:var(--c-bg);}
+.wk-head div{padding:8px 4px;text-align:center;font-size:12px;color:var(--c-muted);font-weight:700;}
+.wk-head div b{display:block;font-size:16px;color:var(--c-text);}
+.wk-head div.today b{color:#fff;background:var(--c-primary);border-radius:50%;width:30px;height:30px;line-height:30px;margin:2px auto 0;}
+.wk-body{display:grid;grid-template-columns:52px repeat(7,1fr);position:relative;}
+.wk-hours div{height:44px;font-size:11px;color:var(--c-muted);text-align:right;padding:0 6px;transform:translateY(-7px);}
+.wk-col{position:relative;border-left:1px solid var(--c-border);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#EEF0F3 43px,#EEF0F3 44px);}
+.wk-col.today{background-color:#FAFCFF;}
+.ev{position:absolute;left:3px;right:3px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;border-radius:6px;background:var(--cc-bg);border-left:4px solid var(--cc);padding:4px 6px;font-size:11.5px;line-height:1.35;cursor:pointer;overflow:hidden;text-align:left;border-top:none;border-right:none;border-bottom:none;font-family:inherit;color:var(--c-text);}
+.ev:hover{filter:brightness(.97);}
+.ev b{display:block;font-size:12px;}
+.ev .ev-meta{color:var(--c-muted);}
+.ev .ev-tag{display:inline-block;margin-top:2px;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:8px;background:#fff;}
+/* 30／50 分鐘的短時段（一對一、Lounge）：名稱與時間各一行，過長以刪節號 */
+.ev.short{padding:3px 6px;gap:0;}
+.ev.short b,.ev.short .ev-meta{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ev.short b{font-size:11.5px;}
+.ev.short > span:last-child{display:none;}
+.ev.off{background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 6px,#E9ECF0 6px,#E9ECF0 12px);border-left-color:#98A2B3;color:var(--c-muted);}
+.ev.off b{text-decoration:line-through;}
+.tag-off{color:#B42318;}
+.tag-mk{color:#9A4A0F;}
+.tag-ok{color:#0B6B52;}
+.tag-todo{color:var(--c-primary);}
+/* 手機：週檢視改成清單 */
+.agenda{display:none;}
+.ag-day{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;}
+.ag-day h5{margin:0 0 6px;font-size:13px;}
+.ag-day.today h5{color:var(--c-primary);}
+.ag-day .ev{position:static;width:100%;margin-top:6px;padding:8px 10px;}
+.ag-empty{font-size:12px;color:#98A2B3;}
+@media(max-width:760px){.wk{display:none;}.agenda{display:block;}}
+/* 月檢視 */
+.mo{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.mo-head,.mo-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.mo-head div{padding:8px 4px;text-align:center;font-size:12px;color:var(--c-muted);font-weight:700;background:var(--c-bg);border-bottom:1px solid var(--c-border);}
+.mo-cell{min-height:104px;border-right:1px solid var(--c-border);border-bottom:1px solid var(--c-border);padding:4px;min-width:0;}
+.mo-cell:nth-child(7n){border-right:none;}
+.mo-cell .dn{font-size:12px;font-weight:700;color:var(--c-text);display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;}
+.mo-cell.other .dn{color:#C0C6D0;}
+.mo-cell.today .dn{background:var(--c-primary);color:#fff;}
+.mchip{display:block;width:100%;margin-top:3px;border-radius:5px;background:var(--cc-bg);border:none;border-left:3px solid var(--cc);padding:2px 5px;font-size:11px;line-height:1.3;text-align:left;cursor:pointer;font-family:inherit;color:var(--c-text);overflow-wrap:anywhere;}
+.mchip b{font-weight:700;}
+.mchip.off{background:#F2F4F7;border-left-color:#98A2B3;color:var(--c-muted);text-decoration:line-through;}
+@media(max-width:760px){.mo-cell{min-height:70px;padding:2px;}.mchip{font-size:10px;padding:2px 3px;}.mchip .mc-name{display:none;}}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--c-muted);margin:8px 2px 0;}
+.legend-row span{display:inline-flex;align-items:center;gap:5px;}
+.legend-row i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--cc-bg);border-left:3px solid var(--cc);}
+.legend-row i.off{background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 3px,#E2E6EB 3px,#E2E6EB 6px);border-left-color:#98A2B3;}
+/* 出席統計 */
+.sec{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-top:14px;}
+.sec-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.sec-h h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;}
+.sec-h h4 .dot{width:10px;height:10px;border-radius:50%;background:var(--cc);}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr);}}
+.kpi div{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:9px 12px;font-size:11.5px;color:var(--c-muted);}
+.kpi b{display:block;font-size:20px;color:var(--c-text);font-variant-numeric:tabular-nums;line-height:1.25;margin-top:2px;}
+.kpi b small{font-size:12px;color:var(--c-muted);font-weight:600;}
+.tbl-wrap{overflow-x:auto;}
+.tbl{border-collapse:collapse;width:100%;font-size:12.5px;}
+.tbl th,.tbl td{padding:8px 8px;border-bottom:1px solid var(--c-border);text-align:left;vertical-align:middle;}
+.tbl th{background:var(--c-bg);font-size:11.5px;color:var(--c-muted);font-weight:700;white-space:nowrap;}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rate-bar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--c-border);overflow:hidden;vertical-align:middle;margin-left:6px;}
+.rate-bar i{display:block;height:100%;background:var(--c-secondary);}
+.rate-bar i.low{background:var(--c-accent);}
+.note{font-size:12px;color:var(--c-muted);margin:10px 0 0;}
+.cls-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media(max-width:860px){.cls-cards{grid-template-columns:1fr;}}
+.ccard{border:1px solid var(--c-border);border-left:4px solid var(--cc);border-radius:var(--radius-sm);padding:10px 12px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;color:var(--c-text);}
+.ccard:hover{background:var(--c-bg);}
+.ccard b{display:block;font-size:14px;}
+.ccard .small{margin-top:2px;}
+.ccard .big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px;}
+/* 堂次彈窗 */
+.m-ov{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow-y:auto;}
+.m-ov.hidden{display:none;}
+.modal{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:760px;position:relative;}
+.m-hd{padding:16px 52px 12px 18px;border-bottom:1px solid var(--c-border);border-top:5px solid var(--cc);border-radius:var(--radius) var(--radius) 0 0;}
+.m-hd .crs{font-size:12px;color:var(--c-muted);font-weight:700;}
+.m-hd h3{margin:2px 0 4px;font-size:18px;}
+.m-hd .badges{display:flex;gap:6px;flex-wrap:wrap;}
+.m-x{position:absolute;right:10px;top:12px;width:36px;height:36px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--c-muted);border-radius:8px;}
+.m-x:hover{background:var(--c-bg);}
+.m-bd{padding:14px 18px;}
+.m-ft{padding:12px 18px;border-top:1px solid var(--c-border);display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center;}
+.m-ft .r{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+@media(max-width:640px){.info{grid-template-columns:1fr;}}
+.info div{background:var(--c-bg);border-radius:var(--radius-sm);padding:8px 11px;font-size:11.5px;color:var(--c-muted);min-width:0;}
+.info b{display:block;font-size:13.5px;color:var(--c-text);font-weight:700;margin-top:1px;overflow-wrap:anywhere;}
+.info .sub{display:block;font-size:12px;color:var(--c-muted);margin-top:1px;}
+.m-sec{margin-top:14px;}
+.m-sec h5{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;}
+.pbar{height:8px;border-radius:4px;background:var(--c-border);overflow:hidden;margin:4px 0 6px;}
+.pbar i{display:block;height:100%;background:var(--c-primary);border-radius:4px;}
+.rc{display:inline-flex;border:1px solid var(--c-border);border-radius:8px;overflow:hidden;}
+.rc button{border:none;background:#fff;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--c-muted);cursor:pointer;font-family:inherit;min-height:34px;white-space:nowrap;}
+@media(max-width:480px){.rc button{padding:6px 8px;font-size:12px;}.m-bd .tbl:not(.two) th:last-child,.m-bd .tbl:not(.two) td:last-child{display:none;}.m-bd{padding:12px 14px;}}
+.rc button + button{border-left:1px solid var(--c-border);}
+.rc button.on.P{background:#E4F5F0;color:#0B6B52;}
+.rc button.on.L{background:#FCEBDC;color:#9A4A0F;}
+.rc button.on.A{background:#FDE8E8;color:#B42318;}
+.rc button:disabled{cursor:not-allowed;opacity:.55;}
+.fld label{display:block;font-size:12px;color:var(--c-muted);font-weight:600;margin-bottom:3px;}
+.fld input,.fld textarea,.fld select{width:100%;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13.5px;font-family:inherit;background:#fff;}
+.fld textarea{min-height:64px;resize:vertical;}
+.fld + .fld{margin-top:8px;}
+.fgrid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;}
+@media(max-width:640px){.fgrid3{grid-template-columns:1fr 1fr;}.fgrid3 .fld:first-child{grid-column:1/-1;}}
+.hint{background:#E6EEF8;color:var(--c-primary);border-radius:var(--radius-sm);padding:8px 12px;font-size:12.5px;}
+.warnbox{background:#FFF4ED;border:1px solid #F6D3B8;color:#9A4A0F;border-radius:var(--radius-sm);padding:9px 12px;font-size:12.5px;}
+.errbox{background:#FDE8E8;border:1px solid #F5C2C0;color:#B42318;border-radius:var(--radius-sm);padding:8px 12px;font-size:12.5px;margin-top:8px;}
+.radio-row{display:flex;flex-direction:column;gap:6px;font-size:13px;margin:4px 0 8px;}
+.radio-row label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13.5px;color:var(--c-text);font-weight:500;margin:0;}
+.radio-row input{width:auto;margin:0;}
+.reset-row{text-align:right;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="app has-side">
+  <nav class="side-nav" aria-label="主導覽">
+    <div class="side-brand"><a href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a></div>
+    <div class="side-role"><strong></strong><span></span></div>
+    <a class="side-link" href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
+    <a class="side-link" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Study progress">學員自學進度</span></a>
+    <a class="side-link" href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a class="side-link" href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Learning reports">學習報告</span></a>
+    <a class="side-link active" href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Teaching calendar">教學行事曆</span></a>
+    <a class="side-link" href="../公開網站/p01_home.html" style="margin-top:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="nav_t.backToWebsite">回官網</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-left"><a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a><div class="topbar-title" data-en="Teaching calendar">教學行事曆</div></div>
+    <div class="topbar-actions"></div>
+  </header>
+
+  <main class="content">
+    <p class="page-sub" data-en="Teaching calendar: see your class sessions, 1-on-1 lessons and Mandarin Lounge group sessions in one place, take roll call and write class notes. When you need leave, cancel a session and schedule a make-up.">教學行事曆：班級課、一對一與 Mandarin Lounge 團體場次都在這裡查看、點名與填寫隨堂記錄；老師請假時可停課並安排補課。</p>
+    <div class="demo-note" data-en="Demo data: Section B is pre-scheduled every Wednesday 09:00–12:00 for 20 weeks (2/3–6/16). Times for the other two classes, room names, roll calls, notes and leave records are samples. This page assumes the teacher has several classes and also teaches 1-on-1 lessons and Mandarin Lounge sessions; learner names, times, sign-ups and topics for these are samples.">示範資料：Chinese 101 Section B 依指示預排每週三 09:00–12:00，共 20 週（2/3～6/16）；另兩班的上課時間、教室名稱、點名、隨堂記錄與請假紀錄為示意。本頁假設老師同時帶多個班級，也上一對一與 Mandarin Lounge 團體場次；一對一學員、時段與 Lounge 主題、報名人數皆為示意。</div>
+
+    <div class="toolbar">
+      <div class="cls-chips" id="clsChips" role="group" aria-label="班級"></div>
+      <div class="seg" id="viewSeg" role="group" aria-label="檢視"><button type="button" data-v="week" data-en="Week">週</button><button type="button" data-v="month" data-en="Month">月</button></div>
+    </div>
+    <div class="toolbar">
+      <div class="navbar"><button type="button" class="ibtn" id="btnPrev" aria-label="上一頁">‹</button><button type="button" class="btn btn-outline btn-sm" id="btnToday" data-en="Today">今天</button><button type="button" class="ibtn" id="btnNext" aria-label="下一頁">›</button><span class="lbl" id="navLbl"></span></div>
+    </div>
+    <p class="tz-line" data-en="Times are shown in the school's local time (Arizona, UTC-7). Select a session to see Taipei time, students and roll call.">時間以學校當地時間顯示（亞利桑那 UTC-7）；點選課程可看台北時間、學生名單並點名。</p>
+    <div class="todo-line" id="todoLine"></div>
+    <div id="calView"></div>
+    <div class="legend-row"><span><i class="c-pcl2"></i><span data-en="Colour + name tell classes apart">顏色＋名稱區分班級</span></span><span><i class="c-one"></i><span data-en="1-on-1 (50 min, scheduled by an advisor)">一對一（50 分鐘，顧問排定）</span></span><span><i class="c-lng"></i><span data-en="Mandarin Lounge group session (30 min)">Mandarin Lounge 團體場次（30 分鐘）</span></span><span><i class="off"></i><span data-en="Teacher leave (cancelled)">老師請假（停課）</span></span></div>
+    <div class="sec" id="stats"></div>
+    <div class="reset-row"><button class="btn-link" id="btnReset" data-en="Reset demo data">重設示範資料</button></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
+    <a href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Study progress">學員自學進度</span></a>
+    <a href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Reports">學習報告</span></a>
+    <a class="active" href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Calendar">行事曆</span></a>
+  </nav>
+  <div class="toast hidden" id="toast" aria-live="polite"></div>
+  <div class="m-ov hidden" id="mOv"><div class="modal" id="mBox" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
+  <!-- 教師端共用的學生彈窗容器（本頁不用，保留 id 供 _teacher_common.js 的 Esc 關閉） -->
+  <div class="hidden" id="drawerOv"><div id="drawerBody"></div></div>
+</div>
+
+<script>window.TLI_I18N_PAGE_LANGS=['zh-TW','zh-CN','en'];</script>
+<script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_i18n_dict.js"></script>
+<script src="../assets/_i18n_dict_teacher.js"></script>
+<script src="../會員區/_project_learning.js"></script>
+<script src="../assets/_i18n.js"></script>
+<script src="_teacher_common.js"></script>
+<script>
+var PL = TC.PL, T = TC.T, $ = TC.$, esc = PL.esc, pad = PL.pad;
+TC.init();
+
+</script>
+<script src="_teaching_cal.js"></script>
+<script>
+
+/* ================= 狀態 ================= */
+var st = {cid:'all', view:PL.qs('view')==='month'?'month':'week', d:PL.qs('d')||TODAY};
+(function(){ var q = PL.qs('class'); if(q && srcIds().indexOf(q)>=0) st.cid = q; })();
+function syncUrl(){ var p = ['class='+st.cid, 'view='+st.view, 'd='+st.d]; if(PL.qs('rid')) p.push('rid='+PL.qs('rid')); history.replaceState(null,'','?'+p.join('&')); }
+
+/* ================= 主畫面 ================= */
+function render(){
+  var cls = myCls();
+  function chip(id){ return '<button class="cchip c-'+id+(st.cid===id?' active':'')+'" data-c="'+id+'" aria-pressed="'+(st.cid===id)+'"><span class="dot"></span>'+esc(srcName(id))+'</button>'; }
+  $('clsChips').innerHTML = '<button class="cchip all'+(st.cid==='all'?' active':'')+'" data-c="all" aria-pressed="'+(st.cid==='all')+'">'+T('全部','All')+'</button>'+
+    cls.map(function(c){ return chip(c.id); }).join('')+'<span class="cchip-sep" aria-hidden="true"></span>'+chip('one')+chip('lng');
+  document.querySelectorAll('#clsChips .cchip').forEach(function(b){ b.onclick = function(){ st.cid = b.dataset.c; render(); }; });
+  document.querySelectorAll('#viewSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.v===st.view); b.setAttribute('aria-pressed', b.dataset.v===st.view); b.onclick = function(){ st.view = b.dataset.v; render(); }; });
+
+  /* 待點名 */
+  var todo = shown().filter(function(s){ return canRoll(s) && !att(s); });
+  $('todoLine').innerHTML = todo.length ? '<span class="badge badge-warn">'+T('待點名 '+todo.length+' 堂','Roll call due: '+todo.length)+'</span>'+
+    todo.slice(0,3).map(function(s){ return '<button class="btn-link" data-sid="'+s.id+'">'+esc(titleOf(s))+'・'+dLabel(s.date)+' '+s.start+'</button>'; }).join('<span class="muted">、</span>')
+    : '<span class="badge badge-ok">'+T('已到課堂次都已點名','All past sessions have roll call')+'</span>';
+
+  if(st.view==='week') renderWeek(); else renderMonth();
+  document.querySelectorAll('[data-sid]').forEach(function(b){ b.onclick = function(){ openSess(b.dataset.sid); }; });
+  renderStats();
+  syncUrl(); PL.xl(document);
+}
+
+function tagsOf(s){
+  if(s.off) return '<span class="ev-tag tag-off">'+T('老師請假','Teacher leave')+'</span>';
+  var t = s.makeup ? '<span class="ev-tag tag-mk">'+T('補課','Make-up')+'</span> ' : '';
+  if(s.date <= TODAY) t += att(s) ? '<span class="ev-tag tag-ok">✓ '+T('已點名','Taken')+'</span>' : '<span class="ev-tag tag-todo">'+T('待點名','Roll call due')+'</span>';
+  return t;
+}
+function locShort(s){ return s.mode==='online' ? (s.tool ? PL.toolName(s.tool) : T('線上','Online')) : s.room; }
+function evHtml(s, style){
+  var nm = titleOf(s);
+  return '<button type="button" class="ev c-'+s.cid+(s.off?' off':'')+(style && dur(s)<1?' short':'')+'" data-sid="'+s.id+'"'+(style?' style="'+style+'"':'')+' title="'+esc(nm+' '+s.start+'–'+s.end)+'" aria-label="'+esc(nm+' '+dLabel(s.date)+' '+s.start+'–'+s.end)+'">'+
+    '<b>'+esc(nm)+'</b><span class="ev-meta">'+s.start+'–'+s.end+'・'+esc(locShort(s))+'</span><span>'+tagsOf(s)+'</span></button>';
+}
+
+var H0 = 8, H1 = 18, PX = 44;
+function renderWeek(){
+  var ws = PL.weekStart(st.d), days = [0,1,2,3,4,5,6].map(function(i){ return PL.addDays(ws, i); }), all = shown();
+  $('navLbl').textContent = slash(days[0])+' – '+days[6].slice(5).replace('-','/');
+  var head = '<div></div>'+days.map(function(d){ return '<div class="'+(d===TODAY?'today':'')+'">'+PL.wd(d)+'<b>'+(+d.slice(8))+'</b></div>'; }).join('');
+  var hours = ''; for(var h=H0; h<H1; h++) hours += '<div>'+pad(h)+':00</div>';
+  var cols = days.map(function(d){
+    var evs = all.filter(function(s){ return s.date===d; }), lanes = [];
+    evs.forEach(function(s){ var i = 0; while(lanes[i] && lanes[i].some(function(x){ return hm2m(x.start) < hm2m(s.end) && hm2m(s.start) < hm2m(x.end); })) i++; (lanes[i] = lanes[i] || []).push(s); s._lane = i; });
+    var nl = Math.max(1, lanes.length);
+    return '<div class="wk-col'+(d===TODAY?' today':'')+'" style="height:'+((H1-H0)*PX)+'px">'+evs.map(function(s){
+      var top = (hm2m(s.start) - H0*60)/60*PX, ht = Math.max(PX, dur(s)*PX - 3), w = 100/nl;
+      return evHtml(s, 'top:'+top+'px;height:'+ht+'px;left:calc('+(w*s._lane)+'% + 3px);right:auto;width:calc('+w+'% - 6px);');
+    }).join('')+'</div>';
+  }).join('');
+  var agenda = days.map(function(d){ var evs = all.filter(function(s){ return s.date===d; });
+    return '<div class="ag-day'+(d===TODAY?' today':'')+'"><h5>'+dLabel(d)+(d===TODAY?T('（今天）',' (today)'):'')+'</h5>'+(evs.length ? evs.map(function(s){ return evHtml(s); }).join('') : '<div class="ag-empty">'+T('沒有課','No sessions')+'</div>')+'</div>'; }).join('');
+  $('calView').innerHTML = '<div class="wk"><div class="wk-head">'+head+'</div><div class="wk-body"><div class="wk-hours">'+hours+'</div>'+cols+'</div></div><div class="agenda">'+agenda+'</div>';
+}
+
+function renderMonth(){
+  var m = monthOf(st.d), first = m+'-01', gs = PL.weekStart(first), all = shown();
+  var y = +m.slice(0,4), mo = +m.slice(5,7);
+  $('navLbl').textContent = T(y+' 年 '+mo+' 月', MON_EN[mo-1]+' '+y);
+  var head = [0,1,2,3,4,5,6].map(function(i){ return '<div>'+PL.wd(PL.addDays(gs,i)).replace(/^週/, '')+'</div>'; }).join('');
+  var cells = '';
+  for(var i=0; i<42; i++){
+    var d = PL.addDays(gs, i), evs = all.filter(function(s){ return s.date===d; });
+    cells += '<div class="mo-cell'+(monthOf(d)!==m?' other':'')+(d===TODAY?' today':'')+'"><span class="dn">'+(+d.slice(8))+'</span>'+
+      evs.map(function(s){ var nm = titleOf(s); return '<button type="button" class="mchip c-'+s.cid+(s.off?' off':'')+'" data-sid="'+s.id+'" title="'+esc(nm+' '+s.start+'–'+s.end)+'"><b>'+s.start+'</b> <span class="mc-name">'+esc(nm)+'</span>'+(s.makeup?T('（補課）',' (make-up)'):'')+(s.off?T('（請假）',' (leave)'):'')+'</button>'; }).join('')+'</div>';
+  }
+  $('calView').innerHTML = '<div class="mo"><div class="mo-head">'+head+'</div><div class="mo-grid">'+cells+'</div></div>';
+}
+
+function renderStats(){
+  var cls = myCls(), h;
+  if(st.cid==='all'){
+    h = '<div class="sec-h"><h4>'+T('各班出席概況','Attendance by class')+'</h4><span class="small muted">'+T('點選班級可看學生名單與出席率','Select a class to see its students')+'</span></div><div class="cls-cards">'+
+      cls.map(function(c){ var s = stats(c.id); return '<button type="button" class="ccard c-'+c.id+'" data-c="'+c.id+'"><b>'+esc(c.name)+'</b><div class="small muted">'+T('學生 '+PL.students(c.id).length+' 人・已上 '+s.ss.length+'／'+N_SESS+' 堂', PL.students(c.id).length+' students・'+s.ss.length+'/'+N_SESS+' sessions held')+'</div>'+
+        '<div class="big">'+pct(s.avg)+'</div><div class="small muted">'+T('平均出席率','Avg. attendance')+(s.todo.length?'・<span style="color:#9A4A0F;font-weight:700;">'+T('待點名 '+s.todo.length+' 堂','Roll call due: '+s.todo.length)+'</span>':'')+'</div></button>'; }).join('')+
+      (function(){ var o = statsOne(), held = o.reduce(function(a,x){ return a+x.held; },0), rs = o.filter(function(x){ return x.rate!=null; }), avg = rs.length ? rs.reduce(function(a,x){ return a+x.rate; },0)/rs.length : null;
+        var g = statsLng();
+        return '<button type="button" class="ccard c-one" data-c="one"><b>'+T('一對一','1-on-1')+'</b><div class="small muted">'+T('學員 '+ONE.length+' 人・已上 '+held+' 堂',ONE.length+' learners・'+held+' lessons held')+'</div><div class="big">'+pct(avg)+'</div><div class="small muted">'+T('平均出席率','Avg. attendance')+'</div></button>'+
+          '<button type="button" class="ccard c-lng" data-c="lng"><b>Mandarin Lounge</b><div class="small muted">'+T('已帶 '+g.rows.length+' 場',g.rows.length+' sessions led')+'</div><div class="big">'+pct(g.rate)+'</div><div class="small muted">'+T('報名者出席率','Sign-up attendance')+'</div></button>'; })()+'</div>';
+    $('stats').innerHTML = h;
+    document.querySelectorAll('#stats .ccard').forEach(function(b){ b.onclick = function(){ st.cid = b.dataset.c; render(); }; });
+    return;
+  }
+  if(st.cid==='one'){
+    var o = statsOne();
+    $('stats').innerHTML = '<div class="sec-h c-one"><h4><span class="dot"></span>'+T('一對一學員與出席統計','1-on-1 learners & attendance')+'</h4></div>'+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+T('學員','Learner')+'</th><th>'+T('課程','Course')+'</th><th class="num">'+T('已上堂數','Held')+'</th><th class="num">'+T('出席','Present')+'</th><th class="num">'+T('請假','Leave')+'</th><th class="num">'+T('缺席','Absent')+'</th><th class="num">'+T('出席率','Attendance')+'</th></tr></thead><tbody>'+
+      o.map(function(x){ return '<tr><td><b>'+esc(x.r.name)+'</b></td><td>'+esc(ONE_COURSE)+'</td><td class="num">'+x.held+' / '+N_ONE+'</td><td class="num">'+x.c.P+'</td><td class="num">'+x.c.L+'</td><td class="num">'+x.c.A+'</td><td class="num">'+pct(x.rate)+'</td></tr>'; }).join('')+
+      '</tbody></table></div><p class="note">'+T('一對一由顧問排定時段；方案堂數、學員為示意。','1-on-1 times are scheduled by advisors; plan sizes and learners are samples.')+'</p>';
+    return;
+  }
+  if(st.cid==='lng'){
+    var g = statsLng();
+    $('stats').innerHTML = '<div class="sec-h c-lng"><h4><span class="dot"></span>'+T('Mandarin Lounge 已帶場次','Mandarin Lounge sessions led')+'</h4><span class="small muted">'+T('報名者出席率 ','Sign-up attendance ')+pct(g.rate)+'</span></div>'+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+T('日期','Date')+'</th><th>'+T('主題','Topic')+'</th><th>'+T('適用對象','Audience')+'</th><th class="num">'+T('報名／名額','Signed up / cap')+'</th><th class="num">'+T('出席','Present')+'</th></tr></thead><tbody>'+
+      (g.rows.length ? g.rows.slice().reverse().map(function(x){ return '<tr data-sid="'+x.s.id+'" style="cursor:pointer;"><td>'+dLabel(x.s.date)+' '+x.s.start+'</td><td><b>'+esc(topicOf(x.s))+'</b></td><td>'+esc(audOf(x.s))+'</td><td class="num">'+x.s.roster.length+' / '+x.s.cap+'</td><td class="num">'+x.p+'</td></tr>'; }).join('') : '<tr><td colspan="5" class="muted">'+T('尚無已點名場次','No sessions with roll call yet')+'</td></tr>')+
+      '</tbody></table></div><p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄（同中心教師課表）。','Mandarin Lounge only records attendance, no class notes.')+'</p>';
+    document.querySelectorAll('#stats [data-sid]').forEach(function(b){ b.onclick = function(){ openSess(b.dataset.sid); }; });
+    return;
+  }
+  var c = PL.classById(st.cid), s = stats(st.cid);
+  h = '<div class="sec-h c-'+c.id+'"><h4><span class="dot"></span>'+esc(c.name)+T(' 學生名單與出席統計',' — students & attendance')+'</h4><button class="btn btn-outline btn-sm" id="btnCsv">'+T('匯出出席統計','Export attendance')+'</button></div>'+
+    '<div class="kpi"><div>'+T('學生人數','Students')+'<b>'+s.rows.length+'</b></div><div>'+T('已上堂數','Sessions held')+'<b>'+s.ss.length+'<small> / '+N_SESS+'</small></b></div><div>'+T('平均出席率','Avg. attendance')+'<b>'+pct(s.avg)+'</b></div><div>'+T('請假／缺席人次','Leave / absent')+'<b>'+s.L+'<small> / '+s.A+'</small></b></div></div>'+
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+T('學生','Student')+'</th><th class="num">'+T('出席','Present')+'</th><th class="num">'+T('請假','Leave')+'</th><th class="num">'+T('缺席','Absent')+'</th><th class="num">'+T('出席時數','Hours')+'</th><th class="num">'+T('出席率','Attendance')+'</th></tr></thead><tbody>'+
+    s.rows.map(function(x){ return '<tr><td><b>'+esc(x.r.name)+'</b></td><td class="num">'+x.c.P+'</td><td class="num">'+x.c.L+'</td><td class="num">'+x.c.A+'</td><td class="num">'+x.hrs+T(' 小時',' h')+'</td><td class="num">'+pct(x.rate)+(x.rate!=null?'<span class="rate-bar"><i class="'+(x.rate<90?'low':'')+'" style="width:'+x.rate+'%"></i></span>':'')+'</td></tr>'; }).join('')+
+    '</tbody></table></div><p class="note">'+T('出席率＝出席堂數 ÷ 已點名堂數；請假與缺席都不算出席。老師請假停課的堂次不計入。出席時數＝出席堂數 × 每堂時數。','Attendance = sessions present ÷ sessions with roll call; leave and absence are not counted as present. Sessions cancelled for teacher leave are excluded.')+'</p>';
+  $('stats').innerHTML = h;
+  $('btnCsv').onclick = function(){
+    var rr = [[T('班級','Class'), c.name], [T('課程','Course'), COURSE_NAME], [T('統計至','As of'), slash(TODAY)], [],
+      [T('學生','Student'), 'Email', T('出席','Present'), T('請假','Leave'), T('缺席','Absent'), T('已點名堂數','Sessions'), T('出席時數','Hours'), T('出席率','Attendance')]];
+    s.rows.forEach(function(x){ rr.push([x.r.name, x.r.email, x.c.P, x.c.L, x.c.A, x.tot, x.hrs, pct(x.rate)]); });
+    PL.download('attendance_'+c.name.replace(/\s+/g,'_')+'_'+TODAY+'.csv', PL.csv(rr)); TC.toast(T('出席統計已下載','Attendance exported'));
+  };
+}
+
+/* ================= 堂次彈窗 ================= */
+var M = null; /* {s, att, mode} */
+function openSess(sid, mode){
+  var s = sessById(sid); if(!s) return;
+  var a = att(s), pre = stuLeave(s), cur = {};
+  rosterOf(s).forEach(function(r){ cur[r.id] = a ? (a[r.id]||null) : (pre.indexOf(r.id)>=0 ? 'L' : null); });
+  M = {s:s, att:cur, mode:mode||'view', err:null};
+  drawModal(); $('mOv').classList.remove('hidden'); setTimeout(function(){ var x = $('mX'); if(x) x.focus(); }, 0);
+}
+function closeModal(){ $('mOv').classList.add('hidden'); M = null; }
+
+function drawModal(){
+  /* 20261125：班級課、一對一、Mandarin Lounge 共用同一個彈窗；依類型切換標題、地點、進度、點名選項、隨堂記錄與底部動作 */
+  var s = M.s, K = kindOf(s), c = K==='class' ? PL.classById(s.cid) : null, tp = toTpe(s.date, s.start), tpE = toTpe(s.date, s.end), rows = rosterOf(s), pre = stuLeave(s), lg = logOf(s);
+  var tool = PL.toolName(s.tool || PL.partner().videoTool);
+  var hdLbl = K==='one' ? T('一對一（顧問排定）','1-on-1 (scheduled by an advisor)') : (K==='lng' ? T('Mandarin Lounge 團體場次','Mandarin Lounge group session') : T('課程名稱','Course'));
+  var hdTtl = K==='one' ? ONE_COURSE : (K==='lng' ? topicOf(s) : COURSE_NAME);
+  var hdSub = K==='one' ? T('學員 ','Learner ')+s.stu.name+'・'+T('方案第 '+s.n+' 堂／共 '+s.total+' 堂','Lesson '+s.n+' of '+s.total)
+    : (K==='lng' ? T('30 分鐘・適用：','30 min・Audience: ')+audOf(s)+'・'+T('報名 '+s.roster.length+'／'+s.cap+' 人',s.roster.length+'/'+s.cap+' signed up')
+    : c.name+'・'+T('第 '+s.n+' 堂／共 '+N_SESS+' 堂','Session '+s.n+' of '+N_SESS));
+  var badges = (s.off ? '<span class="badge badge-danger">'+T('老師請假・停課','Teacher leave – cancelled')+'</span>' : '')+
+    (s.makeup ? '<span class="badge badge-warn">'+T('補課','Make-up')+'</span>' : '')+
+    (!s.off && s.date<=TODAY ? (att(s) ? '<span class="badge badge-ok">'+T('已點名','Roll call taken')+'</span>' : '<span class="badge badge-info">'+T('待點名','Roll call due')+'</span>') : '')+
+    (!s.off && s.date>TODAY ? '<span class="badge badge-muted">'+T('尚未上課','Upcoming')+'</span>' : '');
+  var h = '<div class="m-hd c-'+s.cid+'"><div class="crs">'+hdLbl+'</div><h3 id="mTitle">'+esc(hdTtl)+'</h3>'+
+    '<div class="small muted" style="margin-bottom:6px;">'+esc(hdSub)+'</div><div class="badges">'+badges+'</div></div>'+
+    '<button type="button" class="m-x" id="mX" aria-label="'+T('關閉','Close')+'">×</button><div class="m-bd">';
+
+  if(M.mode==='leave'){ $('mBox').innerHTML = h + leaveForm(s) ; bindLeave(s); return; }
+
+  h += '<div class="info">'+
+    '<div>'+T('當地時間（亞利桑那 UTC-7）','Local time (Arizona, UTC-7)')+'<b>'+dLabel(s.date)+'　'+s.start+'–'+s.end+'</b></div>'+
+    '<div>'+T('台北時間（UTC+8）','Taipei time (UTC+8)')+'<b>'+dLabel(tp.date)+'　'+tp.hm+'–'+tpE.hm+'</b></div>'+
+    '<div>'+T('地點','Location')+'<b>'+(s.mode==='online' ? T('線上','Online')+'｜'+esc(tool)+T(' 視訊教室',' classroom') : T('實體','In person')+'｜'+esc(PL.partner().name)+' '+esc(s.room))+'</b>'+
+      '<span class="sub">'+(s.off ? (s.mode==='online' ? '' : T('教室名稱為示意','Room name is a sample')) : '<button type="button" class="btn-link" id="mJoin">'+T('進入教室','Join classroom')+'</button>'+(s.mode==='online' ? '' : '<span class="muted">・'+T('教室名稱為示意','Room name is a sample')+'</span>'))+'</span></div>'+ /* 20261125 使用者指示：實體課也有「進入教室」（課綱、課前準備、教材；同學員端） */
+    '<div>'+T('上課時數','Duration')+'<b>'+(K==='class' ? dur(s)+T(' 小時',' hours') : Math.round(dur(s)*60)+T(' 分鐘',' min'))+'</b><span class="sub">'+
+      (K==='one' ? T('時段由顧問排定','Time scheduled by an advisor') : (K==='lng' ? T('名額 '+s.cap+' 人（每場 6–10 人）','Cap '+s.cap+' (6–10 per session)') : T('地點依堂次設定','Location is set per session')))+'</span></div></div>';
+
+  if(s.off){
+    var lv = s.leave;
+    h += '<div class="warnbox"><b>'+T('本堂老師請假，停課。','Teacher on leave — this session is cancelled.')+'</b><br>'+T('原因：','Reason: ')+esc(lv.reason)+'<br>'+
+      (lv.mode==='makeup' ? T('補課：','Make-up: ')+dLabel(lv.mdate)+' '+lv.mstart+'–'+lv.mend+T('（台北 ',' (Taipei ')+dLabel(toTpe(lv.mdate, lv.mstart).date)+' '+toTpe(lv.mdate, lv.mstart).hm+'–'+toTpe(lv.mdate, lv.mend).hm+T('）',')') : T('不另安排補課。','No make-up session.'))+'</div>';
+  }
+  if(s.makeup) h += '<div class="hint">'+T('本堂是第 '+s.n+' 堂的補課（原訂 '+dLabel(s.orig.date)+' '+s.orig.start+'–'+s.orig.end+'）。','Make-up for session '+s.n+' (originally '+dLabel(s.orig.date)+' '+s.orig.start+').')+'</div>';
+
+  /* 課程進度（班級：20 堂進度；一對一：方案堂數；Lounge 不綁課程，不顯示） */
+  if(K!=='lng'){
+    var all = sessionsOf(s.cid).filter(function(x){ return !x.off && (K!=='one' || x.stu.sid===s.stu.sid); }), held = all.filter(function(x){ return att(x); }).length;
+    var prev = all.filter(function(x){ return byTime(x, s) < 0 && x.date <= TODAY; }).pop(), tot = K==='one' ? s.total : N_SESS;
+    h += '<div class="m-sec"><h5>'+(K==='one' ? T('方案進度','Plan progress') : T('目前課程進度','Course progress'))+'<span class="small muted" style="font-weight:600;">'+
+        (K==='one' ? T('已上 '+held+' 堂／共 '+tot+' 堂','Held '+held+' of '+tot) : T('已點名 '+held+' 堂・'+(held*3)+'／'+(N_SESS*3)+' 小時','Held '+held+' · '+(held*3)+'/'+(N_SESS*3)+' h'))+'</span></h5>'+
+      '<div class="pbar"><i style="width:'+(s.n/tot*100)+'%"></i></div><div class="small">'+T('本堂為第 '+s.n+' 堂／共 '+tot+' 堂','Session '+s.n+' of '+tot)+'</div>'+
+      (prev && prev.id!==s.id ? '<div class="small muted" style="margin-top:2px;">'+T('上一堂進度（','Previous session (')+dLabel(prev.date)+T('）：','): ')+esc(logTxt(logOf(prev),'prog',prev)||T('未填寫','not filled'))+'</div>' : '')+'</div>';
+  }
+
+  /* 學生名單與點名（Lounge 只有出席／缺席，名單為化名，同中心教師課表） */
+  var rateOf = {};
+  (K==='class' ? stats(s.cid).rows : (K==='one' ? statsOne() : [])).forEach(function(x){ rateOf[x.r.id] = x.rate; });
+  var rollable = canRoll(s);
+  var opts = K==='lng' ? [['P',T('出席','Present')],['A',T('缺席','Absent')]] : [['P',T('出席','Present')],['L',T('請假','Leave')],['A',T('缺席','Absent')]];
+  var secTtl = K==='lng' ? T('報名學生（化名）與出席（'+rows.length+' 人）','Signed-up learners (alias) & attendance ('+rows.length+')') : (K==='one' ? T('學員與點名','Learner & roll call') : T('學生名單與點名（'+rows.length+' 人）','Students & roll call ('+rows.length+')'));
+  /* Lounge 名單不顯示來源欄（使用者 2026-11-25：來源先不用） */
+  var col3 = K==='lng' ? '' : '<th class="num">'+(K==='one' ? T('出席率','Attendance') : T('本班出席率','Attendance'))+'</th>';
+  h += '<div class="m-sec"><h5>'+secTtl+(rollable && rows.length>1 ? '<button type="button" class="btn btn-outline btn-sm" id="mAllP">'+T('其餘全部出席','Mark rest present')+'</button>' : '')+'</h5>'+
+    (s.off ? '<div class="small muted" style="margin-bottom:6px;">'+T('停課堂次不點名。','No roll call for a cancelled session.')+'</div>' : (!rollable ? '<div class="hint" style="margin-bottom:6px;">'+(K==='class' ? T('上課當天起開放點名；已登記請假的學生會先標示。','Roll call opens on the class day; students who reported leave are marked.') : T('上課當天起開放點名。','Roll call opens on the class day.'))+'</div>' : ''))+
+    '<div class="tbl-wrap"><table class="tbl'+(K==='lng'?' two':'')+'"><thead><tr><th>'+(K==='class' ? T('學生','Student') : T('學員','Learner'))+'</th><th>'+T('點名','Roll call')+'</th>'+col3+'</tr></thead><tbody>'+
+    rows.map(function(r){ var v = M.att[r.id];
+      return '<tr><td><b>'+esc(r.name)+'</b>'+(pre.indexOf(r.id)>=0 ? ' <span class="badge badge-warn">'+T('已請假','On leave')+'</span>' : '')+'</td><td><div class="rc" role="group" aria-label="'+esc(r.name)+'">'+
+        opts.map(function(o){ return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" data-r="'+r.id+'" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'"'+(rollable?'':' disabled')+'>'+o[1]+'</button>'; }).join('')+
+        '</div></td>'+(K==='lng' ? '' : '<td class="num">'+pct(rateOf[r.id])+'</td>')+'</tr>'; }).join('')+'</tbody></table></div></div>';
+
+  /* 隨堂記錄（Lounge 只勾出席，不填課後紀錄） */
+  var canLog = K!=='lng' && !s.off && s.date <= TODAY, vProg = M.draft ? M.draft.prog : logTxt(lg,'prog',s), vNote = M.draft ? M.draft.note : logTxt(lg,'note',s);
+  if(K==='lng') h += '<p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄。','Mandarin Lounge only records attendance; no class notes.')+'</p>'+(M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>';
+  else h +='<div class="m-sec"><h5>'+T('老師隨堂記錄','Teacher class notes')+'</h5>'+
+    '<div class="fld"><label for="mProg">'+T('本堂教學進度','Progress this session')+'</label><input id="mProg" value="'+esc(vProg)+'"'+(canLog?'':' disabled')+' placeholder="'+T('例：第 3 課對話與句型練習','e.g. Lesson 3 dialogue and patterns')+'"></div>'+
+    '<div class="fld"><label for="mNote">'+T('隨堂記錄','Class notes')+'</label><textarea id="mNote"'+(canLog?'':' disabled')+' placeholder="'+T('課堂狀況、需要追蹤的學生等','How the class went, students to follow up, etc.')+'">'+esc(vNote)+'</textarea></div>'+
+    (canLog ? '' : '<div class="small muted" style="margin-top:4px;">'+(s.off ? T('停課堂次不需填寫。','Not needed for a cancelled session.') : T('上課當天起可填寫。','Available from the class day.'))+'</div>')+'</div>'+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>';
+
+  /* 底部動作 */
+  var left = '';
+  /* 一對一：請假走中心教師「請假／申請代課」（同 t02 課表）；Lounge 請假規則文件未定義，先不提供 */
+  if(K==='one' && s.date > TODAY) left = '<a class="btn btn-outline btn-sm" href="t05_leave_sub.html">'+T('請假／申請代課','Leave / substitute')+'</a>';
+  if(K==='class' && !s.off && !s.makeup && s.date > TODAY) left = '<button type="button" class="btn btn-outline btn-sm" id="mLeave">'+T('老師請假','Request leave')+'</button>';
+  var mk = s.off ? sessById(s.id+'m') : null;
+  if(K==='class' && s.off && s.date > TODAY && !(mk && att(mk))) left = '<button type="button" class="btn btn-outline btn-sm" id="mUnleave">'+T('取消請假','Cancel leave')+'</button>';
+  h += '<div class="m-ft">'+left+'<div class="r"><button type="button" class="btn btn-outline btn-sm" id="mClose">'+T('關閉','Close')+'</button>'+((rollable||canLog) ? '<button type="button" class="btn btn-primary btn-sm" id="mSave">'+(K==='lng' ? T('儲存出席','Save attendance') : T('儲存點名與記錄','Save'))+'</button>' : '')+'</div></div>';
+  $('mBox').innerHTML = h;
+
+  $('mX').onclick = closeModal; $('mClose').onclick = closeModal;
+  /* 20261125：進入教室改開教師端「進入教室」頁（t16，無左側選單），帶目前行事曆的篩選以便返回 */
+  if($('mJoin')) $('mJoin').onclick = function(){ location.href = 't16_classroom.html?sid='+encodeURIComponent(s.id)+'&ret='+encodeURIComponent(location.search.replace(/^\?/,'')); };
+  document.querySelectorAll('#mBox .rc button').forEach(function(b){ b.onclick = function(){ M.att[b.dataset.r] = b.dataset.v; keepInputs(); drawModal(); }; });
+  if($('mAllP')) $('mAllP').onclick = function(){ Object.keys(M.att).forEach(function(k){ if(!M.att[k]) M.att[k] = 'P'; }); keepInputs(); drawModal(); };
+  if($('mLeave')) $('mLeave').onclick = function(){ M.mode = 'leave'; M.err = null; drawModal(); };
+  if($('mUnleave')) $('mUnleave').onclick = function(){
+    if(!confirm(T('確定取消請假？本堂會恢復上課'+(s.leave.mode==='makeup'?'，補課堂次會移除':'')+'。','Cancel the leave? The session will be restored'+(s.leave.mode==='makeup'?' and the make-up removed':'')+'.'))) return;
+    DB.tl[s.id] = null; save(); TC.toast(T('已取消請假','Leave cancelled')); closeModal(); render();
+  };
+  if($('mSave')) $('mSave').onclick = function(){
+    if(rollable){
+      var miss = rows.filter(function(r){ return !M.att[r.id]; });
+      if(miss.length){ keepInputs(); M.err = T('還有 '+miss.length+' 位學生未點名：','Not marked yet: ')+miss.map(function(r){ return esc(r.name); }).join('、'); drawModal(); return; }
+      DB.att[s.id] = JSON.parse(JSON.stringify(M.att));
+    }
+    if(canLog) DB.log[s.id] = {prog:$('mProg').value.trim(), note:$('mNote').value.trim()};
+    save(); TC.toast(T('點名與隨堂記錄已儲存','Saved')); closeModal(); render();
+  };
+}
+/* 重畫彈窗時保留尚未儲存的記錄文字 */
+function keepInputs(){ if($('mProg') && !$('mProg').disabled) M.draft = {prog:$('mProg').value, note:$('mNote').value}; }
+
+function leaveForm(s){
+  var d = M.leaveDraft || {reason:'', mode:'makeup', mdate:PL.addDays(s.date, 2), mstart:s.start, mend:s.end};
+  M.leaveDraft = d;
+  return '<div class="warnbox" style="margin-bottom:12px;">'+T('請假堂次：','Session: ')+'<b>'+dLabel(s.date)+' '+s.start+'–'+s.end+'</b>（'+T('台北 ','Taipei ')+dLabel(toTpe(s.date,s.start).date)+' '+toTpe(s.date,s.start).hm+'–'+toTpe(s.date,s.end).hm+'）</div>'+
+    '<div class="fld"><label for="lvReason">'+T('請假原因（必填）','Reason (required)')+'</label><textarea id="lvReason">'+esc(d.reason)+'</textarea></div>'+
+    '<div class="fld"><label>'+T('處理方式','Arrangement')+'</label><div class="radio-row">'+
+      '<label><input type="radio" name="lvMode" value="makeup"'+(d.mode==='makeup'?' checked':'')+'>'+T('停課，另排補課','Cancel and schedule a make-up')+'</label>'+
+      '<label><input type="radio" name="lvMode" value="none"'+(d.mode==='none'?' checked':'')+'>'+T('停課，不另補課','Cancel without make-up')+'</label></div></div>'+
+    '<div id="lvMk"'+(d.mode==='makeup'?'':' class="hidden"')+'><div class="fgrid3">'+
+      '<div class="fld"><label for="lvDate">'+T('補課日期（當地）','Make-up date (local)')+'</label><input type="date" id="lvDate" value="'+d.mdate+'" min="'+PL.addDays(TODAY,1)+'"></div>'+
+      '<div class="fld"><label for="lvS">'+T('開始','Start')+'</label><input type="time" id="lvS" value="'+d.mstart+'" step="900"></div>'+
+      '<div class="fld"><label for="lvE">'+T('結束','End')+'</label><input type="time" id="lvE" value="'+d.mend+'" step="900"></div></div>'+
+      '<div class="small muted" id="lvTpe" style="margin-top:6px;"></div></div>'+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+
+    '<p class="note">'+T('送出後本堂顯示為停課；選擇補課時，補課堂次會加入行事曆，地點沿用原堂次。','After submitting, this session shows as cancelled; a make-up session is added to the calendar with the same location.')+'</p></div>'+
+    '<div class="m-ft"><button type="button" class="btn btn-outline btn-sm" id="lvBack">'+T('返回','Back')+'</button><div class="r"><button type="button" class="btn btn-primary btn-sm" id="lvSubmit">'+T('送出請假','Submit leave')+'</button></div></div>';
+}
+function bindLeave(s){
+  function grab(){ var d = M.leaveDraft; d.reason = $('lvReason').value; d.mode = (document.querySelector('input[name=lvMode]:checked')||{}).value || 'makeup'; d.mdate = $('lvDate').value; d.mstart = $('lvS').value; d.mend = $('lvE').value; return d; }
+  function tpe(){ var d = grab(); $('lvTpe').textContent = (d.mdate && d.mstart && d.mend) ? T('台北時間：','Taipei: ')+dLabel(toTpe(d.mdate,d.mstart).date)+' '+toTpe(d.mdate,d.mstart).hm+'–'+toTpe(d.mdate,d.mend).hm : ''; }
+  $('mX').onclick = closeModal;
+  document.querySelectorAll('input[name=lvMode]').forEach(function(r){ r.onchange = function(){ grab(); $('lvMk').classList.toggle('hidden', r.value!=='makeup' || !r.checked); }; });
+  ['lvDate','lvS','lvE'].forEach(function(id){ $(id).oninput = tpe; }); tpe();
+  $('lvBack').onclick = function(){ grab(); M.mode = 'view'; M.err = null; drawModal(); };
+  $('lvSubmit').onclick = function(){
+    var d = grab(), e = [];
+    if(!d.reason.trim()) e.push(T('請填寫請假原因','Enter a reason'));
+    if(d.mode==='makeup'){
+      if(!d.mdate || d.mdate <= TODAY) e.push(T('補課日期需晚於今天','Make-up date must be after today'));
+      if(!d.mstart || !d.mend || hm2m(d.mend) <= hm2m(d.mstart)) e.push(T('補課結束時間需晚於開始時間','End time must be after start time'));
+      if(d.mdate && d.mstart && d.mend){
+        var clash = allSess().filter(function(x){ return !x.off && x.id!==s.id && x.date===d.mdate && hm2m(x.start) < hm2m(d.mend) && hm2m(d.mstart) < hm2m(x.end); });
+        if(clash.length) e.push(T('補課時間與 '+titleOf(clash[0])+' '+clash[0].start+'–'+clash[0].end+' 衝突','Clashes with '+titleOf(clash[0])+' '+clash[0].start+'–'+clash[0].end));
+      }
+    }
+    if(e.length){ M.err = e.join('<br>'); drawModal(); return; }
+    DB.tl[s.id] = {reason:d.reason.trim(), mode:d.mode, mdate:d.mode==='makeup'?d.mdate:'', mstart:d.mode==='makeup'?d.mstart:'', mend:d.mode==='makeup'?d.mend:'', at:TODAY};
+    save(); TC.toast(T('已送出請假','Leave submitted')); closeModal(); render();
+  };
+}
+
+/* ================= 導覽 ================= */
+$('btnPrev').onclick = function(){ st.d = st.view==='week' ? PL.addDays(st.d, -7) : shiftMonth(st.d, -1); render(); };
+$('btnNext').onclick = function(){ st.d = st.view==='week' ? PL.addDays(st.d, 7) : shiftMonth(st.d, 1); render(); };
+$('btnToday').onclick = function(){ st.d = TODAY; render(); };
+function shiftMonth(d, k){ var y = +d.slice(0,4), m = +d.slice(5,7) - 1 + k; y += Math.floor(m/12); m = ((m%12)+12)%12; return y+'-'+pad(m+1)+'-01'; }
+$('mOv').addEventListener('click', function(e){ if(e.target===$('mOv')) closeModal(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && M) closeModal(); });
+$('btnReset').onclick = function(){ if(!confirm(T('重設後會清除本頁的點名、隨堂記錄與請假，回到示範資料。確定？','Reset roll calls, notes and leave to the demo data?'))) return; try { localStorage.removeItem(KEY); } catch(e){} DB = {att:{}, log:{}, tl:{}}; render(); TC.toast(T('已重設示範資料','Demo data reset')); };
+
+TLI_I18N.onRefresh(function(){ render(); if(M) drawModal(); });
+/* t16 進入教室按「點名與隨堂記錄」回來時，自動開啟該堂彈窗（render 會改寫網址，先取參數） */
+var OPEN_SID = PL.qs('open');
+render();
+if(OPEN_SID && sessById(OPEN_SID)) openSess(OPEN_SID);
+TLI_I18N.init();
+</script>
+</body>
+</html>

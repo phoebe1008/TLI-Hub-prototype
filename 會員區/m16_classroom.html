@@ -232,6 +232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script src="../assets/_i18n_dict_de.js"></script>
 <script src="../assets/_shared_masters.js"></script>
 <script src="_project_learning.js"></script>
+<script src="_class_room.js"></script>
 <script src="../assets/_i18n.js"></script>
 <script>
 function T(zh,obj){ return TLI_I18N.t(zh,obj); }
@@ -305,7 +306,7 @@ function payerLabelFor(payer, org){
 }
 
 /* 1A 只有專案合作學員：不帶參數開啟時，預設呈現 Mandarin Lounge 團體場次教室（與 index 的場次連結一致） */
-if (TLI_PHASE.is('1A') && !qs('lesson') && !qs('sid') && window.TLI_PL) {
+if (TLI_PHASE.is('1A') && !qs('lesson') && !qs('sid') && qs('type')!=='class' && window.TLI_PL) {
   var _dq = 'lesson=lounge&type=chat&state=open';
   if (TLI_PL.me().mode !== 'project') { _dq = 'sid=pr12&acct=ma03&' + _dq; }
   location.replace(location.pathname + '?' + _dq);
@@ -325,6 +326,8 @@ if(!LESSON && window.TLI_PL){
       planId:'plan-lounge', planName:_u.mode==='project' ? _u.projectName : 'Mandarin Lounge', payer:_u.mode==='project' ? 'project' : 'self', payerOrg:_u.mode==='project' ? _u.partnerName : '',
       dateLabel:_bk.date.slice(5).replace('-','/'), timeLabel:_bk.time+'–'+(function(t){var p=t.split(':');var m=(+p[0])*60+(+p[1])+30;return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2);})(_bk.time),
       tzLabel:null, material:'Mandarin Lounge 討論題綱（PDF）', countdownMin:_mins, defaultState:stateByMin(_raw), replayEligible:false, tool:_bk.tool };
+    /* 20261130：滿版 Lounge 教室（_class_room.js mountLounge）用的場次資料 */
+    LESSON.lr = { id:_bk.id, topic:_bk.topic||'', topicEn:_bk.topicEn||'', teacher:_bk.teacher, utc:_bk.utc, date:_bk.date, time:_bk.time, tpDate:_bk.tpDate||_bk.date, tpTime:_bk.tpTime||_bk.time, tool:_bk.tool };
   }
 }
 if(!LESSON && LESSON_ID==='lounge' && window.TLI_PL){
@@ -338,6 +341,7 @@ if(!LESSON && LESSON_ID==='lounge' && window.TLI_PL){
     LESSON = { id:'lounge', type:'chat', title:'Mandarin Lounge（團體）：'+_ls.topic, teacherName:_ls.teacher+(_lp?'老師（TLI）':'老師（TLI）'), teacherIntro:'TLI 中心教師，帶領 30 分鐘口說練習。',
       planId:'plan-lounge', planName:_lu.mode==='project' ? _lu.projectName : 'Mandarin Lounge', payer:'project', payerOrg:_lu.mode==='project' ? _lu.partnerName : '',
       dateLabel:_ls.tpDate.slice(5).replace('-','/'), timeLabel:_ls.tpTime+'–'+_le, tzLabel:null, material:'Mandarin Lounge 討論題綱（PDF）', countdownMin:_lm, defaultState:stateByMin(_lraw), replayEligible:false, tool:_lu.tool };
+    LESSON.lr = { id:'lounge', topic:_ls.topic||'', topicEn:_ls.topicEn||'', teacher:_ls.teacher, utc:_ls.utc, date:_ls.date, time:_ls.time, tpDate:_ls.tpDate, tpTime:_ls.tpTime, tool:_ls.tool || _lu.tool }; /* 20261130 */
   }
 }
 LESSON = LESSON || LESSONS[0];
@@ -401,6 +405,10 @@ function setDemoState(v){
 
 /* ---------- 上課提醒：準時、開麥，第三條依方案付費方／型態不同 ---------- */
 function renderReminders(){
+  document.getElementById('reminderList').innerHTML = reminderLines().map(function(t){ return '<li>'+t+'</li>'; }).join('');
+}
+/* 20261130：提醒文字抽成函式，滿版 Lounge 教室也用同一份 */
+function reminderLines(){
   var lines = [
     T('請準時於開課時間登入，避免錯過課程內容。',{en:'Please log in on time to avoid missing course content.',ja:'授業開始時刻までにログインしてください。内容を見逃さないようにご注意ください。',de:'Bitte melden Sie sich pünktlich an, um keine Inhalte zu verpassen.'}),
     T('上課全程請開啟攝影機與麥克風，以利口說練習與互動。',{en:'Keep your camera and microphone on throughout the class for speaking practice and interaction.',ja:'授業中はカメラとマイクを常にオンにし、会話練習とやり取りに参加してください。',de:'Bitte Kamera und Mikrofon während der gesamten Stunde aktiviert lassen für Sprechübungen und Interaktion.'})
@@ -416,7 +424,7 @@ function renderReminders(){
   } else {
     lines.push(T('自費方案：開課前 12 小時以上可取消／請假；12 小時內無法取消，未出席將記錄。',{en:'Self-paid plan: cancel/take leave up to 12 hours before class; within 12 hours cancellation isn\'t possible and absence will be recorded.',ja:'自己負担プラン：開始12時間前までキャンセル・欠席連絡が可能です。12時間を切るとキャンセルできず、欠席として記録されます。',de:'Selbstzahler-Paket: Stornierung/Abwesenheit bis 12 Stunden vorher möglich; innerhalb von 12 Stunden keine Stornierung mehr, Abwesenheit wird erfasst.'}));
   }
-  document.getElementById('reminderList').innerHTML = lines.map(function(t){ return '<li>'+t+'</li>'; }).join('');
+  return lines;
 }
 
 /* ---------- 裝置檢查：麥克風／攝影機／網路，示範用固定 1 秒後全數通過 ---------- */
@@ -490,6 +498,20 @@ document.addEventListener('keydown', function(e){
   });
 });
 
+/* 20261125：班級課（實體課）進入教室：?type=class&sess=<堂次 id>，改由 _class_room.js 繪製（課程資訊、上課狀態、課程大綱、課前準備、課程教材） */
+if (qs('type')==='class' && window.TLI_CR && TLI_PL.me().mode==='project') {
+  TLI_CR.mount(document.querySelector('main.content'));
+} else if (LESSON.lr && window.TLI_CR && TLI_CR.mountLounge) {
+  /* 20261130 使用者指示：Mandarin Lounge 教室改成同教師端 t16 的滿版版面（_class_room.js mountLounge）；原本的單欄版面只留給其他示範課堂 */
+  var _pm = TLI_PL.me().mode === 'project';
+  TLI_CR.mountLounge(document.querySelector('main.content'), Object.assign({ badge: payerLabelFor(LESSON.payer, LESSON.payerOrg) }, LESSON.lr), {
+    openRoom: openZoomModal,
+    feedbackUrl: 'm17_feedback.html?lesson=' + encodeURIComponent(LESSON.id),
+    reminders: reminderLines,
+    back: _pm ? { href: 'm03_schedule.html?view=week&d=' + LESSON.lr.date, label: T('回學習行事曆', { en: 'Back to Learning Calendar' }) }
+              : { href: 'm03_schedule.html?class=' + encodeURIComponent(LESSON.id), label: T('回課表', { en: 'Back to Schedule', ja: '時間割に戻る', de: 'Zurück zum Stundenplan' }) }
+  });
+} else {
 renderHeader();
 renderStatus();
 renderReminders();
@@ -498,6 +520,7 @@ TLI_I18N.onRefresh(renderHeader);
 TLI_I18N.onRefresh(renderStatus);
 TLI_I18N.onRefresh(renderReminders);
 TLI_I18N.onRefresh(renderDeviceStatus);
+}
 TLI_I18N.init();
 </script>
 <script src="../assets/_phase_map.js"></script>

@@ -54,6 +54,7 @@ en: {
 "nav.a18":"Resource Library",
 "nav.a16":"Event Management",
 "nav.a22":"Quiz Management",
+"nav.a29":"Standardized Language Proficiency Test",
 "nav.a26":"Scheduling Management",
 "nav.a23":"Payments & Invoices",
 "nav.a24":"Settlement & Reconciliation",

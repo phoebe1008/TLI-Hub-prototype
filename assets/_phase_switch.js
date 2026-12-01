@@ -8,6 +8,10 @@
  *   5. 同一頁依階段換身分或檢視：會員區 1A＝專案合作學員、其他＝直營學生；t11 1A＝中心教師版；h01 1C 起顯示老師評語 */
 (function () {
   var MAP = window.TLI_PHASE_MAP || {};
+  /* 20261130 使用者指示：學員端「我的課程」（影音課程）改到一階段 B，只改這一頁（首頁、學習儀表板、教師端先不動，使用者決定）。
+     _phase_map.js 由功能展開 Excel 產生（R29 仍寫 1A），重產會被蓋回，所以在這裡覆寫；KEEP＝從說明層切到該階段時保留專案合作學員身分 */
+  var OVERRIDE = { '會員區/m08_self_paced.html': { p: '1B', f: [['自學課程', '1B'], ['線上學習（專案合作學員）', '1B']], keep: true } };
+  Object.keys(OVERRIDE).forEach(function (k) { MAP[k] = OVERRIDE[k]; });
   var ORDER = ['1A', '1B', '1C', '2'];
   var NAME = { '1A': '一階段 A', '1B': '一階段 B', '1C': '一階段 C', '2': '第二階段' };
   var SHORT = { '1A': '1A', '1B': '1B', '1C': '1C', '2': '二階段' };
@@ -75,9 +79,9 @@
     '@media(max-width:520px){.ph-sw{left:12px;right:12px;}.ph-seg{flex:1;}.ph-seg button{flex:1;padding:5px 4px;}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  function go(p) {
+  function go(p, keep) {
     lsSet(KEY, p);
-    var t = targetFor(p, sel === '1A');
+    var t = targetFor(p, sel === '1A' && !keep);
     if (t) { location.href = t; } else { location.reload(); }
   }
 
@@ -142,7 +146,7 @@
       cv.innerHTML = '<div class="ph-card"><h3>這個畫面' + NAME[info.p] + '才上線</h3><p>目前檢視的是「' + NAME[sel] + '」上線時的範圍，這時候系統還沒有這個畫面。</p>' +
         '<div class="ph-acts"><button type="button" class="ph-pri">改看' + NAME[info.p] + '</button><button type="button" class="ph-sec">回上一頁</button></div></div>';
       document.body.appendChild(cv);
-      cv.querySelector('.ph-pri').onclick = function () { go(info.p); };
+      cv.querySelector('.ph-pri').onclick = function () { go(info.p, !!info.keep); };
       cv.querySelector('.ph-sec').onclick = function () { if (history.length > 1) { history.back(); } else { location.href = '../index.html'; } };
     }
   }

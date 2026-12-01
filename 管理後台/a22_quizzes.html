@@ -39,14 +39,14 @@ border-radius:6px;font-size:13px;cursor:pointer;text-decoration:none;white-space
 .btn.sm{padding:5px 10px;font-size:12px;}
 .btn:disabled,.btn.isdisabled{background:var(--g200)!important;color:var(--g500)!important;
 cursor:not-allowed!important;}
-/* ---- 右側詳情抽屜 ---- */
-.drawer-mask{display:none;position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:150;}
+/* ---- 測驗詳情：20261130 使用者指示由右側抽屜改為置中彈窗（同合作夥伴管理 a20）；固定高度，編輯／加題時彈窗不跳動 ---- */
+.drawer-mask{display:none;position:fixed;inset:0;background:rgba(16,24,40,.42);z-index:150;}
 .drawer-mask.open{display:block;}
-.drawer{position:fixed;top:0;right:0;height:100vh;width:460px;max-width:92vw;background:#fff;
-box-shadow:-8px 0 24px rgba(16,24,40,.18);z-index:151;transform:translateX(100%);transition:transform .2s;
+.drawer{position:fixed;top:50%;left:50%;height:90vh;max-height:90vh;width:760px;max-width:94vw;background:#fff;border-radius:12px;
+box-shadow:0 12px 40px rgba(16,24,40,.28);z-index:151;transform:translate(-50%,-48%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s;
 display:flex;flex-direction:column;}
-.drawer.open{transform:translateX(0);}
-.drawer-head{padding:18px 20px;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;}
+.drawer.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;pointer-events:auto;}
+.drawer-head{padding:18px 20px;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;border-radius:12px 12px 0 0;}
 .drawer-head h2{font-size:16px;margin:0 0 4px;}
 .drawer-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--g500);line-height:1;padding:2px 6px;}
 .drawer-close:hover{color:var(--g900);}
@@ -75,6 +75,45 @@ align-items:center;justify-content:center;}
 .modal{background:#fff;border-radius:10px;width:520px;max-width:92vw;max-height:88vh;
 overflow:auto;padding:22px;}
 .modal h3{margin-top:0;font-size:16px;}
+.modal.cqbig{width:900px;max-width:94vw;max-height:92vh;padding:24px 28px;}
+.cqset{border:1px solid var(--g200);border-radius:10px;background:var(--g50);padding:4px 18px;margin-bottom:14px;}
+.cqrow{display:grid;grid-template-columns:200px 1fr;gap:6px 18px;padding:13px 0;border-bottom:1px dashed var(--g200);align-items:start;}
+.cqrow:last-child{border-bottom:none;}
+.cqlab{font-size:13.5px;font-weight:600;padding-top:5px;}
+.cqctl .hint{margin-top:6px;}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap;}
+.seg label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:5px 14px;border:1px solid var(--g200);border-radius:999px;background:#fff;font-size:13px;color:var(--g900);cursor:pointer;white-space:nowrap;}
+.seg label:has(input:checked){border-color:var(--navy,#1B4A8A);background:#EEF4FF;color:var(--navy,#1B4A8A);font-weight:600;}
+.seg input{width:auto;margin:0;}
+.cqaudio{display:flex;flex-direction:column;gap:10px;}
+.cqsub{display:flex;align-items:center;gap:12px;}
+.cqsub>.small{width:110px;color:var(--g900);}
+.cqnum{width:110px;padding:6px 10px;border:1px solid var(--g200);border-radius:8px;font:inherit;font-size:13px;box-sizing:border-box;}
+@media(max-width:700px){.cqrow{grid-template-columns:1fr;}}
+/* 建立測驗改為整頁（2026-11-26）：不再用彈窗，進入時隱藏列表，顯示整頁表單 */
+body.cq-on .pagehead, body.cq-on .qtabs, body.cq-on .listpanel{display:none!important;}
+.cqpage{display:none;}
+.cqpage.open{display:block;}
+.cqpage-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.cqpage-head h1{margin:0;font-size:20px;flex:1;min-width:180px;}
+.cqpage-body{background:#fff;border:1px solid var(--g200);border-radius:12px;padding:22px 28px;max-width:960px;}
+.cqpage-foot{max-width:960px;text-align:right;margin:14px 0 24px;}
+/* 20261201 嵌入模式（課程管理選素材「測驗」→「新增」）：只顯示建立測驗整頁 */
+body.cq-embed .sidebar, body.cq-embed .topbar, body.cq-embed .sidebar-backdrop, body.cq-embed .ph-sw, body.cq-embed .tli-idle-ov{display:none!important;}
+.cq-embed-ctx{display:none;}
+body.cq-embed .cq-embed-ctx{display:block;max-width:960px;margin:0 0 12px;}
+body.cq-embed .main{max-width:1024px;margin:0 auto;}   /* 20261201 使用者指示：嵌入時畫面置中（.main 左右 padding 32px，內容寬 960px 與表單同寬） */
+.cqcard{border:1px solid var(--g200);border-radius:10px;padding:14px 18px 16px;margin-top:6px;}
+.cqbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 6px;}
+.cqp-mask{display:none;position:fixed;inset:0;background:rgba(16,24,40,.42);z-index:120;align-items:center;justify-content:center;}
+.cqp-mask.open{display:flex;}
+.cqp{background:#fff;border-radius:12px;width:760px;max-width:94vw;max-height:90vh;overflow-y:auto;padding:22px 26px;box-shadow:0 12px 40px rgba(16,24,40,.25);}
+.cqp h3{margin:0 0 10px;font-size:16px;}
+.cqp-tabs{display:flex;gap:18px;border-bottom:1px solid var(--g200);margin:6px 0 12px;}
+.cqp-tabs button{background:none;border:none;border-bottom:2px solid transparent;font:inherit;font-size:13.5px;padding:6px 2px;cursor:pointer;color:var(--g500);}
+.cqp-tabs button.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600;}
+.cqp #cq_questionPicker{max-height:300px;}
+.cqp-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;}
 .formrow{margin-bottom:13px;}
 .formrow label{display:block;font-size:12.5px;color:var(--g500);margin-bottom:4px;}
 .req{color:#C00000;margin-left:2px;}
@@ -156,7 +195,8 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;}
   .main{padding:16px 16px 40px;}
   .topbar{padding:0 16px;margin:-16px -16px 18px;}
   .tb-search{display:none;}
-  .drawer{width:100%;max-width:100%;}
+  .drawer{width:auto;left:12px;right:12px;max-width:none;transform:translate(0,-48%);}
+  .drawer.open{transform:translate(0,-50%);} /* 20261130：手機寬時彈窗左右各留 12px */
 }
 </style>
 <style>
@@ -237,6 +277,9 @@ html,body{overflow-x:hidden;}
 .qb-opt input[type=text]{flex:1;min-width:0;padding:6px 9px;border:1px solid var(--g200);border-radius:8px;font:inherit;font-size:13px;}
 .qb-opt input[type=number]{width:74px;padding:6px 8px;border:1px solid var(--g200);border-radius:8px;font:inherit;font-size:13px;}
 .qb-opt input[type=radio],.qb-opt input[type=checkbox]{width:auto;flex:none;}
+/* 20261201 使用者指示：「建置方式」的「平台自建」不要斷行（.formrow input 的 width:100%、padding 套到圓鈕，把文字擠成兩行） */
+.formrow input[name=cq_source],.formrow input[name=qs_source]{width:auto;padding:0;margin:0;flex:none;}
+.formrow label:has(> input[name=cq_source]),.formrow label:has(> input[name=qs_source]){white-space:nowrap;}
 .qb-opt .qb-n{flex:none;width:22px;text-align:right;font-size:12px;color:var(--g500);}
 .qb-opt .qb-arrow{flex:none;color:var(--g500);}
 .qb-opt button{flex:none;background:none;border:1px solid var(--g200);border-radius:6px;width:28px;height:28px;cursor:pointer;color:var(--g500);}
@@ -244,7 +287,7 @@ html,body{overflow-x:hidden;}
 </head>
 <body>
 <div class="app">
-<div class="sidebar" id="sidebar"><a class="brand" href="a02_products.html"><img class="brand-logo" src="../assets/tli-logo.svg" alt="TLI"><small class="navtext" data-i18n="brand.adminPortal">管理後台</small></a><nav><div class="navgroup" data-group="sales"><div class="sec-label" onclick="toggleNavGroup(event,'sales')"><span class="navtext" data-i18n="nav.group.sales">銷售</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'sales')" aria-label="收合銷售" data-i18n-aria-label="aria.collapseSales"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a21" href="a21_projects.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/><line x1="7" y1="14.6" x2="11" y2="14.6"/></svg><span class="navtext" data-i18n="nav.a21">專案設定</span></a><a data-nav="a04" href="a04_packages.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="1"/><path d="M3 7l7-4 7 4"/><line x1="10" y1="7" x2="10" y2="17"/></svg><span class="navtext" data-i18n="nav.a04">銷售方案</span></a><a data-nav="a05" href="a05_orders.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10v16l-2-1.3L11 18l-2-1.3L7 18l-2-1.3V2z"/><line x1="7.5" y1="6" x2="12.5" y2="6"/><line x1="7.5" y1="9" x2="12.5" y2="9"/></svg><span class="navtext" data-i18n="nav.a05">訂單</span></a><a data-nav="a20" href="a20_agents.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.3"/><path d="M2.5 16c0-2.6 1.8-4.3 4-4.3s4 1.7 4 4.3"/><circle cx="14.5" cy="8.5" r="1.8"/><path d="M17.3 16c0-1.9-1.3-3.4-2.8-3.4"/><path d="M9 6l3-1.5"/></svg><span class="navtext" data-i18n="nav.a20">合作夥伴</span></a></div></div><div class="navgroup" data-group="customer"><div class="sec-label" onclick="toggleNavGroup(event,'customer')"><span class="navtext" data-i18n="nav.group.customer">客戶</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'customer')" aria-label="收合客戶" data-i18n-aria-label="aria.collapseCustomer"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a01" href="a01_member_rules.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg><span class="navtext" data-i18n="nav.a01">學員管理</span></a><a data-nav="a19" href="a19_b2b_enterprise.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="7" height="14" rx="1"/><rect x="10.5" y="7.5" width="6" height="9.5" rx="1"/><line x1="5.5" y1="6" x2="7.5" y2="6"/><line x1="5.5" y1="9" x2="7.5" y2="9"/><line x1="5.5" y1="12" x2="7.5" y2="12"/><line x1="12.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="12.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span class="navtext" data-i18n="nav.a19">組織客戶</span></a><a data-nav="a14" href="a14_feedback.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg><span class="navtext" data-i18n="nav.a14">學員回饋</span></a></div></div><div class="navgroup" data-group="teaching"><div class="sec-label" onclick="toggleNavGroup(event,'teaching')"><span class="navtext" data-i18n="nav.group.teaching">教學</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'teaching')" aria-label="收合教學" data-i18n-aria-label="aria.collapseTeaching"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a02" href="a02_products.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l7-3.5L17 6v8l-7 3.5L3 14V6z"/><path d="M3 6l7 3.5L17 6"/><line x1="10" y1="9.5" x2="10" y2="17.5"/></svg><span class="navtext" data-i18n="nav.a02">課程管理</span></a><a data-nav="a25" href="a25_materials.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h8.5A2.5 2.5 0 0 1 15 6v10.5H6.5A2.5 2.5 0 0 1 4 14V3.5z"/><path d="M4 14a2.5 2.5 0 0 1 2.5-2.5H15"/><line x1="7.5" y1="6.5" x2="12" y2="6.5"/></svg><span class="navtext" data-i18n="nav.a25">教材管理</span></a><a data-nav="a10" href="a10_teachers.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="15" height="9.5" rx="1.5"/><path d="M7 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><line x1="2.5" y1="10.5" x2="17.5" y2="10.5"/></svg><span class="navtext" data-i18n="nav.a10">老師管理</span></a><a data-nav="a18" href="a18_resource_library.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="4.5" rx="7" ry="2.5"/><path d="M3 4.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/><path d="M3 9.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/></svg><span class="navtext" data-i18n="nav.a18">資源庫</span></a><a data-nav="a16" href="a16_events.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><circle cx="10" cy="12.3" r="2"/></svg><span class="navtext" data-i18n="nav.a16">活動管理</span></a><a data-nav="a22" class="active" href="a22_quizzes.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a22">測驗管理</span></a><a data-nav="a26" href="a26_scheduling.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><path d="M7 12.5l2 2 4-4"/></svg><span class="navtext" data-i18n="nav.a26">排課管理</span></a></div></div><div class="navgroup" data-group="finance"><div class="sec-label" onclick="toggleNavGroup(event,'finance')"><span class="navtext" data-i18n="nav.group.finance">財務</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'finance')" aria-label="收合財務" data-i18n-aria-label="aria.collapseFinance"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a23" href="a23_payment_gateways.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><line x1="2.5" y1="8.5" x2="17.5" y2="8.5"/><circle cx="13.5" cy="12" r="1.2"/></svg><span class="navtext" data-i18n="nav.a23">收款與發票</span></a><a data-nav="a24" href="a24_partner_settlement.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="11" x2="11" y2="11"/><path d="M12.5 13.5l1.2 1.2 2.3-2.4"/></svg><span class="navtext" data-i18n="nav.a24">結算與對帳</span></a><a data-nav="a07" href="a07_reports.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="17" x2="4" y2="10"/><line x1="10" y1="17" x2="10" y2="5"/><line x1="16" y1="17" x2="16" y2="12"/></svg><span class="navtext" data-i18n="nav.a07">營運報表</span></a></div></div><div class="navgroup" data-group="system"><div class="sec-label" onclick="toggleNavGroup(event,'system')"><span class="navtext" data-i18n="nav.group.system">系統</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'system')" aria-label="收合系統" data-i18n-aria-label="aria.collapseSystem"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a17" href="a17_master_data.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="16" y2="5"/><circle cx="8" cy="5" r="1.6"/><line x1="4" y1="10" x2="16" y2="10"/><circle cx="13" cy="10" r="1.6"/><line x1="4" y1="15" x2="16" y2="15"/><circle cx="10" cy="15" r="1.6"/></svg><span class="navtext" data-i18n="nav.a17">基礎資料設定</span></a><a data-nav="a09" href="a09_permissions_notify.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5C16.5 14 13.8 17 10 18c-3.8-1-6.5-4-6.5-8.5v-5L10 2z"/></svg><span class="navtext" data-i18n="nav.a09">帳號管理</span></a><a data-nav="a27" href="a27_roles.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12.5" r="3.5"/><path d="M9.6 10L16 3.5"/><path d="M13.5 6l2 2"/><path d="M11.6 7.9l1.5 1.5"/></svg><span class="navtext" data-i18n="nav.a27">角色管理</span></a><a data-nav="a28" href="a28_activity_logs.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6"/><polyline points="3 3 3.4 6 6.4 5.6"/><polyline points="10 6.5 10 10 12.5 11.5"/></svg><span class="navtext" data-i18n="nav.a28">操作紀錄</span></a><a data-nav="a15" href="a15_notifications.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="navtext" data-i18n="nav.a15">通知管理</span></a><a data-nav="a08" href="a08_content_cms.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg><span class="navtext" data-i18n="nav.a08">內容管理</span></a></div></div></nav><div class="sidebar-user" id="sidebarUser"><div class="su-row" onclick="toggleSuMenu(event)"><span class="su-avatar" id="suAvatar">王</span><span class="navtext su-info"><span class="su-name" id="suName">王大明</span><span class="su-roletag" id="suRoleTag" data-i18n="role.hqAdmin">總公司管理者</span></span><svg class="navtext su-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></div><div class="tb-panel su-menu" id="suMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="../顧問工作台/c01_today.html" data-i18n="nav_ext.consultantWorkbench">前往顧問工作台</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="main"><div class="topbar"><button class="hamburger" onclick="toggleSidebar()" aria-label="開啟選單" data-i18n-aria-label="common.openMenu"><svg class="navicon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5.5" x2="17" y2="5.5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14.5" x2="17" y2="14.5"/></svg></button><div class="tb-title" data-i18n="nav.a22">測驗管理</div><div class="tb-actions"><button class="tb-bellbtn" onclick="toggleNotif(event)" aria-label="通知" data-i18n-aria-label="common.notifications"><svg class="navicon" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="tb-dot" id="tbDot"></span></button><div class="tb-panel tb-notifpanel" id="notifPanel"></div><button class="tb-avatarbtn" onclick="toggleAvatarMenu(event)" aria-label="使用者選單" data-i18n-aria-label="common.userMenu">王</button><div class="tb-panel tb-avatarmenu" id="avatarMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar"><a class="brand" href="a02_products.html"><img class="brand-logo" src="../assets/tli-logo.svg" alt="TLI"><small class="navtext" data-i18n="brand.adminPortal">管理後台</small></a><nav><div class="navgroup" data-group="sales"><div class="sec-label" onclick="toggleNavGroup(event,'sales')"><span class="navtext" data-i18n="nav.group.sales">銷售</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'sales')" aria-label="收合銷售" data-i18n-aria-label="aria.collapseSales"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a21" href="a21_projects.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/><line x1="7" y1="14.6" x2="11" y2="14.6"/></svg><span class="navtext" data-i18n="nav.a21">專案設定</span></a><a data-nav="a04" href="a04_packages.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="1"/><path d="M3 7l7-4 7 4"/><line x1="10" y1="7" x2="10" y2="17"/></svg><span class="navtext" data-i18n="nav.a04">銷售方案</span></a><a data-nav="a05" href="a05_orders.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10v16l-2-1.3L11 18l-2-1.3L7 18l-2-1.3V2z"/><line x1="7.5" y1="6" x2="12.5" y2="6"/><line x1="7.5" y1="9" x2="12.5" y2="9"/></svg><span class="navtext" data-i18n="nav.a05">訂單</span></a><a data-nav="a20" href="a20_agents.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.3"/><path d="M2.5 16c0-2.6 1.8-4.3 4-4.3s4 1.7 4 4.3"/><circle cx="14.5" cy="8.5" r="1.8"/><path d="M17.3 16c0-1.9-1.3-3.4-2.8-3.4"/><path d="M9 6l3-1.5"/></svg><span class="navtext" data-i18n="nav.a20">合作夥伴</span></a></div></div><div class="navgroup" data-group="customer"><div class="sec-label" onclick="toggleNavGroup(event,'customer')"><span class="navtext" data-i18n="nav.group.customer">客戶</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'customer')" aria-label="收合客戶" data-i18n-aria-label="aria.collapseCustomer"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a01" href="a01_member_rules.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg><span class="navtext" data-i18n="nav.a01">學員管理</span></a><a data-nav="a19" href="a19_b2b_enterprise.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="7" height="14" rx="1"/><rect x="10.5" y="7.5" width="6" height="9.5" rx="1"/><line x1="5.5" y1="6" x2="7.5" y2="6"/><line x1="5.5" y1="9" x2="7.5" y2="9"/><line x1="5.5" y1="12" x2="7.5" y2="12"/><line x1="12.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="12.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span class="navtext" data-i18n="nav.a19">組織客戶</span></a><a data-nav="a14" href="a14_feedback.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg><span class="navtext" data-i18n="nav.a14">學員回饋</span></a></div></div><div class="navgroup" data-group="teaching"><div class="sec-label" onclick="toggleNavGroup(event,'teaching')"><span class="navtext" data-i18n="nav.group.teaching">教學</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'teaching')" aria-label="收合教學" data-i18n-aria-label="aria.collapseTeaching"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a02" href="a02_products.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l7-3.5L17 6v8l-7 3.5L3 14V6z"/><path d="M3 6l7 3.5L17 6"/><line x1="10" y1="9.5" x2="10" y2="17.5"/></svg><span class="navtext" data-i18n="nav.a02">課程管理</span></a><a data-nav="a25" href="a25_materials.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h8.5A2.5 2.5 0 0 1 15 6v10.5H6.5A2.5 2.5 0 0 1 4 14V3.5z"/><path d="M4 14a2.5 2.5 0 0 1 2.5-2.5H15"/><line x1="7.5" y1="6.5" x2="12" y2="6.5"/></svg><span class="navtext" data-i18n="nav.a25">教材管理</span></a><a data-nav="a10" href="a10_teachers.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="15" height="9.5" rx="1.5"/><path d="M7 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><line x1="2.5" y1="10.5" x2="17.5" y2="10.5"/></svg><span class="navtext" data-i18n="nav.a10">老師管理</span></a><a data-nav="a18" href="a18_resource_library.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="4.5" rx="7" ry="2.5"/><path d="M3 4.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/><path d="M3 9.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/></svg><span class="navtext" data-i18n="nav.a18">資源庫</span></a><a data-nav="a16" href="a16_events.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><circle cx="10" cy="12.3" r="2"/></svg><span class="navtext" data-i18n="nav.a16">活動管理</span></a><a data-nav="a22" class="active" href="a22_quizzes.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a22">測驗管理</span></a><a data-nav="a29" data-perm="TLI CPT" href="a29_cpt.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a29">標準化語言能力測驗</span></a><a data-nav="a26" href="a26_scheduling.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><path d="M7 12.5l2 2 4-4"/></svg><span class="navtext" data-i18n="nav.a26">排課管理</span></a></div></div><div class="navgroup" data-group="finance"><div class="sec-label" onclick="toggleNavGroup(event,'finance')"><span class="navtext" data-i18n="nav.group.finance">財務</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'finance')" aria-label="收合財務" data-i18n-aria-label="aria.collapseFinance"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a23" href="a23_payment_gateways.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><line x1="2.5" y1="8.5" x2="17.5" y2="8.5"/><circle cx="13.5" cy="12" r="1.2"/></svg><span class="navtext" data-i18n="nav.a23">收款與發票</span></a><a data-nav="a24" href="a24_partner_settlement.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="11" x2="11" y2="11"/><path d="M12.5 13.5l1.2 1.2 2.3-2.4"/></svg><span class="navtext" data-i18n="nav.a24">結算與對帳</span></a><a data-nav="a07" href="a07_reports.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="17" x2="4" y2="10"/><line x1="10" y1="17" x2="10" y2="5"/><line x1="16" y1="17" x2="16" y2="12"/></svg><span class="navtext" data-i18n="nav.a07">營運報表</span></a></div></div><div class="navgroup" data-group="system"><div class="sec-label" onclick="toggleNavGroup(event,'system')"><span class="navtext" data-i18n="nav.group.system">系統</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'system')" aria-label="收合系統" data-i18n-aria-label="aria.collapseSystem"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a17" href="a17_master_data.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="16" y2="5"/><circle cx="8" cy="5" r="1.6"/><line x1="4" y1="10" x2="16" y2="10"/><circle cx="13" cy="10" r="1.6"/><line x1="4" y1="15" x2="16" y2="15"/><circle cx="10" cy="15" r="1.6"/></svg><span class="navtext" data-i18n="nav.a17">基礎資料設定</span></a><a data-nav="a09" href="a09_permissions_notify.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5C16.5 14 13.8 17 10 18c-3.8-1-6.5-4-6.5-8.5v-5L10 2z"/></svg><span class="navtext" data-i18n="nav.a09">帳號管理</span></a><a data-nav="a27" href="a27_roles.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12.5" r="3.5"/><path d="M9.6 10L16 3.5"/><path d="M13.5 6l2 2"/><path d="M11.6 7.9l1.5 1.5"/></svg><span class="navtext" data-i18n="nav.a27">角色管理</span></a><a data-nav="a28" href="a28_activity_logs.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6"/><polyline points="3 3 3.4 6 6.4 5.6"/><polyline points="10 6.5 10 10 12.5 11.5"/></svg><span class="navtext" data-i18n="nav.a28">操作紀錄</span></a><a data-nav="a15" href="a15_notifications.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="navtext" data-i18n="nav.a15">通知管理</span></a><a data-nav="a08" href="a08_content_cms.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg><span class="navtext" data-i18n="nav.a08">內容管理</span></a></div></div></nav><div class="sidebar-user" id="sidebarUser"><div class="su-row" onclick="toggleSuMenu(event)"><span class="su-avatar" id="suAvatar">王</span><span class="navtext su-info"><span class="su-name" id="suName">王大明</span><span class="su-roletag" id="suRoleTag" data-i18n="role.hqAdmin">總公司管理者</span></span><svg class="navtext su-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></div><div class="tb-panel su-menu" id="suMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="../顧問工作台/c01_today.html" data-i18n="nav_ext.consultantWorkbench">前往顧問工作台</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="main"><div class="topbar"><button class="hamburger" onclick="toggleSidebar()" aria-label="開啟選單" data-i18n-aria-label="common.openMenu"><svg class="navicon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5.5" x2="17" y2="5.5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14.5" x2="17" y2="14.5"/></svg></button><div class="tb-title" data-i18n="nav.a22">測驗管理</div><div class="tb-actions"><button class="tb-bellbtn" onclick="toggleNotif(event)" aria-label="通知" data-i18n-aria-label="common.notifications"><svg class="navicon" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="tb-dot" id="tbDot"></span></button><div class="tb-panel tb-notifpanel" id="notifPanel"></div><button class="tb-avatarbtn" onclick="toggleAvatarMenu(event)" aria-label="使用者選單" data-i18n-aria-label="common.userMenu">王</button><div class="tb-panel tb-avatarmenu" id="avatarMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 <div class="pagehead">
 <div><h1 data-i18n="nav.a22">測驗管理</h1><div class="desc" id="quizHeadDesc">從題目庫抽題組成測驗，再綁定到自學課程的單元；學員在會員區「線上測驗」作答。單元要綁哪一份測驗，請到「課程管理 → 課程內容」設定；這裡只管理測驗本身與題目。</div></div>
 <button class="btn" id="btnCreateQuiz" onclick="openCreateQuizModal()">＋ 建立測驗</button>
@@ -272,12 +315,10 @@ html,body{overflow-x:hidden;}
 <div id="qbEmpty" class="note" style="display:none;margin-top:10px"></div>
 </div>
 
-</div>
-</div>
-
-<div class="modal-mask" id="createModalMask" onclick="if(event.target===this) closeCreateQuizModal()">
-<div class="modal">
-<div style="display:flex;justify-content:space-between;align-items:flex-start"><h3 id="cqModalTitle">建立測驗</h3><button type="button" onclick="closeCreateQuizModal()" aria-label="關閉" style="background:none;border:none;font-size:20px;line-height:1;color:var(--g500);cursor:pointer;padding:2px 6px">×</button></div>
+<div class="cqpage" id="createModalMask">
+<div class="cqpage-head"><button type="button" class="btn ghost" id="btnCqBack" onclick="closeCreateQuizModal()">← 返回測驗列表</button><h1 id="cqModalTitle">建立測驗</h1><button type="button" class="btn ghost" id="btnCqPreview" onclick="openCqPreview()">預覽</button><button class="btn" id="btnSubmitCreateQuiz" onclick="submitCreateQuiz()">建立測驗</button></div>
+<div class="note cq-embed-ctx" id="cqEmbedCtx"></div>
+<div class="cqpage-body">
 <div class="hint" style="margin-bottom:10px"><span class="req">*</span> <span data-i18n="common.required">為必填</span></div>
 <div class="formrow"><label id="lblCqSource">建置方式<span class="req">*</span></label>
 <label class="small" style="margin-right:14px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="cq_source" value="self" checked onchange="onCqSourceChange()"> <span id="lblCqSourceSelf">平台自建</span></label>
@@ -285,7 +326,7 @@ html,body{overflow-x:hidden;}
 </div>
 <div class="formrow"><label id="lblCqName">測驗名稱<span class="req">*</span></label><input type="text" id="cq_name" placeholder="例如：第 9 單元：機場延伸會話・單元測驗"></div>
 <div class="grid2">
-<div class="formrow"><label id="lblCqType">類型<span class="req">*</span></label><select id="cq_type" onchange="syncCqType()"><option value="">請選擇</option><option value="程度測驗">程度測驗</option><option value="隨堂單元考">隨堂單元考</option><option value="階段考">階段考</option><optgroup label="檢定模擬考（第二階段）" id="cqOptgrpP2" data-phase="2"><option disabled data-p2="HSK 模擬考">HSK 模擬考（第二階段）</option><option disabled data-p2="TOCFL 模擬考">TOCFL 模擬考（第二階段）</option><option disabled data-p2="CPT 模擬考">CPT 模擬考（第二階段）</option></optgroup></select><div class="hint" style="margin-top:4px" id="cqP2Hint" data-phase="2">檢定模擬考 <span class="badge grey">第二階段</span> 目前不可建立</div></div>
+<div class="formrow"><label id="lblCqType">類型<span class="req">*</span></label><select id="cq_type" onchange="syncCqType()"><option value="">請選擇</option><option value="程度測驗">程度測驗</option><option value="隨堂考">隨堂考</option><option value="單元考">單元考</option><option value="階段考">階段考</option><option value="模擬考">模擬考</option><optgroup label="檢定模擬考（第二階段）" id="cqOptgrpP2" data-phase="2"><option disabled data-p2="HSK 模擬考">HSK 模擬考（第二階段）</option><option disabled data-p2="TOCFL 模擬考">TOCFL 模擬考（第二階段）</option><option disabled data-p2="CPT 模擬考">CPT 模擬考（第二階段）</option></optgroup></select><div class="hint" style="margin-top:4px" id="cqP2Hint" data-phase="2">檢定模擬考 <span class="badge grey">第二階段</span> 目前不可建立</div></div>
 <div class="formrow" id="cq_passscoreRow"><label id="lblCqPassscore">及格分數（0–100）<span class="req">*</span></label><input type="number" id="cq_passscore" min="0" max="100" value="60"></div>
 </div>
 <div id="cq_plSection" style="display:none">
@@ -308,17 +349,23 @@ html,body{overflow-x:hidden;}
 <div id="cq_selfSection">
 <div class="formrow"><label id="lblCqTimelimit">時間限制（分鐘，留白為不限時）</label><input type="number" id="cq_timelimit" min="1" placeholder="不限時"></div>
 <div class="formrow"><label id="lblCqProduct">預設綁定的自學課程（選填；正式綁定請到「課程管理 → 課程內容」設定）<span id="cq_productManageLink"></span></label><select id="cq_product"><option value="">不指定</option></select></div>
-<div class="sectiontitle" style="display:flex;justify-content:space-between;align-items:baseline"><span id="stQuestionBankLabel">從題目庫挑題<span class="req">*</span></span></div>
-<div class="hint" style="margin:-4px 0 10px" id="hintQuestionSource">題目來自題目庫；可依等級與主題篩選後勾選。</div>
-<div class="formrow"><label id="lblLevelFilter">依等級篩選<span id="cq_levelManageLink"></span></label><div class="chipgroup" id="cq_levelChips"></div></div>
-<div class="formrow"><label id="lblTopicFilter">依主題篩選</label><div class="chipgroup" id="cq_topicChips"></div></div>
-<div class="pickbox" id="cq_questionPicker"></div>
-<div class="hint" id="cq_pickedHint" style="margin:6px 0 12px">已選 0 題</div>
-<div style="margin-bottom:10px"><button type="button" class="btn ghost sm" id="btnCqNewQuestion" onclick="toggleCqNewQuestionForm()">＋ 新增題目到題目庫</button> <span class="hint" id="hintCqNewQuestion">新增的題目會存入題目庫，可供其他測驗重複使用</span></div>
-<div id="cq_newQuestionForm" style="display:none;border:1px dashed var(--g200);border-radius:8px;padding:10px;margin-bottom:12px"></div>
-<div class="formrow"><label id="lblCqOrder">題目順序</label>
-<label class="small" style="margin-right:14px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="cq_order" value="固定" checked> <span id="lblCqOrderFixed">固定順序</span></label>
-<label class="small" style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="cq_order" value="隨機"> <span id="lblCqOrderRandom">隨機出題</span></label>
+<div class="sectiontitle" style="margin-top:8px" id="lblCqSettings">測驗設定</div>
+<div class="cqset">
+<!-- 20261126 使用者指示：是否可重複作答在建立測驗時設定；隨堂測驗預設可一直重複刷題 -->
+<div class="cqrow"><div class="cqlab" id="lblCqRetake">重複作答</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_retake" value="1" checked><span id="lblCqRetakeYes">允許（不限次數）</span></label><label><input type="radio" name="cq_retake" value="0"><span id="lblCqRetakeNo">不允許（只能作答一次）</span></label></div><div class="hint" style="margin:4px 0 0">隨堂考、單元考預設允許，學員可重複刷題，成績保留最佳一次；其他類型預設不允許。</div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqOrder">題目順序</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_order" value="固定" checked><span id="lblCqOrderFixed">固定順序</span></label><label><input type="radio" name="cq_order" value="隨機"><span id="lblCqOrderRandom">隨機出題</span></label></div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqLayout">作答版面</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_layout" value="list" checked><span id="lblCqLayoutList">連續排列</span></label><label><input type="radio" name="cq_layout" value="single"><span id="lblCqLayoutSingle">一頁一題</span></label></div><div class="hint">預設為連續排列（所有題目依序排下來）；選「一頁一題」則每頁只顯示一題，學員用題號導覽列切換（規格書 C5-5）。</div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqMulti">多選題評分規則</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_multiscore" value="全對才給分" checked onchange="renderCqPoints()"><span>全對才給分</span></label><label><input type="radio" name="cq_multiscore" value="依答對比例給分" onchange="renderCqPoints()"><span>依答對比例給分</span></label><label><input type="radio" name="cq_multiscore" value="答錯扣分" onchange="renderCqPoints()"><span>答錯扣分</span></label></div><div class="hint">預設套用到本測驗所有多選題；上方「各題配分」可針對個別多選題改規則。</div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqOptShuffle">選項順序</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_optshuffle" value="0" checked><span id="lblCqOptFixed">固定順序</span></label><label><input type="radio" name="cq_optshuffle" value="1"><span id="lblCqOptRandom">隨機排序</span></label></div><div class="hint">選擇題的選項、填空詞卡、重組詞塊、配對項目是否隨機排列，在這裡統一設定（規格書 Q-10）。</div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqShowAns">測驗結束後顯示正解與解析</div><div class="cqctl"><div class="seg"><label><input type="radio" name="cq_showans" value="1"><span id="lblCqShowAnsYes">顯示</span></label><label><input type="radio" name="cq_showans" value="0" checked><span id="lblCqShowAnsNo">不顯示</span></label></div><div class="hint">規格書 Q-08：是否顯示由出題者或教師設定；這裡是測驗層的設定。</div></div></div>
+<div class="cqrow"><div class="cqlab" id="lblCqAudio">聽力音檔設定</div><div class="cqctl"><div class="cqaudio"><div class="cqsub"><span class="small" id="lblCqPlays">可播放次數</span><input type="number" min="1" id="cq_plays" class="cqnum" placeholder="不限"></div><div class="cqsub"><span class="small" id="lblCqSeek">允許拖曳進度</span><div class="seg"><label><input type="radio" name="cq_seek" value="1" checked><span id="lblCqSeekY">允許</span></label><label><input type="radio" name="cq_seek" value="0"><span id="lblCqSeekN">不允許</span></label></div></div><div class="cqsub"><span class="small" id="lblCqTrans">顯示聽力逐字稿</span><div class="seg"><label><input type="radio" name="cq_trans" value="1"><span id="lblCqTransY">顯示</span></label><label><input type="radio" name="cq_trans" value="0" checked><span id="lblCqTransN">不顯示</span></label></div></div></div><div class="hint">整份測驗所有聽力音檔統一套用；題目裡只填音檔與逐字稿文字。</div></div></div>
+</div>
+<div class="sectiontitle" style="margin-top:8px" id="lblCqQSection">測驗題目</div>
+<div class="cqcard">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span id="stQuestionBankLabel" style="font-weight:700">從題目庫挑題<span class="req">*</span></span></div>
+<div class="hint" id="hintQuestionSource">題目來自題目庫；可從題目庫挑選，或直接新增題目。選好後在下方設定各題配分，可按右上角「預覽」檢視。</div>
+<div class="cqbar"><button type="button" class="btn ghost sm" id="btnCqPick" onclick="openCqPicker()">＋ 從題目庫挑題／新增題目</button><span class="hint" id="cq_pickedHint" style="margin:0">已選 0 題</span></div>
+<div id="cq_pointsBox"></div>
 </div>
 </div>
 <div id="cq_wwSection" style="display:none">
@@ -327,12 +374,30 @@ html,body{overflow-x:hidden;}
 <div class="formrow"><label id="lblCqWwUnits">綁定的課程單元（可複選，選填；此活動之後可再綁其他單元重複使用）</label><div class="chipgroup" id="cq_wwUnitChips"></div></div>
 <div class="note" style="margin-top:4px" id="noteWwCq">Wordwall 用嵌入連結，平台只記錄是否開啟過，個別作答與分數不會回寫學習紀錄。</div>
 </div>
-<div style="text-align:right;margin-top:10px">
-<button class="btn ghost" data-i18n="common.cancel" onclick="closeCreateQuizModal()">取消</button>
-<button class="btn" id="btnSubmitCreateQuiz" onclick="submitCreateQuiz()">建立測驗</button>
+</div>
+<div class="cqpage-foot"><button class="btn ghost" onclick="closeCreateQuizModal()">取消</button> <button class="btn" onclick="submitCreateQuiz()">建立測驗</button></div>
 </div>
 </div>
 </div>
+
+<div class="cqp-mask" id="cqpMask" onclick="if(event.target===this)cqpCancel()">
+<div class="cqp">
+<h3 id="cqpTitle">從題目庫挑題</h3>
+<div class="cqp-tabs"><button type="button" id="cqpTabLib" class="on" onclick="cqpTab('lib')">題目庫</button><button type="button" id="cqpTabNew" onclick="cqpTab('new')">新增</button></div>
+<div id="cqp_lib">
+<div class="formrow"><label id="lblLevelFilter">依等級篩選<span id="cq_levelManageLink"></span></label><div class="chipgroup" id="cq_levelChips"></div></div>
+<div class="formrow"><label id="lblTopicFilter">依主題篩選</label><div class="chipgroup" id="cq_topicChips"></div></div>
+<div class="pickbox" id="cq_questionPicker"></div>
+</div>
+<div id="cqp_new" style="display:none">
+<div style="border:1px dashed var(--g500);border-radius:10px;background:var(--g50);padding:26px 16px;text-align:center">
+<button type="button" class="btn" id="btnCqNewQuestion" onclick="toggleCqNewQuestionForm()">＋ 新增題目到題目庫</button>
+<div class="hint" id="hintCqNewQuestion" style="margin-top:8px">新增的題目會存入題目庫，可供其他測驗重複使用；存檔後自動加入本測驗。</div>
+</div>
+<div id="cq_newQuestionForm" style="display:none"></div>
+</div>
+<div class="cqp-foot"><span class="hint" id="cqp_cnt" style="margin:0 auto 0 0">已選 0 題</span><button class="btn ghost" id="btnCqpCancel" onclick="cqpCancel()">取消</button><button class="btn" id="btnCqpOk" onclick="cqpConfirm()">選用</button></div>
+</div></div>
 
 <div class="drawer-mask" id="quizDrawerMask" onclick="closeQuizDrawer()"></div>
 <div class="drawer" id="quizDrawer">
@@ -343,14 +408,6 @@ html,body{overflow-x:hidden;}
 <div class="drawer-body" id="qd_body"></div>
 </div>
 
-<div class="drawer-mask" id="qbDrawerMask" onclick="closeQbDrawer()"></div>
-<div class="drawer" id="qbDrawer">
-<div class="drawer-head">
-<div><h2 id="qb_title">—</h2><div class="small" id="qb_sub"></div></div>
-<button class="drawer-close" onclick="closeQbDrawer()" aria-label="關閉" data-i18n-aria-label="common.close">×</button>
-</div>
-<div class="drawer-body" id="qb_body"></div>
-</div>
 
 <script src="../assets/_shared_masters.js"></script>
 <script src="../assets/_i18n_dict.js"></script>
@@ -385,56 +442,65 @@ var QLEVELS = TLI_MASTERS.levelSystems.ranges.map(function(r){ return {id:r.id, 
 var QTOPICS = ['機場入境','校園生活','商務會議','電話聯繫','Email書信','產品簡報','價格協商','口說複習','一般','文化'];
 /* 題型（20260929 擴充，共 7 種；客戶反映原本只有選擇題「太陽春、不夠生動」，
    新增題目時可選下列任一題型，題庫列表與篩選也帶題型欄） */
-var QUESTION_TYPES = ['單選','多選','填空','配對','排序','問答','聽力'];
+/* 2026-11-26：題型改依《教學需求規格書》7 種＋保留問答、錄音上傳；舊示意題目的舊題型（單選…連連看）仍保留供篩選與編輯 */
+var QUESTION_TYPES = ['單選題','多選題','聽力選擇','填空選擇','重組句子','圖文配對','翻譯','讀解','聽解','問答','錄音上傳'];
 /* 2026-11-19 使用者指示新增題型：聽力、選擇題、拖曳、填空、連連看、重組句子、錄音上傳（七種並列），與原本七種並存；
    填空、聽力原本就有，不重複 */
-QUESTION_TYPES = QUESTION_TYPES.concat(['選擇題','拖曳','連連看','重組句子','錄音上傳']);
+/* 20261130：舊題型已刪除（舊示意題目已轉成新題型），題型篩選只列新題型 */
 /* 題型／主題內部值一律維持繁體中文（跨頁篩選與資料比對用），畫面顯示才透過 TLI_I18N.t() 換語言 */
-var QUESTION_TYPE_EN = {'單選':'Single Choice','多選':'Multiple Choice','填空':'Fill in the Blank','配對':'Matching','排序':'Ordering','問答':'Short Answer','聽力':'Listening',
+var QUESTION_TYPE_EN = {'單選題':'Single Choice','多選題':'Multiple Choice','單選':'Single Choice','多選':'Multiple Choice','填空':'Fill in the Blank','配對':'Matching','排序':'Ordering','問答':'Short Answer','聽力':'Listening',
   '選擇題':'Choice','拖曳':'Drag and Drop','連連看':'Connect the Pairs','重組句子':'Sentence Reordering','錄音上傳':'Audio Recording Upload'};
 function qtypeShortLabel(t){ return TLI_I18N.t(t, QUESTION_TYPE_EN[t] || t); }
 var TOPIC_EN = {'機場入境':'Airport Arrival','校園生活':'Campus Life','商務會議':'Business Meetings','電話聯繫':'Phone Contact','Email書信':'Email Correspondence','產品簡報':'Product Presentation','價格協商':'Price Negotiation','口說複習':'Speaking Review','一般':'General','文化':'Culture'};
 function topicLabel(t){ return TLI_I18N.t(t, TOPIC_EN[t] || t); }
+/* 20261130 使用者指示：舊題型刪除，舊示意題目轉成新題型——單選、選擇題→單選題；多選→多選題；聽力→聽力選擇；填空、拖曳→填空選擇；排序→重組句子；配對、連連看→圖文配對。
+   選項、詞卡等作答內容原本沒有資料，編輯器載入時補示意內容（a22_qbank.js qbLoad） */
 var QUESTION_BANK = [
- {id:'q1', summary:'選出正確的入境問候用語', qtype:'單選', level:'Lv.1–2', topic:'機場入境'},
- {id:'q2', summary:'聽力：機場廣播內容理解', qtype:'聽力', level:'Lv.1–2', topic:'機場入境'},
- {id:'q3', summary:'填空：完成入境問候句', qtype:'填空', level:'Lv.1–2', topic:'機場入境'},
- {id:'q4', summary:'選出正確的校園設施名稱', qtype:'單選', level:'Lv.1–2', topic:'校園生活'},
- {id:'q5', summary:'多選：符合情境的打招呼回應', qtype:'多選', level:'Lv.1–2', topic:'校園生活'},
- {id:'q6', summary:'聽力：宿舍公告內容理解', qtype:'聽力', level:'Lv.1–2', topic:'校園生活'},
- {id:'q7', summary:'選出正確的會議開場用語', qtype:'單選', level:'Lv.3–4', topic:'商務會議'},
- {id:'q8', summary:'填空：會議議程句型', qtype:'填空', level:'Lv.3–4', topic:'商務會議'},
- {id:'q9', summary:'多選：適當的會議禮貌用語', qtype:'多選', level:'Lv.3–4', topic:'商務會議'},
- {id:'q10', summary:'選出正確的電話應對用語', qtype:'單選', level:'Lv.3–4', topic:'電話聯繫'},
- {id:'q11', summary:'聽力：電話留言重點擷取', qtype:'聽力', level:'Lv.3–4', topic:'電話聯繫'},
- {id:'q12', summary:'填空：轉接電話句型', qtype:'填空', level:'Lv.3–4', topic:'電話聯繫'},
- {id:'q13', summary:'選出正確的書信開頭用語', qtype:'單選', level:'Lv.5–6', topic:'Email書信'},
- {id:'q14', summary:'填空：書信結尾敬語', qtype:'填空', level:'Lv.5–6', topic:'Email書信'},
- {id:'q15', summary:'多選：正式書信常見錯誤', qtype:'多選', level:'Lv.5–6', topic:'Email書信'},
- {id:'q16', summary:'選出正確的簡報開場句型', qtype:'單選', level:'Lv.5–6', topic:'產品簡報'},
- {id:'q17', summary:'聽力：簡報內容重點理解', qtype:'聽力', level:'Lv.5–6', topic:'產品簡報'},
- {id:'q18', summary:'填空：簡報過渡語句', qtype:'填空', level:'Lv.5–6', topic:'產品簡報'},
- {id:'q19', summary:'選出正確的議價用語', qtype:'單選', level:'Lv.7–8', topic:'價格協商'},
- {id:'q20', summary:'多選：適當的讓步表達方式', qtype:'多選', level:'Lv.7–8', topic:'價格協商'},
- {id:'q21', summary:'填空：完成議價句子', qtype:'填空', level:'Lv.7–8', topic:'價格協商'},
- {id:'q22', summary:'選出正確的語調符號', qtype:'單選', level:'Lv.7–8', topic:'口說複習'},
- {id:'q23', summary:'聽力：綜合對話理解測驗', qtype:'聽力', level:'Lv.7–8', topic:'口說複習'},
- {id:'q24', summary:'多選：正確的口說總複習重點', qtype:'多選', level:'Lv.7–8', topic:'口說複習'},
- {id:'q25', summary:'選出正確的量詞用法（一___書）', qtype:'單選', level:'Lv.1–2', topic:'一般'},
- {id:'q26', summary:'填空：時間詞排序', qtype:'填空', level:'Lv.3–4', topic:'一般'},
- {id:'q27', summary:'多選：符合情境的邀約回應方式', qtype:'多選', level:'Lv.5–6', topic:'一般'},
- {id:'q28', summary:'聽力：新聞短文理解', qtype:'聽力', level:'Lv.7–8', topic:'一般'},
- {id:'q29', summary:'選出正確的節慶稱呼', qtype:'單選', level:'Lv.3–4', topic:'文化'},
- {id:'q30', summary:'填空：完成諺語佳句', qtype:'填空', level:'Lv.5–6', topic:'文化'},
- {id:'q31', summary:'配對：情境與適當回應對應', qtype:'配對', level:'Lv.3–4', topic:'商務會議'},
- {id:'q32', summary:'排序：將對話句子排出正確順序', qtype:'排序', level:'Lv.1–2', topic:'機場入境'},
+ {id:'q1', summary:'選出正確的入境問候用語', qtype:'單選題', level:'Lv.1–2', topic:'機場入境'},
+ {id:'q2', summary:'聽力：機場廣播內容理解', qtype:'聽力選擇', level:'Lv.1–2', topic:'機場入境'},
+ {id:'q3', summary:'填空：完成入境問候句', qtype:'填空選擇', level:'Lv.1–2', topic:'機場入境'},
+ {id:'q4', summary:'選出正確的校園設施名稱', qtype:'單選題', level:'Lv.1–2', topic:'校園生活'},
+ {id:'q5', summary:'多選：符合情境的打招呼回應', qtype:'多選題', level:'Lv.1–2', topic:'校園生活'},
+ {id:'q6', summary:'聽力：宿舍公告內容理解', qtype:'聽力選擇', level:'Lv.1–2', topic:'校園生活'},
+ {id:'q7', summary:'選出正確的會議開場用語', qtype:'單選題', level:'Lv.3–4', topic:'商務會議'},
+ {id:'q8', summary:'填空：會議議程句型', qtype:'填空選擇', level:'Lv.3–4', topic:'商務會議'},
+ {id:'q9', summary:'多選：適當的會議禮貌用語', qtype:'多選題', level:'Lv.3–4', topic:'商務會議'},
+ {id:'q10', summary:'選出正確的電話應對用語', qtype:'單選題', level:'Lv.3–4', topic:'電話聯繫'},
+ {id:'q11', summary:'聽力：電話留言重點擷取', qtype:'聽力選擇', level:'Lv.3–4', topic:'電話聯繫'},
+ {id:'q12', summary:'填空：轉接電話句型', qtype:'填空選擇', level:'Lv.3–4', topic:'電話聯繫'},
+ {id:'q13', summary:'選出正確的書信開頭用語', qtype:'單選題', level:'Lv.5–6', topic:'Email書信'},
+ {id:'q14', summary:'填空：書信結尾敬語', qtype:'填空選擇', level:'Lv.5–6', topic:'Email書信'},
+ {id:'q15', summary:'多選：正式書信常見錯誤', qtype:'多選題', level:'Lv.5–6', topic:'Email書信'},
+ {id:'q16', summary:'選出正確的簡報開場句型', qtype:'單選題', level:'Lv.5–6', topic:'產品簡報'},
+ {id:'q17', summary:'聽力：簡報內容重點理解', qtype:'聽力選擇', level:'Lv.5–6', topic:'產品簡報'},
+ {id:'q18', summary:'填空：簡報過渡語句', qtype:'填空選擇', level:'Lv.5–6', topic:'產品簡報'},
+ {id:'q19', summary:'選出正確的議價用語', qtype:'單選題', level:'Lv.7–8', topic:'價格協商'},
+ {id:'q20', summary:'多選：適當的讓步表達方式', qtype:'多選題', level:'Lv.7–8', topic:'價格協商'},
+ {id:'q21', summary:'填空：完成議價句子', qtype:'填空選擇', level:'Lv.7–8', topic:'價格協商'},
+ {id:'q22', summary:'選出正確的語調符號', qtype:'單選題', level:'Lv.7–8', topic:'口說複習'},
+ {id:'q23', summary:'聽力：綜合對話理解測驗', qtype:'聽力選擇', level:'Lv.7–8', topic:'口說複習'},
+ {id:'q24', summary:'多選：正確的口說總複習重點', qtype:'多選題', level:'Lv.7–8', topic:'口說複習'},
+ {id:'q25', summary:'選出正確的量詞用法（一___書）', qtype:'單選題', level:'Lv.1–2', topic:'一般'},
+ {id:'q26', summary:'填空：時間詞排序', qtype:'填空選擇', level:'Lv.3–4', topic:'一般'},
+ {id:'q27', summary:'多選：符合情境的邀約回應方式', qtype:'多選題', level:'Lv.5–6', topic:'一般'},
+ {id:'q28', summary:'聽力：新聞短文理解', qtype:'聽力選擇', level:'Lv.7–8', topic:'一般'},
+ {id:'q29', summary:'選出正確的節慶稱呼', qtype:'單選題', level:'Lv.3–4', topic:'文化'},
+ {id:'q30', summary:'填空：完成諺語佳句', qtype:'填空選擇', level:'Lv.5–6', topic:'文化'},
+ {id:'q31', summary:'配對：情境與適當回應對應', qtype:'圖文配對', level:'Lv.3–4', topic:'商務會議'},
+ {id:'q32', summary:'排序：將對話句子排出正確順序', qtype:'重組句子', level:'Lv.1–2', topic:'機場入境'},
  {id:'q33', summary:'問答：簡述你會如何應對此情境', qtype:'問答', level:'Lv.5–6', topic:'產品簡報'},
  /* 2026-11-19 新題型示範題 */
- {id:'q34', summary:'選出正確的量詞搭配（一___車）', qtype:'選擇題', level:'Lv.1–2', topic:'一般'},
- {id:'q35', summary:'把詞語拖到句子中正確的位置', qtype:'拖曳', level:'Lv.3–4', topic:'商務會議'},
- {id:'q36', summary:'把交通工具和對應的動詞連起來', qtype:'連連看', level:'Lv.1–2', topic:'一般'},
+ {id:'q34', summary:'選出正確的量詞搭配（一___車）', qtype:'單選題', level:'Lv.1–2', topic:'一般'},
+ {id:'q35', summary:'把詞語拖到句子中正確的位置', qtype:'填空選擇', level:'Lv.3–4', topic:'商務會議'},
+ {id:'q36', summary:'把交通工具和對應的動詞連起來', qtype:'圖文配對', level:'Lv.1–2', topic:'一般'},
  {id:'q37', summary:'把詞語重組成正確的句子（我／昨天／去／圖書館）', qtype:'重組句子', level:'Lv.1–2', topic:'校園生活'},
- {id:'q38', summary:'朗讀自我介紹段落並錄音上傳', qtype:'錄音上傳', level:'Lv.1–2', topic:'口說複習'}
+ {id:'q38', summary:'朗讀自我介紹段落並錄音上傳', qtype:'錄音上傳', level:'Lv.1–2', topic:'口說複習'},
+ /* 20261126：實體課 W02 自我介紹單元測驗題目（使用者提供的題庫範例；完整題目、拼音、選項、答案在 _shared_masters.js onsiteQuizQuestions） */
+ {id:'q39', summary:'我______林。（是／姓／叫）', qtype:'單選題', level:'L1', topic:'自我介紹'},
+ {id:'q40', summary:'你______什麼名字？（是／姓／叫）', qtype:'單選題', level:'L1', topic:'自我介紹'},
+ {id:'q41', summary:'王小姐______學生嗎？（是／姓／叫）', qtype:'單選題', level:'L1', topic:'自我介紹'},
+ {id:'q42', summary:'______是我的太太和女兒。（她／他們／她們）', qtype:'單選題', level:'L1', topic:'自我介紹'},
+ {id:'q43', summary:'他是王老師的______。（學生／工程師／媽媽）', qtype:'單選題', level:'L1', topic:'自我介紹'}
 ];
 QUESTION_BANK.forEach(function(q){ q.levelRangeId = rangeIdForLevelText(q.level); });
 function findQuestion(id){ return QUESTION_BANK.find(function(q){return q.id===id;}); }
@@ -499,27 +565,32 @@ function sourceBadgeHtml(s){
    用 unitIds（可綁多個單元）取代自建測驗原本一對一的 boundUnits，綁定直接在本頁編輯。
    Wordwall 用嵌入連結，無法把個人作答狀況帶回平台，只記錄「是否開啟過」，不提供及格率。 */
 var QUIZZES = [
- {id:'qz_u1', name:'第 1 單元：機場入境與問候・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
+ {id:'qz_u1', name:'第 1 單元：機場入境與問候・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
   boundUnits:[boundUnit(1,'第 1 單元：機場入境與問候')], questionIds:['q1','q2','q3'], stats:{count:182, avg:84, passRate:'92%'}},
- {id:'qz_u2', name:'第 2 單元：校園生活會話・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
+ {id:'qz_u2', name:'第 2 單元：校園生活會話・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
   boundUnits:[boundUnit(2,'第 2 單元：校園生活會話')], questionIds:['q4','q5','q6'], stats:{count:175, avg:81, passRate:'88%'}},
- {id:'qz_u3', name:'第 3 單元：商務會議開場・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
+ {id:'qz_u3', name:'第 3 單元：商務會議開場・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
   boundUnits:[boundUnit(3,'第 3 單元：商務會議開場')], questionIds:['q7','q8','q9'], stats:{count:160, avg:79, passRate:'85%'}},
- {id:'qz_u4', name:'第 4 單元：電話聯繫用語・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
+ {id:'qz_u4', name:'第 4 單元：電話聯繫用語・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
   boundUnits:[boundUnit(4,'第 4 單元：電話聯繫用語')], questionIds:['q10','q11','q12'], stats:{count:150, avg:83, passRate:'90%'}},
- {id:'qz_u5', name:'第 5 單元：Email 商務書信・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
+ {id:'qz_u5', name:'第 5 單元：Email 商務書信・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
   boundUnits:[boundUnit(5,'第 5 單元：Email 商務書信')], questionIds:['q13','q14','q15'], stats:{count:140, avg:77, passRate:'81%'}},
- {id:'qz_u6', name:'第 6 單元：產品簡報練習・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
+ {id:'qz_u6', name:'第 6 單元：產品簡報練習・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
   boundUnits:[boundUnit(6,'第 6 單元：產品簡報練習')], questionIds:['q16','q17','q18'], stats:{count:120, avg:80, passRate:'86%'}},
- {id:'qz_u7', name:'第 7 單元：價格協商情境・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
+ {id:'qz_u7', name:'第 7 單元：價格協商情境・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:6, order:'固定', status:'已發布',
   boundUnits:[boundUnit(7,'第 7 單元：價格協商情境')], questionIds:['q19','q20','q21'], stats:{count:110, avg:75, passRate:'79%'}},
- {id:'qz_u8', name:'第 8 單元：期中口說總複習・單元測驗', qtype:'隨堂單元考', source:'self', passScore:60, timeLimit:8, order:'固定', status:'已發布',
+ {id:'qz_u8', name:'第 8 單元：期中口說總複習・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:8, order:'固定', status:'已發布',
   boundUnits:[boundUnit(8,'第 8 單元：期中口說總複習')], questionIds:['q22','q23','q24'], stats:{count:95, avg:82, passRate:'89%'}},
+ /* 20261126：實體課 W02、W03 單元測驗（使用者指示「第二、三課的單元先上單元測驗」）。綁定實體課（課程管理 › 預約 › 實體課 AP-0019／AP-0020）的單元；W02 題目為使用者提供的 5 題，W03 題目尚未提供先沿用示範題；作答統計為示意 */
+ {id:'qz_w02', name:'W02 自我介紹・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
+  boundUnits:[{productId:'seed_w02', productName:'W02 L1 家庭與溝通：自我介紹', unitId:'seed_ch_seed_w02', unitTitle:'自我介紹'}], retake:true, questionIds:['q39','q40','q41','q42','q43'], stats:{count:24, avg:80, passRate:'92%'}},
+ {id:'qz_w03', name:'W03 請給我會議連結（上）・單元測驗', qtype:'單元考', source:'self', passScore:60, timeLimit:5, order:'固定', status:'已發布',
+  boundUnits:[{productId:'seed_w03', productName:'W03 L2（上） 日常生活與網路活動：請給我會議連結', unitId:'seed_ch_seed_w03', unitTitle:'請給我會議連結'}], retake:true, questionIds:['q4','q5','q6'], stats:{count:16, avg:78, passRate:'88%'}},
  {id:'qz_draft01', name:'TLI 教材 第 13–24 課階段考（草稿）', qtype:'階段考', source:'self', examSource:'tli', lessonFrom:13, lessonTo:24, passScore:70, timeLimit:30, order:'隨機', status:'草稿',
   boundUnits:[], questionIds:['q2','q5','q8','q11','q14','q17','q20','q23','q27','q29'], stats:{count:0, avg:null, passRate:null}},
- {id:'qz_ww01', name:'機場情境互動練習（Wordwall・配對遊戲）', qtype:'隨堂單元考', source:'wordwall', url:'https://wordwall.net/tc/resource/78412358/airport-matching',
+ {id:'qz_ww01', name:'機場情境互動練習（Wordwall・配對遊戲）', qtype:'隨堂考', source:'wordwall', url:'https://wordwall.net/tc/resource/78412358/airport-matching',
   unitIds:['u1','u8'], status:'已發布', stats:{count:64, avg:91}},
- {id:'qz_ww02', name:'商務會話綜合練習（Wordwall・隨機轉盤）', qtype:'隨堂單元考', source:'wordwall', url:'https://wordwall.net/tc/resource/78412359/business-wheel',
+ {id:'qz_ww02', name:'商務會話綜合練習（Wordwall・隨機轉盤）', qtype:'隨堂考', source:'wordwall', url:'https://wordwall.net/tc/resource/78412359/business-wheel',
   unitIds:['u3','u4','u7'], status:'已發布', stats:{count:48, avg:87}}
 ,
  {id:'qz_pl_zh', name:'中文程度測驗（官網常駐入口）', qtype:'程度測驗', source:'self', passScore:null, timeLimit:null, order:'固定', status:'已發布', lang:'zh',
@@ -529,17 +600,24 @@ var QUIZZES = [
  {id:'qz_fin01', name:'TLI 教材 第 1–12 課階段考', qtype:'階段考', source:'self', examSource:'tli', lessonFrom:1, lessonTo:12, passScore:70, timeLimit:15, order:'固定', status:'已發布',
   boundUnits:[], questionIds:['q7','q8','q9','q13','q14','q16','q19','q21','q22'], stats:{count:57, avg:82, passRate:'84%'}},
  {id:'qz_stg01', name:'企業華語客製課程・階段考（老師自訂題）', qtype:'階段考', source:'self', examSource:'custom', lessonFrom:null, lessonTo:null, passScore:70, timeLimit:15, order:'固定', status:'已發布',
-  boundUnits:[], questionIds:['q10','q11','q12','q15','q17','q18'], stats:{count:41, avg:79, passRate:'80%'}}
+  boundUnits:[], questionIds:['q10','q11','q12','q15','q17','q18'], stats:{count:41, avg:79, passRate:'80%'}},
+ {id:'qz_mock01', name:'中文模擬考 第 1 回（示意）', qtype:'模擬考', source:'self', passScore:60, timeLimit:30, order:'固定', status:'已發布',
+  boundUnits:[], questionIds:['q7','q8','q9','q13','q14','q16','q19','q21'], stats:{count:0, avg:null, passRate:null}},
+ {id:'qz_mock02', name:'中文模擬考 第 2 回（示意）', qtype:'模擬考', source:'self', passScore:60, timeLimit:30, order:'隨機', status:'已發布',
+  boundUnits:[], questionIds:['q10','q11','q12','q15','q17','q18','q20','q22'], stats:{count:0, avg:null, passRate:null}}
 ];
 var CERT_TEMPLATES = ['標準課程證書（繁中）','標準課程證書（中英雙語）','客製課程證書（可加企業標誌）'];
 var CERT_TEMPLATES_EN = {'標準課程證書（繁中）':'Standard course certificate (Traditional Chinese)','標準課程證書（中英雙語）':'Standard course certificate (bilingual Chinese/English)','客製課程證書（可加企業標誌）':'Custom course certificate (company logo optional)'};
 var TRANSCRIPT_TEMPLATES = ['程度測驗成績單（各項得分、建議等級）','課程成績單（單元明細、課程平均）'];
 var TRANSCRIPT_TEMPLATES_EN = {'程度測驗成績單（各項得分、建議等級）':'Placement test transcript (section scores, suggested level)','課程成績單（單元明細、課程平均）':'Course transcript (unit detail, course average)'};
 function trTplLabel(x){ return TLI_I18N.t(x, TRANSCRIPT_TEMPLATES_EN[x]||x); }
-/* 程度測驗、隨堂單元考綁成績單範本；階段考綁證書範本（兩者是不同東西）；證書每 12 課核發一張，與階段考是否參加、通過無關 */
-function defaultTrTpl(qtype){ return qtype==='程度測驗' ? TRANSCRIPT_TEMPLATES[0] : (qtype==='隨堂單元考' ? TRANSCRIPT_TEMPLATES[1] : ''); }
+/* 程度測驗、隨堂考、單元考綁成績單範本；階段考綁證書範本（兩者是不同東西）；證書每 12 課核發一張，與階段考是否參加、通過無關 */
+/* 20261201 使用者決定：類型「隨堂單元考」拆成「隨堂考」「單元考」，原本適用隨堂單元考的規則（預設可重複作答、成績單範本）兩者都適用 */
+function isQuizUnit(t){ return t==='隨堂考' || t==='單元考'; }
+function defaultTrTpl(qtype){ return qtype==='程度測驗' ? TRANSCRIPT_TEMPLATES[0] : (isQuizUnit(qtype) ? TRANSCRIPT_TEMPLATES[1] : ''); }
 function trTplOptions(sel){ return TRANSCRIPT_TEMPLATES.map(function(t){ return '<option value="'+t+'"'+(sel===t?' selected':'')+'>'+trTplLabel(t)+'</option>'; }).join(''); }
 function certTplLabel(x){ return TLI_I18N.t(x, CERT_TEMPLATES_EN[x]||x); }
+(function(){ try { JSON.parse(localStorage.getItem('tli_quiz_created_v1') || '[]').forEach(function(q){ if (!QUIZZES.some(function(x){ return x.id === q.id; })) QUIZZES.unshift(q); }); } catch(e){} })();   // 20261201 已建立的測驗（含從課程管理建立的），見 cqAfterCreate
 QUIZZES.forEach(function(q){ if(!q.transcriptTemplate && q.qtype!=='階段考') q.transcriptTemplate = defaultTrTpl(q.qtype); });
 var QUIZ_NAME_EN = {'中文程度測驗（官網常駐入口）':'Chinese Placement Test (permanent website entry)','英語程度測驗（官網常駐入口）':'English Placement Test (permanent website entry)','TLI 教材 第 1–12 課階段考':'TLI Material Lessons 1-12 Stage Exam','TLI 教材 第 13–24 課階段考（草稿）':'TLI Material Lessons 13-24 Stage Exam (draft)','企業華語客製課程・階段考（老師自訂題）':'Corporate Chinese Custom Course - Stage Exam (teacher-defined)'};
 function quizNameLabel(n){ return TLI_I18N.t(n, QUIZ_NAME_EN[n]||n); }
@@ -563,8 +641,9 @@ function boundSummaryHtml(q){
 }
 
 /* ================= 列表：搜尋／類型／狀態篩選 ================= */
-var TYPE_OPTIONS = ['程度測驗','隨堂單元考','階段考'];
-var TYPE_EN = {'程度測驗':'Placement Test','隨堂單元考':'Quiz / Unit Test','階段考':'Stage Exam'};
+var TYPE_OPTIONS = ['程度測驗','隨堂考','單元考','階段考','模擬考'];   // 20261201 隨堂單元考拆成隨堂考、單元考（使用者決定）
+   // 2026-11-26 使用者要求：測驗分類加「模擬考」（銷售方案「檢定測驗」頁籤選用）
+var TYPE_EN = {'程度測驗':'Placement Test','隨堂考':'Quiz','單元考':'Unit Test','階段考':'Stage Exam','模擬考':'Mock Exam'};
 function examSrcLabel(v){ return v==='custom' ? TLI_I18N.t('老師自訂','Teacher-defined') : TLI_I18N.t('TLI 教材固定題','TLI material (fixed)'); }
 function lessonRangeLabel(q){ return (q.qtype==='階段考' && q.lessonFrom && q.lessonTo) ? TLI_I18N.t('第 '+q.lessonFrom+'–'+q.lessonTo+' 課','Lessons '+q.lessonFrom+'-'+q.lessonTo) : '—'; }
 function stageSrcCell(q){ return q.qtype==='階段考' ? examSrcLabel(q.examSource||'tli') : '—'; }
@@ -672,147 +751,6 @@ function renderBankList(){
     }).join('');
 }
 
-/* ---- 新增／編輯題目抽屜 ---- */
-var QB_ED = null;
-var QB_CHOICE = ['單選','多選','選擇題','聽力'], QB_PAIRS = ['配對','連連看'], QB_SEQ = ['排序','重組句子'];
-function qbAudioItems(){ var l = (TLI_MASTERS.resourceLibraries||[]).filter(function(x){ return x.key==='audio'; })[0]; return l ? l.items : []; }
-function qbDefaults(qtype, ed){
-  ed.options = ed.options && ed.options.length ? ed.options : ['',''];
-  ed.correct = ed.correct || [];
-  ed.pairs = ed.pairs && ed.pairs.length ? ed.pairs : [['',''],['','']];
-  ed.items = ed.items && ed.items.length ? ed.items : ['','',''];
-  ed.drag = ed.drag && ed.drag.length ? ed.drag : [{t:'',slot:''},{t:'',slot:''}];
-  if (ed.recSec==null) ed.recSec = 60;
-  return ed;
-}
-function openQbDrawer(id){
-  var q = id ? findQuestion(id) : null;
-  var d = (q && q.detail) ? JSON.parse(JSON.stringify(q.detail)) : {};
-  QB_ED = qbDefaults(q ? q.qtype : '單選', Object.assign({id:id||null, qtype:q?q.qtype:'單選', stem:q?(d.stem||q.summary):'', explanation:d.explanation||'',
-    levelRangeId:q?(q.levelRangeId||''):'', topic:q?q.topic:QTOPICS[0], audio:d.audio||'', blanks:d.blanks||'', refAnswer:d.refAnswer||'', rubric:d.rubric||''}, d));
-  document.getElementById('qb_title').textContent = q ? TLI_I18N.t('編輯題目','Edit Question') : TLI_I18N.t('新增題目','Add Question');
-  document.getElementById('qb_sub').textContent = q ? q.id : TLI_I18N.t('儲存後加入題目庫，可在建立測驗時挑選','Saved to the question bank; pick it when building a quiz');
-  renderQbForm();
-  document.getElementById('qbDrawerMask').classList.add('open');
-  document.getElementById('qbDrawer').classList.add('open');
-}
-function closeQbDrawer(){
-  document.getElementById('qbDrawerMask').classList.remove('open');
-  document.getElementById('qbDrawer').classList.remove('open');
-}
-function qbV(id){ var el = document.getElementById(id); return el ? el.value : null; }
-/* 重繪前先把畫面上的輸入收回 QB_ED，避免新增／移除列時遺失已填內容 */
-function qbCollect(){
-  if (!QB_ED || !document.getElementById('qb_type')) return;
-  var e = QB_ED, v;
-  if ((v = qbV('qb_stem'))!==null) e.stem = v;
-  if ((v = qbV('qb_expl'))!==null) e.explanation = v;
-  if ((v = qbV('qb_level'))!==null) e.levelRangeId = v;
-  if ((v = qbV('qb_topic'))!==null) e.topic = v;
-  if ((v = qbV('qb_audio'))!==null) e.audio = v;
-  if ((v = qbV('qb_blanks'))!==null) e.blanks = v;
-  if ((v = qbV('qb_ref'))!==null) e.refAnswer = v;
-  if ((v = qbV('qb_rubric'))!==null) e.rubric = v;
-  if ((v = qbV('qb_recsec'))!==null) e.recSec = v;
-  var opts = document.querySelectorAll('[data-qb="opt"]');
-  if (opts.length){ e.options = Array.prototype.map.call(opts, function(x){ return x.value; });
-    e.correct = Array.prototype.map.call(document.querySelectorAll('[data-qb="cor"]'), function(x, i){ return x.checked ? i : -1; }).filter(function(i){ return i>-1; }); }
-  var pl = document.querySelectorAll('[data-qb="pl"]');
-  if (pl.length){ var pr = document.querySelectorAll('[data-qb="pr"]'); e.pairs = Array.prototype.map.call(pl, function(x, i){ return [x.value, pr[i].value]; }); }
-  var it = document.querySelectorAll('[data-qb="it"]');
-  if (it.length) e.items = Array.prototype.map.call(it, function(x){ return x.value; });
-  var dt = document.querySelectorAll('[data-qb="dt"]');
-  if (dt.length){ var ds = document.querySelectorAll('[data-qb="ds"]'); e.drag = Array.prototype.map.call(dt, function(x, i){ return {t:x.value, slot:ds[i].value}; }); }
-}
-function qbRowBtn(act, i){ return '<button type="button" onclick="qbRow(\''+act+'\','+i+')" aria-label="'+TLI_I18N.t('移除','Remove')+'">×</button>'; }
-function qbAddBtn(act, lbl){ return '<button type="button" class="btn ghost sm" onclick="qbRow(\''+act+'\',-1)">'+lbl+'</button>'; }
-function qbRow(act, i){
-  qbCollect();
-  var e = QB_ED, list = {opt:'options', pair:'pairs', item:'items', drag:'drag'}[act];
-  if (i<0){ e[list].push(act==='pair' ? ['',''] : act==='drag' ? {t:'',slot:''} : ''); }
-  else {
-    if (e[list].length<=1) return;
-    e[list].splice(i,1);
-    if (act==='opt') e.correct = e.correct.filter(function(c){ return c!==i; }).map(function(c){ return c>i ? c-1 : c; });
-  }
-  renderQbForm();
-}
-function qbTypeChanged(el){ qbCollect(); QB_ED.qtype = el.value; QB_ED.correct = []; renderQbForm(); }
-function qbAnswerHtml(e){
-  var tp = e.qtype, h = '', ta = function(id, val, ph){ return '<textarea id="'+id+'" placeholder="'+escAttr(ph||'')+'">'+escHtml(val||'')+'</textarea>'; };
-  if (QB_CHOICE.indexOf(tp)>-1){
-    var multi = tp!=='單選' && tp!=='聽力';
-    h += '<div class="formrow"><label>'+TLI_I18N.t('選項與正解','Options and answer')+'<span class="req">*</span></label>' +
-      e.options.map(function(o, i){ return '<div class="qb-opt"><input type="'+(multi?'checkbox':'radio')+'" name="qb_cor" data-qb="cor"'+(e.correct.indexOf(i)>-1?' checked':'')+' aria-label="'+TLI_I18N.t('正解','Correct')+'"><input type="text" data-qb="opt" value="'+escAttr(o)+'" placeholder="'+TLI_I18N.t('選項 '+(i+1),'Option '+(i+1))+'">'+qbRowBtn('opt', i)+'</div>'; }).join('') +
-      qbAddBtn('opt', TLI_I18N.t('＋ 新增選項','+ Add option')) +
-      '<div class="hint">'+(multi ? TLI_I18N.t('勾選正確答案，可勾選一個以上。','Tick the correct answer(s); more than one allowed.') : TLI_I18N.t('點選正確答案。','Select the correct answer.'))+'</div></div>';
-  } else if (tp==='填空'){
-    h += '<div class="formrow"><label>'+TLI_I18N.t('各空格正解','Answers for each blank')+'<span class="req">*</span></label>'+ta('qb_blanks', e.blanks, TLI_I18N.t('第 1 格的答案\n第 2 格的答案','Answer for blank 1\nAnswer for blank 2')) +
-      '<div class="hint">'+TLI_I18N.t('題幹中用 ___（三個底線）標示空格；每行填一格的答案，同一格有多個可接受答案時用「／」分隔。','Mark blanks with ___ in the stem; one line per blank, separate alternative answers with “/”.')+'</div></div>';
-  } else if (tp==='拖曳'){
-    h += '<div class="formrow"><label>'+TLI_I18N.t('拖曳選項','Draggable items')+'<span class="req">*</span></label>' +
-      e.drag.map(function(o, i){ return '<div class="qb-opt"><span class="qb-n">'+(i+1)+'</span><input type="text" data-qb="dt" value="'+escAttr(o.t)+'" placeholder="'+TLI_I18N.t('選項文字','Item text')+'"><span class="small">'+TLI_I18N.t('放到第','Blank #')+'</span><input type="number" min="1" data-qb="ds" value="'+escAttr(o.slot)+'"><span class="small">'+TLI_I18N.t('格','')+'</span>'+qbRowBtn('drag', i)+'</div>'; }).join('') +
-      qbAddBtn('drag', TLI_I18N.t('＋ 新增選項','+ Add item')) +
-      '<div class="hint">'+TLI_I18N.t('題幹中用 ___ 標示空格；每個選項填它的正確位置，留白表示是干擾選項。','Mark blanks with ___ in the stem; give each item its correct blank, leave empty for a distractor.')+'</div></div>';
-  } else if (QB_PAIRS.indexOf(tp)>-1){
-    h += '<div class="formrow"><label>'+TLI_I18N.t('配對組合','Pairs')+'<span class="req">*</span></label>' +
-      e.pairs.map(function(o, i){ return '<div class="qb-opt"><span class="qb-n">'+(i+1)+'</span><input type="text" data-qb="pl" value="'+escAttr(o[0])+'" placeholder="'+TLI_I18N.t('左側','Left')+'"><span class="qb-arrow">↔</span><input type="text" data-qb="pr" value="'+escAttr(o[1])+'" placeholder="'+TLI_I18N.t('右側','Right')+'">'+qbRowBtn('pair', i)+'</div>'; }).join('') +
-      qbAddBtn('pair', TLI_I18N.t('＋ 新增一組','+ Add pair')) +
-      '<div class="hint">'+TLI_I18N.t('每列為一組正確的配對。','Each row is one correct pair.')+'</div></div>';
-  } else if (QB_SEQ.indexOf(tp)>-1){
-    var isS = tp==='重組句子';
-    h += '<div class="formrow"><label>'+(isS ? TLI_I18N.t('詞語片段（依正確語序）','Word chunks (in correct order)') : TLI_I18N.t('項目（依正確順序）','Items (in correct order)'))+'<span class="req">*</span></label>' +
-      e.items.map(function(o, i){ return '<div class="qb-opt"><span class="qb-n">'+(i+1)+'</span><input type="text" data-qb="it" value="'+escAttr(o)+'">'+qbRowBtn('item', i)+'</div>'; }).join('') +
-      qbAddBtn('item', isS ? TLI_I18N.t('＋ 新增片段','+ Add chunk') : TLI_I18N.t('＋ 新增項目','+ Add item')) +
-      '<div class="hint">'+TLI_I18N.t('依正確順序由上往下填寫。','Enter from top to bottom in the correct order.')+'</div></div>';
-  } else if (tp==='問答'){
-    h += '<div class="formrow"><label>'+TLI_I18N.t('參考答案','Reference answer')+'</label>'+ta('qb_ref', e.refAnswer)+'</div>';
-  } else if (tp==='錄音上傳'){
-    h += '<div class="formrow"><label>'+TLI_I18N.t('錄音長度上限（秒）','Max recording length (sec)')+'</label><input type="number" id="qb_recsec" min="5" value="'+escAttr(e.recSec)+'"></div>' +
-      '<div class="formrow"><label>'+TLI_I18N.t('評分說明','Scoring notes')+'</label>'+ta('qb_rubric', e.rubric)+'</div>';
-  }
-  return h;
-}
-function renderQbForm(){
-  var e = QB_ED;
-  var html =
-    '<div class="formrow"><label>'+TLI_I18N.t('題型','Question Type')+'<span class="req">*</span></label><select id="qb_type" onchange="qbTypeChanged(this)">' +
-      QUESTION_TYPES.map(function(x){ return '<option value="'+x+'"'+(x===e.qtype?' selected':'')+'>'+qtypeShortLabel(x)+'</option>'; }).join('') + '</select></div>' +
-    (e.qtype==='聽力' ? '<div class="formrow"><label>'+TLI_I18N.t('聽力音檔','Listening audio')+'<span class="req">*</span></label><select id="qb_audio"><option value="">'+TLI_I18N.t('請從音頻庫選擇','Choose from the audio library')+'</option>' +
-      qbAudioItems().map(function(a){ return '<option'+(a===e.audio?' selected':'')+'>'+escHtml(a)+'</option>'; }).join('') + '</select><div class="hint">'+TLI_I18N.t('音檔來自資源庫的音頻庫。','Audio comes from the Audio Library in the resource library.')+'</div></div>' : '') +
-    '<div class="formrow"><label>'+TLI_I18N.t('題幹','Question stem')+'<span class="req">*</span></label><textarea id="qb_stem">'+escHtml(e.stem)+'</textarea></div>' +
-    qbAnswerHtml(e) +
-    '<div class="formrow"><label>'+TLI_I18N.t('解析','Explanation')+'</label><textarea id="qb_expl">'+escHtml(e.explanation)+'</textarea></div>' +
-    '<div class="grid2"><div class="formrow"><label>'+TLI_I18N.t('等級範圍','Level Range')+'</label><select id="qb_level"><option value="">'+TLI_I18N.t('不指定','Not specified')+'</option>' + QLEVELS.map(function(l){ return '<option value="'+l.id+'"'+(l.id===e.levelRangeId?' selected':'')+'>'+l.label+'</option>'; }).join('') + '</select></div>' +
-    '<div class="formrow"><label>'+TLI_I18N.t('主題','Topic')+'</label><select id="qb_topic">' + QTOPICS.map(function(x){ return '<option value="'+x+'"'+(x===e.topic?' selected':'')+'>'+topicLabel(x)+'</option>'; }).join('') + '</select></div></div>' +
-    (e.id ? '<div class="hint" style="margin-bottom:8px">'+TLI_I18N.t('使用中的測驗：','Used in: ')+(qbUsage(e.id).map(function(z){ return escHtml(z.name); }).join('、') || '—')+'</div>' : '') +
-    '<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="closeQbDrawer()">'+TLI_I18N.t('取消','Cancel')+'</button> <button class="btn" onclick="saveQbQuestion()">'+TLI_I18N.t('儲存','Save')+'</button></div>';
-  document.getElementById('qb_body').innerHTML = html;
-}
-function saveQbQuestion(){
-  qbCollect();
-  var e = QB_ED, tp = e.qtype, err = '', nz = function(a){ return a.filter(function(x){ return String(x).trim(); }).length; };
-  if (!e.stem.trim()) err = TLI_I18N.t('請輸入題幹','Please enter the question stem');
-  else if (tp==='聽力' && !e.audio) err = TLI_I18N.t('請選擇聽力音檔','Please choose the listening audio');
-  else if (QB_CHOICE.indexOf(tp)>-1 && (nz(e.options)<2 || !e.correct.length)) err = TLI_I18N.t('至少填兩個選項並設定正解','Enter at least two options and set the answer');
-  else if (tp==='填空' && !e.blanks.trim()) err = TLI_I18N.t('請填寫各空格正解','Please enter the blank answers');
-  else if (tp==='拖曳' && !e.drag.some(function(o){ return o.t.trim() && o.slot; })) err = TLI_I18N.t('至少一個拖曳選項要設定位置','Give at least one item a blank position');
-  else if (QB_PAIRS.indexOf(tp)>-1 && e.pairs.filter(function(o){ return o[0].trim() && o[1].trim(); }).length<2) err = TLI_I18N.t('至少填兩組配對','Enter at least two pairs');
-  else if (QB_SEQ.indexOf(tp)>-1 && nz(e.items)<2) err = TLI_I18N.t('至少填兩個項目','Enter at least two items');
-  if (err){ toast(err); return; }
-  e.pairs = e.pairs.filter(function(o){ return o[0].trim() || o[1].trim(); });
-  e.items = e.items.filter(function(x){ return x.trim(); });
-  e.drag = e.drag.filter(function(o){ return o.t.trim(); });
-  var detail = JSON.parse(JSON.stringify(e)); delete detail.id;
-  var summary = e.stem.trim().replace(/\s+/g, ' ');
-  var q;
-  if (e.id){ q = findQuestion(e.id); if ((q.levelRangeId||'') !== (e.levelRangeId||'')) q.level = ''; q.qtype = tp; q.summary = summary; q.levelRangeId = e.levelRangeId || null; q.topic = e.topic; }
-  else q = addQuestionToBank(tp, summary, e.levelRangeId || null, e.topic);
-  q.detail = detail;
-  closeQbDrawer();
-  renderBankList();
-  toast(e.id ? TLI_I18N.t('已儲存題目','Question saved') : TLI_I18N.t('已新增題目到題目庫（'+qtypeShortLabel(tp)+'）','Question added to the bank ('+qtypeShortLabel(tp)+')'));
-}
 renderA22Tabs();
 
 /* ================= 語系：頁面專屬靜態骨架文字（不透過 data-i18n／字典，直接用 TLI_I18N.t() 內嵌翻譯，
@@ -846,7 +784,37 @@ function applyStaticI18nA22(){
   document.getElementById('hintCqNewQuestion').textContent = TLI_I18N.t('新增的題目會存入題目庫，可供其他測驗重複使用','Newly added questions are stored in the question bank and can be reused by other quizzes');
   document.getElementById('lblCqOrder').textContent = TLI_I18N.t('題目順序','Question Order');
   document.getElementById('lblCqOrderFixed').textContent = TLI_I18N.t('固定順序','Fixed order');
+  document.getElementById('lblCqMulti').textContent = TLI_I18N.t('多選題評分規則','Multiple-answer scoring');
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_multiscore"]'), function(x){ x.nextElementSibling.textContent = TLI_I18N.t(x.value, {'全對才給分':'All correct to score','依答對比例給分':'Partial credit by correct ratio','答錯扣分':'Deduct for wrong answers'}[x.value]); });
+  document.getElementById('btnCqBack').textContent = TLI_I18N.t('← 返回測驗列表','← Back to quizzes');
+  document.getElementById('btnCqPreview').textContent = TLI_I18N.t('預覽','Preview');
+  document.getElementById('lblCqQSection').textContent = TLI_I18N.t('測驗題目','Quiz questions');
+  document.getElementById('btnCqPick').textContent = TLI_I18N.t('＋ 從題目庫挑題／新增題目','+ Pick from question bank / add new');
+  document.getElementById('cqpTitle').textContent = TLI_I18N.t('從題目庫挑題','Pick questions');
+  document.getElementById('cqpTabLib').textContent = TLI_I18N.t('題目庫','Question bank');
+  document.getElementById('cqpTabNew').textContent = TLI_I18N.t('新增','New');
+  document.getElementById('btnCqpCancel').textContent = TLI_I18N.t('取消','Cancel');
+  document.getElementById('btnCqpOk').textContent = TLI_I18N.t('選用','Use');
+  document.getElementById('lblCqLayout').textContent = TLI_I18N.t('作答版面','Answer layout');
+  document.getElementById('lblCqLayoutList').textContent = TLI_I18N.t('連續排列','Continuous list');
+  document.getElementById('lblCqLayoutSingle').textContent = TLI_I18N.t('一頁一題','One question per page');
+  document.getElementById('lblCqSettings').textContent = TLI_I18N.t('測驗設定','Quiz settings');
   document.getElementById('lblCqOrderRandom').textContent = TLI_I18N.t('隨機出題','Random order');
+  document.getElementById('lblCqAudio').textContent = TLI_I18N.t('聽力音檔設定','Listening audio settings');
+  document.getElementById('lblCqPlays').textContent = TLI_I18N.t('可播放次數','Plays allowed');
+  document.getElementById('cq_plays').placeholder = TLI_I18N.t('不限','Any');
+  document.getElementById('lblCqSeek').textContent = TLI_I18N.t('允許拖曳進度','Allow seeking');
+  document.getElementById('lblCqSeekY').textContent = TLI_I18N.t('允許','Allow');
+  document.getElementById('lblCqSeekN').textContent = TLI_I18N.t('不允許','Disallow');
+  document.getElementById('lblCqTrans').textContent = TLI_I18N.t('顯示聽力逐字稿','Show transcript');
+  document.getElementById('lblCqTransY').textContent = TLI_I18N.t('顯示','Show');
+  document.getElementById('lblCqTransN').textContent = TLI_I18N.t('不顯示','Hide');
+  document.getElementById('lblCqOptShuffle').textContent = TLI_I18N.t('選項順序','Option order');
+  document.getElementById('lblCqOptFixed').textContent = TLI_I18N.t('固定順序','Fixed order');
+  document.getElementById('lblCqOptRandom').textContent = TLI_I18N.t('隨機排序','Random order');
+  document.getElementById('lblCqShowAns').textContent = TLI_I18N.t('測驗結束後顯示正解與解析','Show answers and explanations after the test');
+  document.getElementById('lblCqShowAnsYes').textContent = TLI_I18N.t('顯示','Show');
+  document.getElementById('lblCqShowAnsNo').textContent = TLI_I18N.t('不顯示','Hide');
   document.getElementById('lblCqWwurl').innerHTML = TLI_I18N.t('Wordwall 連結','Wordwall Link') + '<span class="req">*</span>';
   document.getElementById('lblCqWwUnits').textContent = TLI_I18N.t('綁定的課程單元（可複選，選填；此活動之後可再綁其他單元重複使用）','Bound course units (multi-select, optional; this activity can be re-bound to other units later for reuse)');
   document.getElementById('noteWwCq').textContent = TLI_I18N.t('Wordwall 用嵌入連結，平台只記錄是否開啟過，個別作答與分數不會回寫學習紀錄。','Wordwall uses an embedded link; the platform only records whether it was opened. Individual answers and scores are not written back to learning records.');
@@ -898,17 +866,21 @@ function onCqSourceChange(){
   document.getElementById('cq_wwSection').style.display = v==='wordwall' ? 'block' : 'none';
   syncCqType();
 }
+function retakeOf(q){ return q.retake != null ? !!q.retake : isQuizUnit(q.qtype); }
+function retakeLabel(on){ return on ? TLI_I18N.t('允許（不限次數，可重複刷題）','Allowed (unlimited attempts)') : TLI_I18N.t('不允許（只能作答一次）','Not allowed (one attempt only)'); }
 function syncCqType(){
   var src = document.querySelector('input[name="cq_source"]:checked').value;
   var t = document.getElementById('cq_type').value;
+  /* 重複作答預設值隨類型（隨堂考、單元考＝允許；其他＝不允許），之後仍可手動改 */
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_retake"]'), function(r){ r.checked = (r.value === (isQuizUnit(t) ? '1' : '0')); });
   document.getElementById('cq_passscoreRow').style.display = (src==='self' && t!=='程度測驗') ? 'block' : 'none';
   document.getElementById('cq_plSection').style.display = (t==='程度測驗') ? 'block' : 'none';
   document.getElementById('cq_stageSection').style.display = (t==='階段考' && src==='self') ? 'block' : 'none';
   document.getElementById('cq_lessonRow').style.display = document.getElementById('cq_examSrc').value==='tli' ? 'block' : 'none';
   document.getElementById('cq_certSection').style.display = (t==='階段考' && src==='self') ? 'block' : 'none';
   var trBox = document.getElementById('cq_trSection'), trSel = document.getElementById('cq_trTpl');
-  trBox.style.display = ((t==='程度測驗' || t==='隨堂單元考') && src==='self') ? 'block' : 'none';
-  if (t==='程度測驗' || t==='隨堂單元考'){ trSel.innerHTML = trTplOptions(trSel.dataset.t===t ? trSel.value : defaultTrTpl(t)); trSel.dataset.t = t; }
+  trBox.style.display = ((t==='程度測驗' || isQuizUnit(t)) && src==='self') ? 'block' : 'none';
+  if (t==='程度測驗' || isQuizUnit(t)){ trSel.innerHTML = trTplOptions(trSel.dataset.t===t ? trSel.value : defaultTrTpl(t)); trSel.dataset.t = t; }
 }
 function renderCqWwUnitChips(){
   document.getElementById('cq_wwUnitChips').innerHTML = SELFPACE_UNITS.map(function(u){
@@ -921,7 +893,14 @@ function toggleCqWwUnit(id){
   renderCqWwUnitChips();
 }
 function openCreateQuizModal(){
-  cqLevelFilter = []; cqTopicFilter = []; cqPicked = []; cqWwUnitIds = [];
+  cqLevelFilter = []; cqTopicFilter = []; cqPicked = []; cqWwUnitIds = []; cqPoints = {}; cqScoring = {};
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_showans"]'), function(r){ r.checked = (r.value==='0'); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_optshuffle"]'), function(r){ r.checked = (r.value==='0'); });
+  document.getElementById('cq_plays').value = '';
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_layout"]'), function(x){ x.checked = (x.value === 'list'); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_multiscore"]'), function(x){ x.checked = (x.value === QB_SCORING[0]); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_seek"]'), function(r){ r.checked = (r.value==='1'); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="cq_trans"]'), function(r){ r.checked = (r.value==='0'); });
   document.getElementById('cq_name').value = '';
   document.getElementById('cq_type').value = '';
   document.getElementById('cq_lang').innerHTML = TLI_MASTERS.teachLangs.filter(function(l){return l.enabled;}).map(function(l){ return '<option value="'+l.id+'">'+langLabelA22(l.name)+'</option>'; }).join('');
@@ -939,34 +918,37 @@ function openCreateQuizModal(){
   document.getElementById('cq_newQuestionForm').style.display = 'none';
   onCqSourceChange();
   document.getElementById('createModalMask').classList.add('open');
+  document.body.classList.add('cq-on'); window.scrollTo(0, 0); var mn = document.querySelector('.main'); if (mn) mn.scrollTop = 0;
+  renderCqPoints();
 }
-function closeCreateQuizModal(){ document.getElementById('createModalMask').classList.remove('open'); }
+function closeCreateQuizModal(){ if (CQ_EMBED){ cqEmbedPost({tliQuiz:'cancel'}); return; } document.getElementById('createModalMask').classList.remove('open'); document.body.classList.remove('cq-on'); cqpClose(); }
+/* ---- 挑題彈窗（2026-11-26：比照資源庫挑選彈窗，分「題目庫」「新增」兩頁籤） ---- */
+var cqpSnap = [];
+function openCqPicker(){
+  cqpSnap = cqPicked.slice();
+  renderCqLevelChips(); renderCqTopicChips(); renderCqQuestionPicker(); cqpTab('lib');
+  document.getElementById('cqpMask').classList.add('open');
+}
+function cqpTab(t){
+  document.getElementById('cqp_lib').style.display = t==='lib' ? '' : 'none';
+  document.getElementById('cqp_new').style.display = t==='new' ? '' : 'none';
+  document.getElementById('cqpTabLib').className = t==='lib' ? 'on' : '';
+  document.getElementById('cqpTabNew').className = t==='new' ? 'on' : '';
+}
+function cqpClose(){ var m = document.getElementById('cqpMask'); if (m) m.classList.remove('open'); }
+function cqpCancel(){ cqPicked = cqpSnap.slice(); renderCqQuestionPicker(); cqpClose(); }
+function cqpConfirm(){ cqpClose(); renderCqQuestionPicker(); }
+function cqRemovePicked(id){ var i = cqPicked.indexOf(id); if (i>-1) cqPicked.splice(i,1); renderCqQuestionPicker(); }
+function openCqPreview(){
+  if (!cqPicked.length){ toast(TLI_I18N.t('請先從題目庫挑選題目','Pick questions from the question bank first')); return; }
+  var ck = function(n){ var x = document.querySelector('input[name="'+n+'"]:checked'); return x ? x.value : ''; };
+  qbPreview(cqPicked, {name:document.getElementById('cq_name').value.trim(), points:cqPoints,
+    timeLimit:document.getElementById('cq_timelimit').value, shuffleOptions:ck('cq_optshuffle')==='1', order:ck('cq_order'), layout:ck('cq_layout'),
+    audioPlays:document.getElementById('cq_plays').value ? Number(document.getElementById('cq_plays').value) : null});
+}
 /* ---- 新增題目到題目庫（20260929 新增；題型下拉含 7 種，配合客戶要求題型不再只有選擇題） ---- */
 function toggleCqNewQuestionForm(){
-  var el = document.getElementById('cq_newQuestionForm');
-  var showing = el.style.display !== 'none';
-  if (showing){ el.style.display = 'none'; return; }
-  el.innerHTML = '' +
-    '<div class="formrow"><label>'+TLI_I18N.t('題型','Question Type')+'<span class="req">*</span></label><select id="nq_type">' + QUESTION_TYPES.map(function(t){ return '<option value="'+t+'">'+qtypeShortLabel(t)+'</option>'; }).join('') + '</select></div>' +
-    '<div class="formrow"><label>'+TLI_I18N.t('題目摘要','Question Summary')+'<span class="req">*</span></label><input type="text" id="nq_summary" placeholder="'+TLI_I18N.t('例如：選出正確的道別用語','e.g. Choose the correct farewell phrase')+'"></div>' +
-    '<div class="grid2">' +
-    '<div class="formrow"><label>'+TLI_I18N.t('等級範圍','Level Range')+'</label><select id="nq_level"><option value="">'+TLI_I18N.t('不指定','Not specified')+'</option>' + QLEVELS.map(function(l){ return '<option value="'+l.id+'">'+l.label+'</option>'; }).join('') + '</select></div>' +
-    '<div class="formrow"><label>'+TLI_I18N.t('主題','Topic')+'</label><select id="nq_topic">' + QTOPICS.map(function(t){ return '<option value="'+t+'">'+topicLabel(t)+'</option>'; }).join('') + '</select></div>' +
-    '</div>' +
-    '<div style="text-align:right"><button type="button" class="btn sm" onclick="submitCqNewQuestion()">'+TLI_I18N.t('加入題目庫','Add to Question Bank')+'</button></div>';
-  el.style.display = 'block';
-}
-function submitCqNewQuestion(){
-  var summary = document.getElementById('nq_summary').value.trim();
-  var qtype = document.getElementById('nq_type').value;
-  var levelRangeId = document.getElementById('nq_level').value || null;
-  var topic = document.getElementById('nq_topic').value;
-  if (!summary){ toast(TLI_I18N.t('請輸入題目摘要','Please enter a question summary')); return; }
-  var q = addQuestionToBank(qtype, summary, levelRangeId, topic);
-  cqPicked.push(q.id);
-  document.getElementById('cq_newQuestionForm').style.display = 'none';
-  renderCqQuestionPicker();
-  toast(TLI_I18N.t('已加入題目庫並勾選這題（'+qtype+'）','Added to question bank and selected this question (' + (QUESTION_TYPE_EN[qtype]||qtype) + ')'));
+  openQbDrawer(null, function(id){ if (cqPicked.indexOf(id) === -1) cqPicked.push(id); renderCqQuestionPicker(); cqpTab('lib'); });
 }
 function renderCqLevelChips(){
   document.getElementById('cq_levelChips').innerHTML = QLEVELS.map(function(l){
@@ -1009,12 +991,28 @@ function renderCqQuestionPicker(){
     }).join('');
   }
   document.getElementById('cq_pickedHint').textContent = TLI_I18N.t('已選 '+cqPicked.length+' 題', cqPicked.length+' selected');
+  document.getElementById('cqp_cnt').textContent = TLI_I18N.t('已選 '+cqPicked.length+' 題', cqPicked.length+' selected');
+  renderCqPoints();
 }
 function onCqPickToggle(id, el){
   var idx = cqPicked.indexOf(id);
   if (el.checked){ if (idx===-1) cqPicked.push(id); }
   else if (idx>-1) cqPicked.splice(idx,1);
   document.getElementById('cq_pickedHint').textContent = '已選 '+cqPicked.length+' 題';
+  document.getElementById('cqp_cnt').textContent = '已選 '+cqPicked.length+' 題';
+  renderCqPoints();
+}
+/* 20261201 使用者指示（方案 A）：課程管理編輯頁選素材類型「測驗」的「新增」分頁，直接開本頁的「建立測驗」（嵌入模式，同一個畫面）。
+   網址 ?embed=course&cat=<類型>&target=<加入位置>；類型全部開放（使用者決定），cat 只是帶入預設值。
+   建立後通知課程管理把測驗加入，取消（返回／取消／Esc）回到選素材彈窗。
+   建立的測驗存在 localStorage tli_quiz_created_v1，測驗管理與課程管理共用（從課程管理建立的測驗也列在測驗管理）。 */
+var CQ_EMBED = /[?&]embed=course(&|$)/.test(location.search);
+function cqEmbedPost(msg){ try { window.parent.postMessage(msg, '*'); } catch(e){} }
+function cqAfterCreate(q){
+  try { var a = JSON.parse(localStorage.getItem('tli_quiz_created_v1') || '[]'); a.push(q); localStorage.setItem('tli_quiz_created_v1', JSON.stringify(a)); } catch(e){}
+  if (!CQ_EMBED) return false;
+  cqEmbedPost({tliQuiz:'created', quiz:{id:q.id, name:q.name, qtype:q.qtype, source:q.source}});
+  return true;
 }
 function submitCreateQuiz(){
   var name = document.getElementById('cq_name').value.trim();
@@ -1032,6 +1030,7 @@ function submitCreateQuiz(){
       unitIds:cqWwUnitIds.slice(), status:'已發布', stats:{count:0, avg:null}
     };
     QUIZZES.unshift(newWwQuiz);
+    if (cqAfterCreate(newWwQuiz)) return;
     closeCreateQuizModal();
     renderQuizList();
     toast(TLI_I18N.t('已建立測驗「'+name+'」（Wordwall）','Quiz "'+name+'" created (Wordwall)'));
@@ -1060,21 +1059,45 @@ function submitCreateQuiz(){
   }
   if (type==='程度測驗') passScore = null;
   var newQuiz = {
-    id:'qz_new'+(maxN+1), name:name, qtype:type, source:'self', passScore:passScore,
+    id:'qz_new'+(maxN+1), name:name, qtype:type, source:'self', passScore:passScore, retake:(document.querySelector('input[name="cq_retake"]:checked')||{}).value==='1',
     lang: type==='程度測驗' ? document.getElementById('cq_lang').value : undefined,
     examSource: type==='階段考' ? exSrc : undefined, lessonFrom: (type==='階段考' && exSrc==='tli') ? lf : null, lessonTo: (type==='階段考' && exSrc==='tli') ? lt : null,
-    transcriptTemplate: (type==='程度測驗' || type==='隨堂單元考') ? document.getElementById('cq_trTpl').value : undefined,
+    transcriptTemplate: (type==='程度測驗' || isQuizUnit(type)) ? document.getElementById('cq_trTpl').value : undefined,
     timeLimit: timeLimitRaw ? Number(timeLimitRaw) : null, order:order,
     boundUnits:boundUnits, questionIds:cqPicked.slice(), status:'草稿',
+    points: cqPicked.reduce(function(o, id){ if (cqPoints[id]!=null && cqPoints[id]!=='') o[id] = Number(cqPoints[id]); return o; }, {}),
+    showAnswer: (document.querySelector('input[name="cq_showans"]:checked')||{}).value==='1',
+    shuffleOptions: (document.querySelector('input[name="cq_optshuffle"]:checked')||{}).value==='1',
+    scoringRules: cqPicked.reduce(function(o, id){ var qq = findQuestion(id); if (qq && qbHasMulti(qq)) o[id] = cqScoring[id] || cqMultiDefault(); return o; }, {}),
+    layout: (document.querySelector('input[name="cq_layout"]:checked')||{}).value || 'list',
+    audioPlays: document.getElementById('cq_plays').value ? Number(document.getElementById('cq_plays').value) : null,
+    audioSeek: (document.querySelector('input[name="cq_seek"]:checked')||{}).value==='1',
+    showTranscript: (document.querySelector('input[name="cq_trans"]:checked')||{}).value==='1',
     stats:{count:0, avg:null, passRate:null}
   };
   QUIZZES.unshift(newQuiz);
+  if (cqAfterCreate(newQuiz)) return;
   closeCreateQuizModal();
   renderQuizList();
   toast(TLI_I18N.t('已建立測驗「'+name+'」，共 '+newQuiz.questionIds.length+' 題', 'Quiz "'+name+'" created with '+newQuiz.questionIds.length+' question(s)'));
 }
 
 /* ================= 測驗詳情抽屜 ================= */
+/* 配分（2026-11-26 使用者決定：配分放「建立測驗」）：每題一個配分，存在測驗的 points{題目id:分數}；規格書未定義配分規則，複合題型（讀解、聽解）的子題配分待確認，目前整題一個配分 */
+var cqPoints = {}, cqScoring = {};
+function cqMultiDefault(){ var r = document.querySelector('input[name="cq_multiscore"]:checked'); return r ? r.value : QB_SCORING[0]; }
+function renderCqPoints(){
+  var box = document.getElementById('cq_pointsBox'); if (!box) return;
+  if (!cqPicked.length){ box.innerHTML = '<div class="note" style="margin-top:8px">'+TLI_I18N.t('尚未選題。按上方「從題目庫挑題／新增題目」開始。','No questions yet. Use the button above to pick from the question bank or add new ones.')+'</div>'; return; }
+  var total = cqPicked.reduce(function(a, id){ return a + (Number(cqPoints[id]) || 0); }, 0);
+  box.innerHTML = '<div class="sectiontitle">'+TLI_I18N.t('各題配分','Points per question')+'　<span class="small" style="font-weight:400">'+TLI_I18N.t('總分 '+total,'Total '+total)+'</span></div><div class="pickbox">' +
+    cqPicked.map(function(id){ var qq = findQuestion(id); return '<div class="pickrow"><span class="pname">'+escHtml(qq ? qq.summary : id)+'</span><input type="number" min="0" style="width:80px" data-qid="'+escAttr(id)+'" value="'+escAttr(cqPoints[id]==null?'':cqPoints[id])+'" oninput="cqPoints[this.dataset.qid]=this.value;renderCqPointsTotal()"> <span class="small">'+TLI_I18N.t('分','pts')+'</span>'+(qq && qbHasMulti(qq) ? ' <span class="small">'+TLI_I18N.t('多選評分','Multi-answer scoring')+'</span><select data-qid="'+escAttr(id)+'" onchange="cqScoring[this.dataset.qid]=this.value">'+QB_SCORING.map(function(sc){ return '<option value="'+sc+'"'+((cqScoring[id]||cqMultiDefault())===sc?' selected':'')+'>'+TLI_I18N.t(sc, QB_SCORING_EN[sc])+'</option>'; }).join('')+'</select>' : '')+'<button type="button" class="btn ghost sm" onclick="cqRemovePicked(\''+escAttr(id)+'\')">'+TLI_I18N.t('移除','Remove')+'</button></div>'; }).join('') + '</div>';
+}
+function renderCqPointsTotal(){
+  var el = document.querySelector('#cq_pointsBox .sectiontitle .small'); if (!el) return;
+  var total = cqPicked.reduce(function(a, id){ return a + (Number(cqPoints[id]) || 0); }, 0);
+  el.textContent = TLI_I18N.t('總分 '+total,'Total '+total);
+}
 var currentQuizId = null, qdAddPicking = false, qdLevelFilter = [], qdTopicFilter = [], qdSettingsEditing = false;
 function findQuiz(id){ return QUIZZES.find(function(x){return x.id===id;}); }
 function orderLabel(o){ return o==='固定' ? TLI_I18N.t('固定','Fixed') : TLI_I18N.t('隨機','Random'); }
@@ -1122,9 +1145,15 @@ function quizSettingsViewHtml(q){
     base += '<div class="kv"><span>'+TLI_I18N.t('及格分數','Pass Score')+'</span><span>'+(q.passScore!=null?TLI_I18N.t(q.passScore+' 分',q.passScore+' pts'):'—')+'</span></div>' +
       '<div class="kv"><span>'+TLI_I18N.t('時間限制','Time Limit')+'</span><span>'+(q.timeLimit?TLI_I18N.t(q.timeLimit+' 分鐘',q.timeLimit+' min'):TLI_I18N.t('不限時','Unlimited time'))+'</span></div>' +
       (q.qtype==='程度測驗' ? '<div class="kv"><span>'+TLI_I18N.t('教學語言','Teaching Language')+'</span><span>'+escHtml(langLabelA22((TLI_MASTERS.teachLangs.filter(function(l){return l.id===q.lang;})[0]||{name:'—'}).name))+'</span></div>' : '') +
-      ((q.qtype==='程度測驗' || q.qtype==='隨堂單元考') ? '<div class="kv"><span>'+TLI_I18N.t('成績單範本','Transcript Template')+'</span><span>'+escHtml(trTplLabel(q.transcriptTemplate||defaultTrTpl(q.qtype)))+'</span></div>' : '') +
+      ((q.qtype==='程度測驗' || isQuizUnit(q.qtype)) ? '<div class="kv"><span>'+TLI_I18N.t('成績單範本','Transcript Template')+'</span><span>'+escHtml(trTplLabel(q.transcriptTemplate||defaultTrTpl(q.qtype)))+'</span></div>' : '') +
       (q.qtype==='階段考' ? '<div class="kv"><span>'+TLI_I18N.t('題目來源','Question Source')+'</span><span>'+examSrcLabel(q.examSource||'tli')+'</span></div><div class="kv"><span>'+TLI_I18N.t('適用課次','Applicable Lessons')+'</span><span>'+lessonRangeLabel(q)+'</span></div><div class="kv"><span>'+TLI_I18N.t('證書','Certificate')+'</span><span>'+TLI_I18N.t('依課次核發，每 12 課一張','Issued per 12 lessons')+'</span></div>' : '') +
+      '<div class="kv"><span>'+TLI_I18N.t('重複作答','Retakes')+'</span><span>'+retakeLabel(retakeOf(q))+'</span></div>' +
       '<div class="kv"><span>'+TLI_I18N.t('題目順序','Question Order')+'</span><span>'+orderLabel(q.order)+'</span></div>' +
+      '<div class="kv"><span>'+TLI_I18N.t('聽力音檔','Listening audio')+'</span><span>'+TLI_I18N.t('播放 '+(q.audioPlays||'不限')+' 次・'+(q.audioSeek===false?'不可':'可')+'拖曳・逐字稿'+(q.showTranscript?'顯示':'不顯示'),'Plays: '+(q.audioPlays||'any')+' · seeking '+(q.audioSeek===false?'off':'on')+' · transcript '+(q.showTranscript?'shown':'hidden'))+'</span></div>' +
+      '<div class="kv"><span>'+TLI_I18N.t('作答版面','Answer layout')+'</span><span>'+(q.layout==='single' ? TLI_I18N.t('一頁一題','One per page') : TLI_I18N.t('連續排列','Continuous list'))+'</span></div>' +
+      '<div class="kv"><span>'+TLI_I18N.t('選項順序','Option order')+'</span><span>'+(q.shuffleOptions ? TLI_I18N.t('隨機排序','Random') : TLI_I18N.t('固定順序','Fixed'))+'</span></div>' +
+      '<div class="kv"><span>'+TLI_I18N.t('結束後顯示正解與解析','Show answers after test')+'</span><span>'+(q.showAnswer ? TLI_I18N.t('顯示','Show') : TLI_I18N.t('不顯示','Hide'))+'</span></div>' +
+      '<div class="kv"><span>'+TLI_I18N.t('配分總計','Total points')+'</span><span>'+(q.points && Object.keys(q.points).length ? Object.keys(q.points).reduce(function(a,k){ return a+q.points[k]; },0) : '—')+'</span></div>' +
       '<div class="kv"><span>'+TLI_I18N.t('狀態','Status')+'</span><span>'+statusBadgeHtml(q.status)+'</span></div>';
   }
   return base;
@@ -1139,7 +1168,7 @@ function quizSettingsEditHtml(q){
     '<div class="formrow"><label>'+TLI_I18N.t('類型','Type')+'<span class="req">*</span></label><select id="qs_type" onchange="onQsTypeChange()">' + TYPE_OPTIONS.map(function(t){ return '<option value="'+t+'"'+(q.qtype===t?' selected':'')+'>'+qtypeLabel(t)+'</option>'; }).join('') + '</select></div>' +
     '<div id="qs_selfSection" style="display:'+(srcSelf?'block':'none')+'">' +
     '<div id="qs_plRow" class="formrow" style="display:'+(q.qtype==='程度測驗'?'block':'none')+'"><label>'+TLI_I18N.t('教學語言','Teaching Language')+'</label><select id="qs_lang">'+TLI_MASTERS.teachLangs.filter(function(l){return l.enabled;}).map(function(l){return '<option value="'+l.id+'"'+(q.lang===l.id?' selected':'')+'>'+l.name+'</option>';}).join('')+'</select></div>' +
-    '<div id="qs_trRow" class="formrow" style="display:'+((q.qtype==='程度測驗'||q.qtype==='隨堂單元考')?'block':'none')+'"><label>'+TLI_I18N.t('成績單範本','Transcript Template')+'</label><select id="qs_trTpl">'+trTplOptions(q.transcriptTemplate||defaultTrTpl(q.qtype))+'</select></div>' +
+    '<div id="qs_trRow" class="formrow" style="display:'+((q.qtype==='程度測驗'||isQuizUnit(q.qtype))?'block':'none')+'"><label>'+TLI_I18N.t('成績單範本','Transcript Template')+'</label><select id="qs_trTpl">'+trTplOptions(q.transcriptTemplate||defaultTrTpl(q.qtype))+'</select></div>' +
     '<div id="qs_stageBox" style="display:'+(q.qtype==='階段考'?'block':'none')+'"><div class="grid2">' +
     '<div class="formrow"><label>'+TLI_I18N.t('題目來源','Question Source')+'<span class="req">*</span></label><select id="qs_examSrc" onchange="onQsTypeChange()"><option value="tli"'+((q.examSource||'tli')==='tli'?' selected':'')+'>'+examSrcLabel('tli')+'</option><option value="custom"'+(q.examSource==='custom'?' selected':'')+'>'+examSrcLabel('custom')+'</option></select></div>' +
     '<div class="formrow" id="qs_lessonRow"><label>'+TLI_I18N.t('適用課次','Applicable Lessons')+'<span class="req">*</span></label><div style="display:flex;align-items:center;gap:6px"><span>'+TLI_I18N.t('第','Lessons')+'</span><input type="number" id="qs_lessonFrom" min="1" style="width:80px" value="'+(q.lessonFrom||'')+'"><span>～</span><input type="number" id="qs_lessonTo" min="1" style="width:80px" value="'+(q.lessonTo||'')+'"><span>'+TLI_I18N.t('課','')+'</span></div></div>' +
@@ -1147,6 +1176,10 @@ function quizSettingsEditHtml(q){
     '<div class="grid2">' +
     '<div class="formrow"><label>'+TLI_I18N.t('及格分數（0–100，留白為不設定）','Pass Score (0–100, blank for none)')+'</label><input type="number" id="qs_passscore" min="0" max="100" value="'+(q.passScore!=null?q.passScore:'')+'"></div>' +
     '<div class="formrow"><label>'+TLI_I18N.t('時間限制（分鐘，留白為不限時）','Time Limit (minutes, blank for unlimited)')+'</label><input type="number" id="qs_timelimit" min="1" value="'+(q.timeLimit||'')+'" placeholder="'+TLI_I18N.t('不限時','Unlimited time')+'"></div>' +
+    '</div>' +
+    '<div class="formrow"><label>'+TLI_I18N.t('重複作答','Retakes')+'</label>' +
+    '<label class="small" style="margin-right:14px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="qs_retake" value="1" '+(retakeOf(q)?'checked':'')+'> '+retakeLabel(true)+'</label>' +
+    '<label class="small" style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="qs_retake" value="0" '+(retakeOf(q)?'':'checked')+'> '+retakeLabel(false)+'</label>' +
     '</div>' +
     '<div class="formrow"><label>'+TLI_I18N.t('題目順序','Question Order')+'</label>' +
     '<label class="small" style="margin-right:14px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="qs_order" value="固定" '+(q.order==='固定'?'checked':'')+'> '+TLI_I18N.t('固定順序','Fixed order')+'</label>' +
@@ -1167,7 +1200,7 @@ function onQsTypeChange(){
   var pl = document.getElementById('qs_plRow');
   if (pl) pl.style.display = t==='程度測驗' ? 'block' : 'none';
   var trr = document.getElementById('qs_trRow'), trs = document.getElementById('qs_trTpl');
-  if (trr){ trr.style.display = (t==='程度測驗'||t==='隨堂單元考') ? 'block' : 'none'; if (trs && (t==='程度測驗'||t==='隨堂單元考') && trs.dataset.t!==t){ trs.innerHTML = trTplOptions(defaultTrTpl(t)); trs.dataset.t = t; } }
+  if (trr){ trr.style.display = (t==='程度測驗'||isQuizUnit(t)) ? 'block' : 'none'; if (trs && (t==='程度測驗'||isQuizUnit(t)) && trs.dataset.t!==t){ trs.innerHTML = trTplOptions(defaultTrTpl(t)); trs.dataset.t = t; } }
   var sb = document.getElementById('qs_stageBox'); if (sb) sb.style.display = t==='階段考' ? 'block' : 'none';
   var lr = document.getElementById('qs_lessonRow'), es = document.getElementById('qs_examSrc'); if (lr && es) lr.style.display = es.value==='tli' ? 'block' : 'none';
 }
@@ -1218,8 +1251,9 @@ function saveQuizSettings(){
     q.passScore = passRaw==='' ? null : Number(passRaw);
     q.timeLimit = timeRaw==='' ? null : Number(timeRaw);
     q.order = orderEl ? orderEl.value : (q.order||'固定');
+    var rtEl = document.querySelector('input[name="qs_retake"]:checked'); if (rtEl) q.retake = rtEl.value==='1';
     if (q.qtype==='程度測驗'){ q.lang = document.getElementById('qs_lang').value; q.passScore = null; }
-    if (q.qtype==='程度測驗' || q.qtype==='隨堂單元考'){ q.transcriptTemplate = document.getElementById('qs_trTpl').value; } else { delete q.transcriptTemplate; }
+    if (q.qtype==='程度測驗' || isQuizUnit(q.qtype)){ q.transcriptTemplate = document.getElementById('qs_trTpl').value; } else { delete q.transcriptTemplate; }
     if (q.qtype==='階段考'){
       var es2 = document.getElementById('qs_examSrc').value, lf2 = Number(document.getElementById('qs_lessonFrom').value), lt2 = Number(document.getElementById('qs_lessonTo').value);
       if (es2==='tli' && (!lf2 || !lt2 || lf2>lt2)){ toast(TLI_I18N.t('TLI 教材階段考請填寫適用課次（起始課不可大於結束課）','For a TLI material stage exam, enter the applicable lessons (start must not exceed end)')); return; }
@@ -1328,29 +1362,7 @@ function addQuizQuestion(qid){
   toast(TLI_I18N.t('已加入 1 題','1 question added'));
 }
 function toggleQuizNewQuestionForm(){
-  var el = document.getElementById('qd_newQuestionForm');
-  if (!el) return;
-  var showing = el.style.display !== 'none';
-  if (showing){ el.style.display = 'none'; return; }
-  el.innerHTML = '' +
-    '<div class="formrow"><label>'+TLI_I18N.t('題型','Question Type')+'<span class="req">*</span></label><select id="nq2_type">' + QUESTION_TYPES.map(function(t){ return '<option value="'+t+'">'+qtypeShortLabel(t)+'</option>'; }).join('') + '</select></div>' +
-    '<div class="formrow"><label>'+TLI_I18N.t('題目摘要','Question Summary')+'<span class="req">*</span></label><input type="text" id="nq2_summary" placeholder="'+TLI_I18N.t('例如：選出正確的道別用語','e.g. Choose the correct farewell phrase')+'"></div>' +
-    '<div class="grid2">' +
-    '<div class="formrow"><label>'+TLI_I18N.t('等級範圍','Level Range')+'</label><select id="nq2_level"><option value="">'+TLI_I18N.t('不指定','Not specified')+'</option>' + QLEVELS.map(function(l){ return '<option value="'+l.id+'">'+l.label+'</option>'; }).join('') + '</select></div>' +
-    '<div class="formrow"><label>'+TLI_I18N.t('主題','Topic')+'</label><select id="nq2_topic">' + QTOPICS.map(function(t){ return '<option value="'+t+'">'+topicLabel(t)+'</option>'; }).join('') + '</select></div>' +
-    '</div>' +
-    '<div style="text-align:right"><button type="button" class="btn sm" onclick="submitQdNewQuestion()">'+TLI_I18N.t('加入題目庫並加入這份測驗','Add to Question Bank and This Quiz')+'</button></div>';
-  el.style.display = 'block';
-}
-function submitQdNewQuestion(){
-  var summary = document.getElementById('nq2_summary').value.trim();
-  var qtype = document.getElementById('nq2_type').value;
-  var levelRangeId = document.getElementById('nq2_level').value || null;
-  var topic = document.getElementById('nq2_topic').value;
-  if (!summary){ toast(TLI_I18N.t('請輸入題目摘要','Please enter a question summary')); return; }
-  var newQ = addQuestionToBank(qtype, summary, levelRangeId, topic);
-  addQuizQuestion(newQ.id);
-  toast(TLI_I18N.t('已加入題目庫並加入這份測驗（'+qtype+'）','Added to question bank and this quiz (' + (QUESTION_TYPE_EN[qtype]||qtype) + ')'));
+  openQbDrawer(null, function(id){ addQuizQuestion(id); });
 }
 
 /* ================= 共用：側欄／頂欄／通知／登出／toast（與全站同一段） ================= */
@@ -1451,9 +1463,26 @@ document.addEventListener('keydown', function(e){
 
 applyStaticI18nA22();
 if (window.TLI_I18N){ TLI_I18N.onRefresh(renderFilterChips); TLI_I18N.onRefresh(renderQuizList); TLI_I18N.onRefresh(applyStaticI18nA22); TLI_I18N.onRefresh(renderNotifPanel); TLI_I18N.init(); }
+/* 20261201 嵌入模式初始化：直接進建立測驗，帶入類型與加入位置 */
+function applyCqEmbed(){
+  var tg = new URLSearchParams(location.search).get('target') || '';
+  document.getElementById('btnCqBack').textContent = TLI_I18N.t('← 返回選擇素材','← Back to asset picker');
+  document.getElementById('cqEmbedCtx').textContent = TLI_I18N.t('建立後直接加入：','After creation it is added to: ') + tg + TLI_I18N.t('。這份測驗也會列在「測驗管理」。','. The quiz is also listed in Quiz Management.');
+}
+if (CQ_EMBED){
+  document.body.classList.add('cq-embed');
+  /* 等 a22_qbank.js（QB_SCORING 等）載入後才開建立測驗 */
+  window.addEventListener('DOMContentLoaded', function(){
+    openCreateQuizModal();
+    var cqCat = new URLSearchParams(location.search).get('cat');
+    if (cqCat && TYPE_OPTIONS.indexOf(cqCat) >= 0){ document.getElementById('cq_type').value = cqCat; syncCqType(); }
+    applyCqEmbed(); if (window.TLI_I18N) TLI_I18N.onRefresh(applyCqEmbed);
+  });
+}
 </script>
 <script src="../assets/_phase_map.js"></script>
 <script src="../assets/_phase_switch.js"></script>
 <script src="../assets/_idle_logout.js"></script>
+<script src="a22_qbank.js"></script>
 </body>
 </html>

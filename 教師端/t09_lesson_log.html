@@ -4,7 +4,7 @@
 <script src="../assets/_phase_core.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TLI Hub 教師端－學員自學進度</title>
+<title>TLI Hub 教師端－學生學習進度</title>
 <style>
 :root{
   --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
@@ -145,6 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mx th,.mx td{padding:8px 8px;border-top:1px solid var(--c-border);text-align:center;}
 .mx th{font-size:11.5px;color:var(--c-muted);font-weight:700;border-top:none;}
 .mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:#fff;}
+.mx-wide th,.mx-wide td:first-child{white-space:nowrap;} /* 20261130：實體課 20 個單元，不換行、表格內左右捲動 */
 .cell{display:inline-block;min-width:44px;padding:3px 6px;border-radius:6px;font-weight:700;}
 .c0{background:var(--c-bg);color:#98A2B3;}.c1{background:#FCEBDC;color:#9A4A0F;}.c2{background:#E6EEF8;color:var(--c-primary);}.c3{background:#E4F5F0;color:#0B6B52;}
 @media print{.side-nav,.topbar,.bottom-nav,.tool-bar,.fchip-bar,.no-print{display:none!important;}.app.has-side .content,.app.has-side .topbar{margin-left:0!important;}}
@@ -156,14 +157,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="side-brand"><a href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a></div>
     <div class="side-role"><strong></strong><span></span></div>
     <a class="side-link" href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
-    <a class="side-link active" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Study progress">學員自學進度</span></a>
+    <a class="side-link active" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning progress">學生學習進度</span></a>
     <a class="side-link" href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a class="side-link" href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Teaching calendar">教學行事曆</span></a>
     <a class="side-link" href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Learning reports">學習報告</span></a>
         <a class="side-link" href="../公開網站/p01_home.html" style="margin-top:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="nav_t.backToWebsite">回官網</span></a>
   </nav>
 
   <header class="topbar">
-    <div class="topbar-left"><a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a><div class="topbar-title" data-en="Study progress">學員自學進度</div></div>
+    <div class="topbar-left"><a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a><div class="topbar-title" data-en="Learning progress">學生學習進度</div></div>
     <div class="topbar-actions">
       <button class="bell-btn" onclick="toggleBell()" aria-label="通知" data-i18n-aria-label="common.notifications">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
@@ -177,7 +179,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </header>
 
   <main class="content">
-    <p class="page-sub" data-en="Lesson-by-lesson self-study progress for each student in a class.">各班學生在每一章的自學進度明細。</p>
+    <p class="page-sub" data-en="Lesson-by-lesson learning progress for each student in a class.">各班學生在每一章／單元的學習進度明細。</p>
     <div class="tool-bar">
       <select class="select-sm" id="clsSel" aria-label="班級"></select>
       <select class="select-sm" id="crsSel" aria-label="課程"></select>
@@ -187,15 +189,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     </div>
     <div class="card"><div class="mx-wrap" id="mxWrap"></div>
       <div class="cls-empty hidden" id="emptyState" data-en="No classes are assigned to you yet.">目前沒有指派給你的班級。</div></div>
-    <div class="small muted" style="margin-top:10px;" data-en="Each cell shows the share of items completed in that lesson.">格內數字為該章已完成項目的比例。</div>
+    <div class="small muted" style="margin-top:10px;" id="mxNote">格內數字為該章已完成項目的比例。</div>
 
     <div class="dw-ov hidden" id="drawerOv" onclick="if(event.target===this)TC.closeDrawer()"><div class="dw"><div id="drawerBody"></div></div></div>
   </main>
 
   <nav class="bottom-nav">
     <a  href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
-    <a class="active" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Study progress">學員自學進度</span></a>
+    <a class="active" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning progress">學生學習進度</span></a>
     <a  href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Calendar">行事曆</span></a>
     <a href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Reports">學習報告</span></a>
   </nav>
   <div class="toast hidden" id="toast"></div>
@@ -212,17 +215,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 var PL = TC.PL, T = TC.T, $ = TC.$;
 TC.init();
 /* 20261111 使用者要求：有多門自學課程時，加「課程」下拉一次看一門；欄位換成該課程的章，合計為該課程 */
+/* 20261130 使用者指示：頁名改「學生學習進度」；課程下拉加實體課「職場與生活華語（一）」（後台課程管理 AP-0038），欄位為 20 個單元。
+   單元名稱同後台（週次 課次 課程主題／單元名稱）。單元尚未掛素材、實體課進度怎麼算未定，格內先顯示「—」（使用者決定，待確認）。
+   點學生開的面板沒有這門課，面板維持原本的自學課程。 */
+var ONSITE = {id:'wl1', zh:'職場與生活華語（一）', en:'Mandarin for Work & Life I', units:[["W01 L0 發音","禮貌問候","W01 L0 Pronunciation","Greetings and Polite Expressions"],["W02 L1 家庭與溝通","自我介紹","W02 L1 Family and Communication","Self-Introduction"],["W03 L2（上） 日常生活與網路活動","請給我會議連結","W03 L2 (Part 1) Daily Life and Online Activities","Please Send Me the Meeting Link"],["W04 L2（下） 日常生活與網路活動","請給我會議連結","W04 L2 (Part 2) Daily Life and Online Activities","Please Send Me the Meeting Link"],["W05 L3（上） 健康與就醫","我今天不舒服","W05 L3 (Part 1) Health and Medical Visits","I Don't Feel Well Today"],["W06 L3（下） 健康與就醫","我今天不舒服","W06 L3 (Part 2) Health and Medical Visits","I Don't Feel Well Today"],["W07 L4（上） 生日與禮物","這個蛋糕多少錢？","W07 L4 (Part 1) Birthdays and Gifts","How Much Is This Cake?"],["W08 L4（下） 生日與禮物","這個蛋糕多少錢？","W08 L4 (Part 2) Birthdays and Gifts","How Much Is This Cake?"],["W09 L5（上） 科技與溝通","這台電腦是公司的","W09 L5 (Part 1) Technology and Communication","This Computer Belongs to the Company"],["W10 L5（下） 科技與溝通","這台電腦是公司的","W10 L5 (Part 2) Technology and Communication","This Computer Belongs to the Company"],["W11 L6（上） 家庭與日常作息","工作與生活","W11 L6 (Part 1) Family and Daily Routines","Work and Life"],["W12 L6（下） 家庭與日常作息","工作與生活","W12 L6 (Part 2) Family and Daily Routines","Work and Life"],["W13 L7（上） 租屋與搬家","我的房間在二樓","W13 L7 (Part 1) Renting and Moving","My Room Is on the Second Floor"],["W14 L7（下） 租屋與搬家","我的房間在二樓","W14 L7 (Part 2) Renting and Moving","My Room Is on the Second Floor"],["W15 L8（上） 偏好與計畫","明天下午三點可以嗎？","W15 L8 (Part 1) Preferences and Plans","Would tomorrow at 3:00 PM work for you?"],["W16 L8（下） 偏好與計畫","明天下午三點可以嗎？","W16 L8 (Part 2) Preferences and Plans","Would tomorrow at 3:00 PM work for you?"],["W17 L9（上） 銀行業務與理財觀念","從公司到銀行怎麼去？","W17 L9 (Part 1) Banking and Financial Awareness","How Do I Get from the Company to the Bank?"],["W18 L9（下） 銀行業務與理財觀念","從公司到銀行怎麼去？","W18 L9 (Part 2) Banking and Financial Awareness","How Do I Get from the Company to the Bank?"],["W19 L10（上） 意外事故與醫療處理","我昨天在公司受傷了","W19 L10 (Part 1) Accidents and Medical Care","I Was Injured at Work Yesterday"],["W20 L10（下） 意外事故與醫療處理","我昨天在公司受傷了","W20 L10 (Part 2) Accidents and Medical Care","I Was Injured at Work Yesterday"]]};
+function unitLabel(i){ return T('第 '+(i+1)+' 單元', 'Unit '+(i+1)); }
+function onsiteRows(useQ){ var q = useQ ? st.q.toLowerCase() : ''; var rows = TC.rows([st.cid], PL.COURSES[0].id).filter(function(x){ return !q || (x.r.name+' '+x.r.email).toLowerCase().indexOf(q)>=0; }); TC.sortRows(rows, 'name'); return rows; }
+function renderOnsite(){
+  var rows = onsiteRows(true);
+  var h = '<table class="mx mx-wide"><thead><tr><th>'+T('學生','Student')+'</th>'+ONSITE.units.map(function(u,i){ return '<th title="'+PL.esc(T(u[0]+'｜'+u[1], u[2]+' | '+u[3]))+'">'+unitLabel(i)+'</th>'; }).join('')+'<th>'+T('合計','Total')+'</th></tr></thead><tbody>';
+  h += rows.map(function(x){
+    return '<tr style="cursor:pointer;" onclick="TC.openStudent(\''+x.r.id+'\')"><td><b>'+PL.esc(x.r.name)+'</b>'+(x.r.status!=='已啟用'?' <span class="badge badge-muted">'+TC.stLbl(x.r.status)+'</span>':'')+'</td>'+
+      ONSITE.units.map(function(){ return '<td><span class="cell c0">—</span></td>'; }).join('')+'<td><b>—</b></td></tr>';
+  }).join('')+'</tbody></table>';
+  $('mxWrap').innerHTML = h; window._rows = rows;
+}
+function exportOnsite(){
+  var c = PL.classById(st.cid), rr = [[T('課程','Course'),T(ONSITE.zh,ONSITE.en)],[T('學生','Student'),'Email'].concat(ONSITE.units.map(function(u,i){ return unitLabel(i)+' '+T(u[0]+' '+u[1], u[2]+' '+u[3]); })).concat([T('合計','Total')])];
+  onsiteRows(false).forEach(function(x){ rr.push([x.r.name,x.r.email].concat(ONSITE.units.map(function(){ return '—'; })).concat(['—'])); });
+  PL.download('units_'+c.name.replace(/\s+/g,'_')+'_'+ONSITE.id+'_'+PL.today+'.csv', PL.csv(rr)); TC.toast(T('明細已下載','Detail downloaded'));
+}
 var cl = TC.myClasses(), st = {cid: PL.qs('class') || (cl[0] && cl[0].id), course: PL.qs('course') || PL.COURSES[0].id, q:'', sort:'name'};
-if(!PL.COURSES.some(function(c){ return c.id===st.course; })) st.course = PL.COURSES[0].id;
+if(st.course!==ONSITE.id && !PL.COURSES.some(function(c){ return c.id===st.course; })) st.course = PL.COURSES[0].id;
 function curCourse(){ return PL.COURSES.filter(function(c){ return c.id===st.course; })[0] || PL.COURSES[0]; }
 if(cl.map(function(c){return c.id;}).indexOf(st.cid)<0) st.cid = cl[0] ? cl[0].id : null;
 function cellCls(p){ return p>=100?'c3':(p>=50?'c2':(p>0?'c1':'c0')); }
 function render(){
+  var ON = st.course===ONSITE.id; /* 20261130：實體課「職場與生活華語（一）」 */
+  $('mxNote').textContent = ON ? T('這門實體課的單元尚未掛素材，進度怎麼計算待確認，格內先以「—」顯示。','Units in this classroom course have no materials yet and how progress is measured is to be confirmed, so cells show "—" for now.') : T('格內數字為該章已完成項目的比例。','Each cell shows the share of items completed in that lesson.');
   $('emptyState').classList.toggle('hidden', cl.length>0);
   $('clsSel').innerHTML = cl.map(function(c){ return '<option value="'+c.id+'"'+(c.id===st.cid?' selected':'')+'>'+PL.esc(c.name)+'</option>'; }).join('');
-  $('crsSel').innerHTML = PL.COURSES.map(function(c){ return '<option value="'+c.id+'"'+(c.id===st.course?' selected':'')+'>'+PL.esc(PL.courseName(c.id))+'</option>'; }).join('');
-  $('sSel').innerHTML = [['name',T('依姓名','By name')],['pct',T('完成率高到低','Completion high to low')],['pctAsc',T('完成率低到高','Completion low to high')],['last',T('最後學習時間','Last study')]].map(function(o){ return '<option value="'+o[0]+'"'+(st.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('');
+  $('crsSel').innerHTML = PL.COURSES.map(function(c){ return '<option value="'+c.id+'"'+(c.id===st.course?' selected':'')+'>'+PL.esc(PL.courseName(c.id))+'</option>'; }).join('') + '<option value="'+ONSITE.id+'"'+(ON?' selected':'')+'>'+PL.esc(T(ONSITE.zh,ONSITE.en))+'</option>';
+  $('sSel').innerHTML = [['name',T('依姓名','By name')],['pct',T('完成率高到低','Completion high to low')],['pctAsc',T('完成率低到高','Completion low to high')],['last',T('最後學習時間','Last study')]].filter(function(o){ return !ON || o[0]==='name'; }).map(function(o){ return '<option value="'+o[0]+'"'+((ON?'name':st.sort)===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('');
   if(!st.cid){ $('mxWrap').innerHTML=''; return; }
+  if(ON){ renderOnsite(); return; }
   var q = st.q.toLowerCase();
   var C = curCourse();
   var rows = TC.rows([st.cid], st.course).filter(function(x){ return !q || (x.r.name+' '+x.r.email).toLowerCase().indexOf(q)>=0; });
@@ -237,9 +263,10 @@ function render(){
 $('clsSel').addEventListener('change', function(){ st.cid=this.value; render(); });
 $('crsSel').addEventListener('change', function(){ st.course=this.value; render(); });
 $('q').addEventListener('input', function(){ st.q=this.value.trim(); render(); });
-$('sSel').addEventListener('change', function(){ st.sort=this.value; render(); });
+$('sSel').addEventListener('change', function(){ if(st.course!==ONSITE.id) st.sort=this.value; render(); });
 $('btnCsv').onclick = function(){
   if(!st.cid) return;
+  if(st.course===ONSITE.id){ exportOnsite(); return; }
   var c = PL.classById(st.cid), C = curCourse(), rr = [[T('課程','Course'),PL.courseName(C.id)],[T('學生','Student'),'Email'].concat(C.chapters.map(function(u,i){ return PL.chapterLabel(i)+' '+T(u.zh,u.en); })).concat([T('合計','Total')])];
   TC.rows([st.cid], st.course).forEach(function(x){ rr.push([x.r.name,x.r.email].concat(x.p.units.map(function(u){ return u.pct+'%'; })).concat([x.p.pct+'%'])); });
   PL.download('units_'+c.name.replace(/\s+/g,'_')+'_'+C.id+'_'+PL.today+'.csv', PL.csv(rr)); TC.toast(T('明細已下載','Detail downloaded'));

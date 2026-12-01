@@ -148,7 +148,7 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
     <div class="pwwrap"><input id="fPw2" type="password" autocomplete="new-password"><button type="button" class="pwtoggle" id="tg2" data-en="Show">顯示</button></div>
     <div class="errmsg" id="errPw2"></div>
   </div>
-  <label class="checkbox-label"><input type="checkbox" id="fAgree"><span><span data-en="I have read and agree to the">我已閱讀並同意</span><a href="#" onclick="openTerms();return false;" data-en="Terms of Service and Privacy Policy">服務條款與隱私權政策</a></span></label>
+  <label class="checkbox-label"><input type="checkbox" id="fAgree"><span><span data-en="I have read and agree to the " data-ja="次の内容を確認し、同意します：">我已閱讀並同意</span><a href="#" onclick="openTerms();return false;" data-en="Terms of Service and Privacy Policy">服務條款與隱私權政策</a></span></label>
   <div class="errmsg" id="errAgree" data-en="Please agree to the terms to continue.">請先同意服務條款與隱私權政策。</div>
   <div class="btnrow" style="justify-content:flex-end;"><button class="btn orange" id="btnActivate" data-en="Activate account">開通帳號</button></div>
 </div>
@@ -217,7 +217,7 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
     <div class="pwwrap"><input id="aPw2" type="password" autocomplete="new-password"><button type="button" class="pwtoggle" id="tgA2" data-en="Show">顯示</button></div>
     <div class="errmsg" id="errAPw2"></div>
   </div>
-  <label class="checkbox-label"><input type="checkbox" id="aAgree"><span><span data-en="I have read and agree to the">我已閱讀並同意</span><a href="#" onclick="openTerms();return false;" data-en="Terms of Service and Privacy Policy">服務條款與隱私權政策</a></span></label>
+  <label class="checkbox-label"><input type="checkbox" id="aAgree"><span><span data-en="I have read and agree to the " data-ja="次の内容を確認し、同意します：">我已閱讀並同意</span><a href="#" onclick="openTerms();return false;" data-en="Terms of Service and Privacy Policy">服務條款與隱私權政策</a></span></label>
   <div class="errmsg" id="errAAgree" data-en="Please agree to the terms to continue.">請先同意服務條款與隱私權政策。</div>
   <div class="btnrow" style="justify-content:flex-end;"><button class="btn orange" id="btnActAcct" data-en="Activate account">開通帳號</button></div>
 </div>
@@ -264,9 +264,10 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
 </div>
 <div class="toast" id="toastEl"></div>
 
-<script>window.TLI_I18N_PAGE_LANGS=['zh-TW','zh-CN','en'];</script>
+<script>window.TLI_I18N_PAGE_LANGS=['zh-TW','zh-CN','en','ja'];/* 20261201 使用者指示：加日文，與 SSO 登入頁 p14 一致（學生系統語系繁、簡、英、日） */</script>
 <script src="../assets/_shared_masters.js"></script>
 <script src="../assets/_i18n_dict.js"></script>
+<script src="../assets/_i18n_dict_ja.js"></script>
 <script src="../會員區/_project_learning.js"></script>
 <script src="../assets/_i18n.js"></script>
 <script>
@@ -296,8 +297,11 @@ function ctxHtml(){
   if(R.role==='學生' && TEA) rows.splice(4,0,[T('授課老師','Teacher'), TEA.name]);
   return rows.map(function(r){ return '<div class="ctx-row"><span>'+PL.esc(r[0])+'</span><span>'+PL.esc(r[1])+'</span></div>'; }).join('');
 }
+/* 20261201：含 Email 的整句（日文語序不同，不用拼接） */
+function finMailText(m){ return T('我們已寄出開通完成通知信到你的信箱（'+m+'），如果不是你本人操作，請立即聯絡 TLI。', {en:'We have sent an activation confirmation to your inbox ('+m+'). If this was not you, contact TLI right away.', ja:'有効化完了のお知らせを受信箱（'+m+'）に送信しました。心当たりがない場合は、すぐに TLI にご連絡ください。'}); }
+function resendText(m){ return T('已寄出新的開通信到 '+m+'，連結 14 天內有效。', {en:'A new activation email was sent to '+m+'. The link is valid for 14 days.', ja:'新しい有効化メールを '+m+' に送信しました。リンクの有効期限は14日間です。'}); }
 function showPane(id){ document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.id===id); }); }
-function renderCtx(){ if(R && $('expNote')){ $('expNote').textContent = R.expiresAt ? T('連結有效至 ','Valid until ')+R.expiresAt : ''; } }
+function renderCtx(){ if(R && $('expNote')){ $('expNote').textContent = R.expiresAt ? T('連結有效至 ',{en:'Valid until ',ja:'有効期限：'})+R.expiresAt : ''; } }
 /* ---- 密碼規則（2026-11-10 使用者指定）：至少 8 碼，大寫英文、小寫英文、數字、符號各至少 1 個 ---- */
 var PW_RULES=[
   {zh:'至少 8 碼', en:'At least 8 characters', test:function(v){ return v.length>=8; }},
@@ -322,9 +326,9 @@ function finish(kind){
   var dest = isTeacher ? '../教師端/t08_my_classes.html?rid='+R.id : '../會員區/m01_home.html?activated=project';
   $('finTitle').textContent = T('帳號已開通','Your account is active');
   $('finDesc').textContent = (isTeacher ? T('你可以在教師端查看班級學生的學習進度。','You can now see your students’ learning progress in the teacher portal.')
-                                       : T('你已加入 ','You have joined ')+CLS.name+T('，可以開始自學課程並預約 Mandarin Lounge。',' and can start the self-paced course and book Mandarin Lounge.'));
+                                       : T('你已加入 '+CLS.name+'，可以開始自學課程並預約 Mandarin Lounge。', {en:'You have joined '+CLS.name+' and can start the self-paced course and book Mandarin Lounge.', ja:CLS.name+' に参加しました。自学コースの受講と Mandarin Lounge の予約を始められます。'}));
   $('finNote').textContent = P.name+'・'+PL.projectName()+'・'+CLS.name;
-  $('finMail').textContent = kind==='login' ? '' : T('我們已寄出開通完成通知信到你的信箱（','We have sent an activation confirmation to your inbox (')+R.email+T('），如果不是你本人操作，請立即聯絡 TLI。','). If this was not you, contact TLI right away.');
+  $('finMail').textContent = kind==='login' ? '' : finMailText(R.email);
   var go=$('finGo'); go.href=dest; go.textContent = isTeacher ? T('前往我的班級','Go to My Classes') : T('前往首頁','Go to Home');
   showPane('paneFin');
 }
@@ -359,7 +363,7 @@ function init(){
 $('btnResend').addEventListener('click', function(){
   R.status='已寄開通信'; R.sentAt=PL.today; R.expiresAt=PL.addDays(PL.today,14); R.linkToken='k'+Date.now().toString(36)+Math.floor(Math.random()*100);
   if(typeof TLI_MASTERS.saveProjectData==='function') TLI_MASTERS.saveProjectData();
-  $('resendDone').textContent=T('已寄出新的開通信到 ','A new activation email was sent to ')+R.email+T('，連結 14 天內有效。','. The link is valid for 14 days.');
+  $('resendDone').textContent=resendText(R.email);
   $('resendDone').style.display='block'; $('resendNew').style.display='block';
   $('openNew').href='p13_activate.html?rid='+encodeURIComponent(R.id)+'&t='+encodeURIComponent(R.linkToken);
   $('btnResend').disabled=true; $('btnResend').textContent=T('已寄出','Sent');
@@ -428,7 +432,7 @@ function acctCtxHtml(a){
 function renderAcct(){
   if(!A) return;
   if($('aCtx')) $('aCtx').innerHTML=acctCtxHtml(A);
-  var d=$('aExpDesc'); if(d) d.textContent = A.email ? T('按下方按鈕，我們會寄一封新的開通信到名單上的 Email（','Request a new activation email. It will go to the email on your roster (')+A.email+T('）。',').') : T('這個帳號沒有 Email，請向公司人資索取新的啟用碼。','This account has no email. Ask your HR for a new activation code.');
+  var d=$('aExpDesc'); if(d) d.textContent = A.email ? T('按下方按鈕，我們會寄一封新的開通信到名單上的 Email（'+A.email+'）。', {en:'Request a new activation email. It will go to the email on your roster ('+A.email+').', ja:'下のボタンを押すと、名簿のメールアドレス（'+A.email+'）に新しい有効化メールを送信します。'}) : T('這個帳號沒有 Email，請向公司人資索取新的啟用碼。','This account has no email. Ask your HR for a new activation code.');
   var b=$('btnAResend'); if(b) b.style.display = A.email ? '' : 'none';
 }
 function aMeterRender(){ renderRules('aPw','aRules'); }
@@ -490,7 +494,7 @@ $('btnActAcct').addEventListener('click', function(){
   $('finTitle').textContent=T('帳號已開通','Your account is active');
   $('finDesc').textContent=T('之後可在學員區自行修改密碼。','You can change your password later in the student area.');
   $('finNote').textContent=unitName(A)+'・'+A.name;
-  $('finMail').textContent = A.email ? T('我們已寄出開通完成通知信到你的信箱（','We have sent an activation confirmation to your inbox (')+A.email+T('），如果不是你本人操作，請立即聯絡 TLI。','). If this was not you, contact TLI right away.') : '';
+  $('finMail').textContent = A.email ? finMailText(A.email) : '';
   var go=$('finGo'); go.href=destOf(A); go.textContent=T('進入學員區','Go to student area');
   showPane('paneFin');
 });
@@ -498,7 +502,7 @@ $('btnActAcct').addEventListener('click', function(){
 $('btnAResend').addEventListener('click', function(){
   if(!A||!A.email) return;
   A.activationStatus='已寄通知'; A.sentAt=nowStr(); A.linkToken=M.newActivationCode(); M.saveMemberData();
-  $('aResendDone').textContent=T('已寄出新的開通信到 ','A new activation email was sent to ')+A.email+T('，連結 14 天內有效。','. The link is valid for 14 days.');
+  $('aResendDone').textContent=resendText(A.email);
   $('aResendDone').style.display='block'; $('aResendNew').style.display='block';
   var o=orgOf(A);
   $('aOpenNew').href='p13_activate.html?email='+encodeURIComponent(A.email)+'&code='+encodeURIComponent(A.linkToken);

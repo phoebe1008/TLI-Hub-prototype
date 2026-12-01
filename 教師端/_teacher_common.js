@@ -25,7 +25,7 @@
   function bar(p){ return '<div class="skill-bar-track"><div class="skill-bar-fill'+(p<25?' warn':'')+'" style="width:'+p+'%"></div></div>'; }
 
   /* 個人自學歷程（20261111 改為置中彈窗；元素 id 沿用 drawerOv／drawerBody） */
-  /* 20261111：多門課程時，彈窗上方可切換課程；完成率、最後學習、各章進度、最近學習、匯出都依所選課程（同 t09 規則，docs/04 §E）。Lounge 與課程無關，不受影響 */
+  /* 20261111：多門課程時，彈窗上方可切換課程；完成率、最後學習、各章進度、最近學習都依所選課程（同 t09 規則，docs/04 §E）。Lounge 與課程無關，不受影響 */
   function openStudent(rid, cid){
     cid = cid || PL.COURSES[0].id;
     var r = PL.rosterById(rid), c = PL.classById(r.classId), p = PL.progress(rid, cid), lg = PL.lounge(rid, quota());
@@ -43,15 +43,10 @@
       (p.recent.length ? p.recent.map(function(x){ return '<div class="recent-row"><span class="rr-date">'+PL.mdLabel(x.date)+'</span><span class="rr-unit">'+x.sec+' '+PL.esc(T(x.secZh,x.secEn))+'・'+PL.typeName(x.type)+'</span></div>'; }).join('') : '<div class="small muted">'+T('尚無學習紀錄。','No study activity yet.')+'</div>')+
       '<h4 class="dh">Mandarin Lounge（'+T('累計 ','total ')+lg.term+T(' 場',' sessions')+'）</h4>'+
       (hist.length ? hist.map(function(b){ return '<div class="recent-row"><span class="rr-date">'+PL.mdLabel(b.date)+'</span><span class="rr-unit">'+(b.type==='group'?T('團體','Group'):T('一對一','1-on-1'))+'・'+PL.esc(b.teacher)+'</span><span class="rr-attend">'+(b.status==='done'?T('已完成','Done'):T('已預約','Booked'))+'</span></div>'; }).join('') : '<div class="small muted">'+T('本月尚未使用。','Not used this month.')+'</div>')+
-      '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" id="dwCsv">'+T('匯出個人報告','Export student report')+'</button><button class="btn btn-outline btn-sm" id="dwClose">'+T('關閉','Close')+'</button></div>';
+      '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" id="dwClose">'+T('關閉','Close')+'</button></div>'; /* 20261130 使用者指示：移除「匯出個人報告」，個人報告改用「學習報告 › 個人報告」（t14） */
     $('drawerBody').innerHTML = h; $('drawerOv').classList.remove('hidden');
     $('dwClose').onclick = closeDrawer;
     if($('dwCrs')) $('dwCrs').onchange = function(){ openStudent(rid, this.value); };
-    $('dwCsv').onclick = function(){
-      var rr = [[T('學生自學報告','Student learning report')],[T('姓名','Name'),r.name],['Email',r.email],[T('班級','Class'),c.name],[T('課程','Course'),PL.courseName(p.cid)],[T('完成率','Completion'),p.pct+'%'],[T('最後學習','Last study'),lastTxt(p)],[T('Lounge 本週','Lounge this week'),lg.used+'/'+lg.quota],[],[T('章','Lesson'),T('已完成項目','Done'),T('項目數','Items'),T('完成率','Rate')]];
-      p.units.forEach(function(u,i){ rr.push([PL.chapterLabel(i)+' '+T(u.zh,u.en),u.done,u.total,u.pct+'%']); });
-      PL.download('student_'+r.name.replace(/\s+/g,'_')+'_'+PL.today+'.csv', PL.csv(rr)); toast(T('個人報告已下載','Report downloaded'));
-    };
   }
   function closeDrawer(){ $('drawerOv').classList.add('hidden'); }
   function exportRows(list, name){
