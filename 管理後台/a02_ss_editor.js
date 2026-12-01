@@ -20,13 +20,39 @@
   '.loctabs button{background:none;border:1px solid transparent;border-bottom:0;padding:8px 14px;font-size:13px;color:var(--g500);cursor:pointer;border-radius:6px 6px 0 0;font-family:inherit}' +
   '.loctabs button.on{background:#fff;border-color:var(--g200);color:var(--g900);font-weight:600;margin-bottom:-1px}' +
   /* 20261201 使用者指示：單元「核心目標」改簡易文字編輯器（換行、粗體、編號／圓點清單、文字顏色；不含圖片） */
-  '.sse-rte{border:1px solid var(--g200);border-radius:8px;overflow:hidden;background:#fff}' +
-  '.sse-rte-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:4px 6px;background:var(--g50);border-bottom:1px solid var(--g200)}' +
-  '.sse-rte-bar .btn.sm{min-width:30px;padding:2px 8px}' +
-  '.sse-rte-sep{width:1px;height:18px;background:var(--g200);margin:0 4px}' +
-  '.sse-rte-sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}' +
-  '.sse-rte-area{min-height:64px;padding:8px 10px;font-size:13.5px;line-height:1.6;outline:none}' +
-  '.sse-rte-area:focus{box-shadow:inset 0 0 0 2px #C7DAF0}' +
+  '.sse-rte{border:1px solid var(--g200);border-radius:8px;background:#fff;transition:border-color .15s,box-shadow .15s}' +
+  '.sse-rte:focus-within{border-color:#1B4E8C;box-shadow:0 0 0 3px rgba(27,78,140,.12)}' +
+  /* 20261201 使用者指示「編輯器專業一點」：圖示工具列、分組、按下狀態、文字顏色下拉色盤 */
+  '.sse-rte-bar{position:relative;display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:4px 6px;background:var(--g50);border-bottom:1px solid var(--g200);border-radius:8px 8px 0 0}' +
+  '.sse-rte-b{display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:30px;height:30px;padding:0 6px;border:1px solid transparent;border-radius:6px;background:none;color:#344054;cursor:pointer;font-family:inherit}' +
+  '.sse-rte-b:hover:not(:disabled){background:#E8EEF6;color:#1B4E8C}' +
+  '.sse-rte-b.on{background:#DCE7F5;border-color:#B7CBE6;color:#1B4E8C}' +
+  '.sse-rte-b:disabled{color:#C0C5CF;cursor:default}' +
+  '.sse-rte-b:focus-visible{outline:2px solid #1B4E8C;outline-offset:1px}' +
+  '.sse-rte-b svg{width:16px;height:16px;flex:none}' +
+  '.sse-rte-b.caret{min-width:18px;padding:0 2px}.sse-rte-b.caret svg{width:12px;height:12px}' +
+  '.sse-rte-color{display:inline-flex;align-items:center;border-radius:6px}' +
+  '.sse-rte-color .sse-rte-b:first-child{flex-direction:column;gap:0;padding-top:3px}' +
+  '.sse-rte-cbar{display:block;width:16px;height:3px;border-radius:2px;margin-top:1px}' +
+  '.sse-rte-sep{width:1px;height:20px;background:var(--g200);margin:0 5px}' +
+  '.sse-rte-pop{display:none;position:absolute;z-index:30;top:100%;margin-top:4px;min-width:186px;padding:6px;background:#fff;border:1px solid var(--g200);border-radius:8px;box-shadow:0 8px 24px rgba(16,24,40,.14)}' +
+  '.sse-rte-pop.open{display:block}' +
+  '.sse-rte-pop button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:none;border-radius:6px;background:none;font-size:13px;color:var(--g900);cursor:pointer;font-family:inherit;text-align:left}' +
+  '.sse-rte-pop button:hover{background:var(--g50)}' +
+  '.sse-rte-pop .t{font-size:11.5px;color:var(--g500);padding:2px 8px 4px}' +
+  /* 格狀色盤：目前套用的顏色打勾（深色格白勾、淺色格深勾） */
+  '.sse-rte-grid{display:grid;grid-template-columns:repeat(5,28px);gap:6px;padding:4px 6px 6px}' +
+  '.sse-rte-pop .sse-rte-cell{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:6px;border:1px solid rgba(16,24,40,.12);color:#fff;cursor:pointer}' +
+  '.sse-rte-pop .sse-rte-cell:hover{transform:scale(1.08);box-shadow:0 2px 6px rgba(16,24,40,.18)}' +
+  '.sse-rte-pop .sse-rte-cell:focus-visible{outline:2px solid #1B4E8C;outline-offset:2px}' +
+  '.sse-rte-cell svg{width:14px;height:14px;display:none}.sse-rte-cell.on svg{display:block}' +
+  '.sse-rte-cell.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1B4E8C}' +
+  '[id^="chgpop_hl"] .sse-rte-cell{color:#101828}' +
+  '.sse-rte-pop .sse-rte-none{display:flex;align-items:center;gap:8px;width:100%;margin-top:2px;padding:6px 8px;border:none;border-top:1px solid var(--g200);border-radius:0;background:none;font-size:13px;color:var(--g900);cursor:pointer;font-family:inherit}' +
+  '.sse-rte-pop .sse-rte-none.on{font-weight:600}' +
+  '.sse-rte-cell.x{display:inline-block;width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#fff 45%,#D92D20 45%,#D92D20 55%,#fff 55%);border:1px solid var(--g200)}' +
+  '.sse-rte-sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(16,24,40,.12)}' +
+  '.sse-rte-area{min-height:72px;padding:10px 12px;font-size:13.5px;line-height:1.7;outline:none;border-radius:0 0 8px 8px}' +
   '.sse-rte-area:empty:before{content:attr(data-ph);color:var(--g500)}' +
   '.sse-rte-area ol,.sse-rte-area ul{margin:2px 0;padding-left:22px}'; document.head.appendChild(st); })();
 /* 錨點：目標位置＝區塊頂端 − 浮動區塊底緣（top 107px＋本身高度）− 12px 間距；捲動時標示目前所在區塊 */
@@ -383,23 +409,125 @@ function sseItemRow(x, L){
    依據：使用者 2026-11-30 指示；欄位名稱取自客戶「GateWay_60小時課程進度表」20週課程進度表的「核心目標」欄。舊資料沒有此欄，顯示時補空白。 */
 /* 20261201 使用者指示：核心目標改簡易文字編輯器，支援換行、粗體、清單標號（1、2 或圓點）、顏色標記，以便並列多項教學重點（不需圖片）。
    內容存 HTML；前台教室頁用 TLI_MASTERS.richHtml 只保留這幾種格式。顏色四色取自前台既有配色（紅 #B42318、藍 #1B4E8C、綠 #0B6B52、橘 #CF691F），為推論、待確認。 */
-var SSE_GOAL_COLORS = [['#B42318','紅','Red'],['#1B4E8C','藍','Blue'],['#0B6B52','綠','Green'],['#CF691F','橘','Orange']];
+/* 20261201 使用者指示「這個編輯器的功能能否專業一點」：工具列改圖示按鈕並分組（復原／重做｜粗體、斜體、底線｜編號、圓點清單、減少／增加縮排｜文字顏色、螢光標記｜清除格式），
+   游標所在格式會亮起；Ctrl+B／I／U 快速鍵；清單內 Tab／Shift+Tab 調整層級；貼上時只保留純文字（避免從 Word 帶入字型、表格）。
+   斜體、底線、清除格式依 Connect 2.0 規格 4.3 富文字編輯器工具列（粗斜底線、清單、清除格式）；縮排只用於清單層級。仍不含標題、連結、圖片、嵌入（使用者同日指示不需圖片）。
+   20261201 使用者同意：文字顏色改為格狀色盤 10 色（含預設），每色對白底對比 ≥ 4.5（WCAG AA）；新增「螢光標記」5 色（淺底，黑字對比 ≥ 14）；不提供自訂顏色。
+   色碼為新達建議（無客戶依據）；先調整後台，前台教室頁尚未顯示螢光標記。 */
+var SSE_GOAL_COLORS = [['#101828','預設（黑）','Default (black)'],['#475467','灰','Gray'],['#B42318','紅','Red'],['#B54708','橘','Orange'],['#0B6B52','綠','Green'],
+  ['#0E7090','青','Teal'],['#1B4E8C','藍','Blue'],['#6941C6','紫','Purple'],['#C11574','洋紅','Magenta']];
+var SSE_GOAL_HL = [['#FEF0C7','黃','Yellow'],['#D1FADF','綠','Green'],['#D1E9FF','藍','Blue'],['#FCE7F6','粉','Pink'],['#FDEAD7','橘','Orange']];
+var SSE_RTE_LAST = '#B42318', SSE_RTE_HL_LAST = '#FEF0C7';   /* 主按鈕直接套用上次選的顏色 */
+var SSE_RTE_IC = {
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  bold:'<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',
+  italic:'<line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/>',
+  underline:'<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/>',
+  insertOrderedList:'<line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  insertUnorderedList:'<line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/>',
+  outdent:'<polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>',
+  indent:'<polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>',
+  color:'<path d="m6 15 6-11 6 11"/><line x1="8.3" y1="11" x2="15.7" y2="11"/>',
+  highlight:'<path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
+  caret:'<polyline points="6 9 12 15 18 9"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  removeFormat:'<path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="21" y1="15" x2="15" y2="21"/>'
+};
+function sseRteIcon(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='bold'?'2.6':(k==='check'?'3':'2'))+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SSE_RTE_IC[k]+'</svg>'; }
+/* 顏色工具：主按鈕套用上次顏色＋▾ 開格狀色盤（kind：fg 文字顏色、hl 螢光標記） */
+function sseRteColorTool(id, kind){
+  var fg = kind === 'fg', last = fg ? SSE_RTE_LAST : SSE_RTE_HL_LAST, name = fg ? T('文字顏色','Text color') : T('螢光標記','Highlight');
+  var list = fg ? SSE_GOAL_COLORS : SSE_GOAL_HL;
+  var sw = list.map(function(c){ return '<button type="button" class="sse-rte-cell" role="menuitemradio" data-color="'+c[0]+'" title="'+escAttr(T(c[1],c[2]))+'" aria-label="'+escAttr(name+'：'+T(c[1],c[2]))+'" style="background:'+c[0]+'" onmousedown="event.preventDefault()" onclick="sseRtePick(\''+id+'\',\''+kind+'\',\''+c[0]+'\')">'+sseRteIcon('check')+'</button>'; }).join('');
+  var none = fg ? '' : '<button type="button" class="sse-rte-none" data-color="none" onmousedown="event.preventDefault()" onclick="sseRtePick(\''+id+'\',\'hl\',\'none\')"><span class="sse-rte-cell x" aria-hidden="true"></span>'+T('移除螢光標記','Remove highlight')+'</button>';
+  return '<span class="sse-rte-color" data-kind="'+kind+'">' +
+      '<button type="button" class="sse-rte-b" data-cmd="'+(fg?'foreColor':'hiliteColor')+'" title="'+escAttr(name+T('（套用目前顏色）',' (apply current)'))+'" aria-label="'+escAttr(name)+'" onmousedown="event.preventDefault()" onclick="sseRtePick(\''+id+'\',\''+kind+'\','+(fg?'SSE_RTE_LAST':'SSE_RTE_HL_LAST')+')">'+sseRteIcon(fg?'color':'highlight')+'<span class="sse-rte-cbar" data-bar="'+kind+'" style="background:'+last+'"></span></button>' +
+      '<button type="button" class="sse-rte-b caret" data-cmd="menu-'+kind+'" title="'+escAttr(T('選擇','Choose ')+name)+'" aria-label="'+escAttr(T('選擇','Choose ')+name)+'" aria-haspopup="true" onmousedown="event.preventDefault()" onclick="sseRteMenu(\''+id+'\',\''+kind+'\')">'+sseRteIcon('caret')+'</button></span>' +
+    '<div class="sse-rte-pop" id="chgpop_'+kind+'_'+id+'" role="menu"><div class="t">'+name+'</div><div class="sse-rte-grid">'+sw+'</div>'+none+'</div>';
+}
 function sseGoalHtml(ch, L){
-  var tb = function(label, cmd, val, tip){ return '<button type="button" class="btn ghost sm" title="'+escAttr(tip)+'" aria-label="'+escAttr(tip)+'" onmousedown="event.preventDefault()" onclick="sseGoalFmt(\''+ch.id+'\',\''+cmd+'\''+(val?',\''+val+'\'':'')+')">'+label+'</button>'; };
-  var sw = function(c){ return '<span class="sse-rte-sw" style="background:'+c+'"></span>'; };
-  return '<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start;padding:2px 14px 8px 48px"><label class="small" for="chg_'+ch.id+'" style="color:var(--g500);white-space:nowrap;padding-top:8px">'+T('核心目標','Core objective')+'</label>' +
-    '<div style="flex:1;min-width:200px"><div class="sse-rte"><div class="sse-rte-bar">' +
-      tb('<b>B</b>','bold','',T('粗體','Bold')) + tb('1.','insertOrderedList','',T('編號清單（1、2…）','Numbered list')) + tb('•','insertUnorderedList','',T('圓點清單','Bulleted list')) + '<span class="sse-rte-sep"></span>' +
-      SSE_GOAL_COLORS.map(function(c){ return tb(sw(c[0]),'foreColor',c[0],T('文字顏色：'+c[1],'Text color: '+c[2])); }).join('') + tb(sw('#101828'),'foreColor','#101828',T('恢復預設顏色','Default color')) + '</div>' +
-      '<div class="sse-rte-area" id="chg_'+ch.id+'" contenteditable="true" role="textbox" aria-multiline="true" data-ph="'+escAttr(T('本單元的核心目標（選填）；可換行、粗體、清單、顏色標記','Core objective of this lesson (optional)'))+'" oninput="sseGoalSet(\''+ch.id+'\')" onblur="sseGoalBlur(\''+ch.id+'\')">'+sseV(ch.goal,L)+'</div></div>'+sseRefHtml(ch.goal,true)+'</div></div>';
+  var id = ch.id;
+  var tb = function(cmd, tip, extra){ return '<button type="button" class="sse-rte-b'+(extra||'')+'" data-cmd="'+cmd+'" title="'+escAttr(tip)+'" aria-label="'+escAttr(tip)+'" onmousedown="event.preventDefault()" onclick="sseGoalFmt(\''+id+'\',\''+cmd+'\')">'+sseRteIcon(cmd)+'</button>'; };
+  var sep = '<span class="sse-rte-sep" aria-hidden="true"></span>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start;padding:2px 14px 8px 48px"><label class="small" for="chg_'+id+'" style="color:var(--g500);white-space:nowrap;padding-top:8px">'+T('核心目標','Core objective')+'</label>' +
+    '<div style="flex:1;min-width:200px"><div class="sse-rte"><div class="sse-rte-bar" id="chgbar_'+id+'" role="toolbar" aria-label="'+escAttr(T('核心目標格式工具列','Core objective formatting'))+'">' +
+      tb('undo', T('復原（Ctrl+Z）','Undo (Ctrl+Z)')) + tb('redo', T('重做（Ctrl+Y）','Redo (Ctrl+Y)')) + sep +
+      tb('bold', T('粗體（Ctrl+B）','Bold (Ctrl+B)')) + tb('italic', T('斜體（Ctrl+I）','Italic (Ctrl+I)')) + tb('underline', T('底線（Ctrl+U）','Underline (Ctrl+U)')) + sep +
+      tb('insertOrderedList', T('編號清單（1、2…）','Numbered list')) + tb('insertUnorderedList', T('圓點清單','Bulleted list')) +
+      tb('outdent', T('減少縮排（Shift+Tab，清單內）','Decrease indent (Shift+Tab, in lists)')) + tb('indent', T('增加縮排（Tab，清單內）','Increase indent (Tab, in lists)')) + sep +
+      sseRteColorTool(id, 'fg') + sseRteColorTool(id, 'hl') + sep + tb('removeFormat', T('清除格式（粗體、斜體、底線、顏色、螢光標記）','Clear formatting')) + '</div>' +
+      '<div class="sse-rte-area" id="chg_'+id+'" contenteditable="true" role="textbox" aria-multiline="true" data-ph="'+escAttr(T('本單元的核心目標（選填）；可換行、粗體、清單、顏色標記','Core objective of this lesson (optional)'))+'" oninput="sseGoalSet(\''+id+'\')" onblur="sseGoalBlur(\''+id+'\')" onkeydown="sseGoalKey(event,\''+id+'\')" onpaste="sseGoalPaste(event,\''+id+'\')" onfocus="sseRteSync(\''+id+'\')" onkeyup="sseRteSync(\''+id+'\')" onmouseup="sseRteSync(\''+id+'\')">'+sseV(ch.goal,L)+'</div></div>'+sseRefHtml(ch.goal,true)+'</div></div>';
 }
 function sseGoalSet(id){ var el = document.getElementById('chg_'+id); if (!el) return; sseFind('ch',id).o.goal[SSE.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; sseDirty(); }
 function sseGoalBlur(id){ var el = document.getElementById('chg_'+id); if (el && !sseTxt(el.innerHTML)) el.innerHTML = ''; }   /* 清空後讓提示文字再出現 */
+function sseRteInList(id){
+  var el = document.getElementById('chg_'+id), s = window.getSelection(); if (!el || !s || !s.rangeCount) return false;
+  var n = s.anchorNode; while (n && n !== el){ if (n.nodeName === 'LI') return true; n = n.parentNode; }
+  return false;
+}
+/* rgb(…)／#hex 轉成小寫 #rrggbb，用來比對色盤目前套用的顏色 */
+function sseRteHex(v){
+  v = String(v || '').trim(); var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?/i.exec(v);
+  if (m){ if (m[4] !== undefined && +m[4] === 0) return ''; return '#' + [m[1],m[2],m[3]].map(function(x){ return ('0'+(+x).toString(16)).slice(-2); }).join(''); }
+  return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
+}
+/* 工具列按鈕狀態：游標所在的格式亮起；縮排只在清單內可用；色盤標示目前顏色 */
+function sseRteSync(id){
+  var bar = document.getElementById('chgbar_'+id); if (!bar) return;
+  ['bold','italic','underline','insertOrderedList','insertUnorderedList'].forEach(function(c){
+    var b = bar.querySelector('[data-cmd="'+c+'"]'); if (!b) return;
+    var on = false; try { on = document.queryCommandState(c); } catch(e){}
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var inLi = sseRteInList(id);
+  ['indent','outdent'].forEach(function(c){ var b = bar.querySelector('[data-cmd="'+c+'"]'); if (b) b.disabled = !inLi; });
+  var fg = '', hl = '';
+  try { fg = sseRteHex(document.queryCommandValue('foreColor')); hl = sseRteHex(document.queryCommandValue('hiliteColor') || document.queryCommandValue('backColor')); } catch(e){}
+  [['fg', fg || '#101828'], ['hl', hl || 'none']].forEach(function(k){
+    var p = document.getElementById('chgpop_'+k[0]+'_'+id); if (!p) return;
+    p.querySelectorAll('[data-color]').forEach(function(b){ var on = b.getAttribute('data-color').toLowerCase() === k[1]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  });
+}
+document.addEventListener('selectionchange', function(){ var a = document.activeElement; if (a && a.classList && a.classList.contains('sse-rte-area')) sseRteSync(a.id.slice(4)); });
+document.addEventListener('mousedown', function(e){ document.querySelectorAll('.sse-rte-pop.open').forEach(function(p){ if (!p.contains(e.target) && !(e.target.closest && e.target.closest('[data-cmd^="menu-"]'))) p.classList.remove('open'); }); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.querySelectorAll('.sse-rte-pop.open').forEach(function(p){ p.classList.remove('open'); }); });
+function sseRteMenu(id, kind){
+  var p = document.getElementById('chgpop_'+kind+'_'+id); if (!p) return;
+  var open = !p.classList.contains('open');
+  document.querySelectorAll('.sse-rte-pop.open').forEach(function(x){ x.classList.remove('open'); });
+  if (open){ var c = document.querySelector('#chgbar_'+id+' .sse-rte-color[data-kind="'+kind+'"]'), bar = document.getElementById('chgbar_'+id);
+    var left = c ? c.offsetLeft : 0; if (bar && left + 220 > bar.clientWidth) left = Math.max(0, bar.clientWidth - 220);
+    p.style.left = left+'px'; sseRteSync(id); p.classList.add('open'); }
+}
+function sseRtePick(id, kind, color){
+  document.querySelectorAll('.sse-rte-pop.open').forEach(function(x){ x.classList.remove('open'); });
+  if (kind === 'fg'){
+    if (color !== '#101828'){ SSE_RTE_LAST = color; document.querySelectorAll('.sse-rte-cbar[data-bar="fg"]').forEach(function(b){ b.style.background = color; }); }
+    sseGoalFmt(id, 'foreColor', color);
+  } else {
+    if (color !== 'none'){ SSE_RTE_HL_LAST = color; document.querySelectorAll('.sse-rte-cbar[data-bar="hl"]').forEach(function(b){ b.style.background = color; }); }
+    sseGoalFmt(id, 'hiliteColor', color === 'none' ? 'transparent' : color);
+  }
+}
 function sseGoalFmt(id, cmd, val){
   var el = document.getElementById('chg_'+id); if (!el) return; el.focus();
-  if (cmd === 'foreColor') document.execCommand('styleWithCSS', false, true);   /* 顏色存成 <span style="color">，粗體仍是 <b> */
+  if ((cmd === 'indent' || cmd === 'outdent') && !sseRteInList(id)) return;   /* 縮排只用於清單層級，避免產生前台不支援的引用區塊 */
+  var css = (cmd === 'foreColor' || cmd === 'hiliteColor');
+  if (css) document.execCommand('styleWithCSS', false, true);   /* 顏色、螢光存成 style（color／background-color），粗體仍是 <b> */
   document.execCommand(cmd, false, val || null);
-  if (cmd === 'foreColor') document.execCommand('styleWithCSS', false, false);
+  if (css) document.execCommand('styleWithCSS', false, false);
+  if (cmd === 'removeFormat') el.querySelectorAll('[style*="background"]').forEach(function(n){ n.style.backgroundColor = ''; if (!n.getAttribute('style')) n.removeAttribute('style'); });   /* 清除格式也拿掉螢光標記 */
+  sseGoalSet(id); sseRteSync(id);
+}
+function sseGoalKey(e, id){
+  if (e.key === 'Tab' && sseRteInList(id)){ e.preventDefault(); sseGoalFmt(id, e.shiftKey ? 'outdent' : 'indent'); }
+}
+/* 貼上只保留純文字（保留換行），避免帶入外部字型、大小、表格 */
+function sseGoalPaste(e, id){
+  var cd = e.clipboardData || window.clipboardData; if (!cd) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, cd.getData('text/plain') || '');
   sseGoalSet(id);
 }
 function sseStructureHtml(){
