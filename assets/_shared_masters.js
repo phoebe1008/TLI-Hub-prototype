@@ -747,7 +747,7 @@ function onsiteWl1Chapters(){ var st = onsiteCourseSaved(ONSITE_WL1); return st 
 function richHtml(s){
   return String(s == null ? '' : s).replace(/<(\/?)([a-z0-9]+)([^>]*)>/gi, function(m, c, t, a){
     t = t.toLowerCase(); if (t === 'font') t = 'span';
-    if (!/^(b|strong|ol|ul|li|br|div|p|span)$/.test(t)) return '';
+    if (!/^(b|strong|i|em|u|ol|ul|li|br|div|p|span)$/.test(t)) return '';   /* 20261201：後台核心目標編輯器加斜體、底線 */
     if (c || t === 'br') return '<' + c + t + '>';
     /* 文字顏色可能寫在任何標籤上（例：<b style="color:…">、<font color>），只保留 color */
     var k = /color\s*[:=]\s*["']?\s*(#[0-9a-f]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))/i.exec(a);
