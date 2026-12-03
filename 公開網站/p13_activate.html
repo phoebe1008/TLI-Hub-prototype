@@ -13,11 +13,16 @@ html,body{overflow-x:hidden;}
 body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
 background:var(--g50);color:var(--g900);min-height:100vh;}
 a{color:var(--navy);}
-.wrap{max-width:600px;margin:0 auto;padding:32px 20px 60px;}
-.topmark{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:22px;}
+/* 20261203 使用者指示：開通頁與登入頁卡片大小、版型統一（內容寬 420、padding 26、圓角 10、頂部 logo 列同登入頁） */
+.wrap{max-width:460px;margin:0 auto;padding:44px 20px 60px;}
+.topmark{height:64px;display:flex;align-items:center;gap:10px;padding:0 24px;background:#fff;border-bottom:1px solid var(--g200);}
 .topmark img{height:30px;}
-.topmark span{font-size:13px;color:var(--g500);border-left:1px solid var(--g200);padding-left:10px;}
-.card{background:#fff;border:1px solid var(--g200);border-radius:14px;padding:30px;box-shadow:0 1px 3px rgba(16,24,40,.06);}
+/* 20261203 使用者指示：開通頁 logo 改為 TLI × CONNECT（原「帳號開通」字樣移除，頁內標題已有） */
+.topmark span{line-height:1;}
+@media(max-width:560px){.topmark{padding:0 14px;gap:6px;}.topmark img{height:22px;}.topmark .cobrand-x,.topmark .cobrand-name{font-size:14px!important;}}
+.topmark .cobrand-x{font-size:20px;font-weight:300;color:#98A2B3;}
+.topmark .cobrand-name{font-size:20px;font-weight:800;letter-spacing:.08em;color:#1B4E8C;}
+.card{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:26px;box-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);}
 .intro-line{font-size:12.5px;color:#667085;margin-bottom:18px;}
 .steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:26px;}
 .stepitem{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;}
@@ -125,8 +130,8 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
 </head>
 <body>
 
+<div class="topmark"><img src="../assets/tli-logo.svg" alt="TLI"><span class="cobrand-x" aria-hidden="true">×</span><span class="cobrand-name">CONNECT</span></div>
 <div class="wrap">
-<div class="topmark"><img src="../assets/tli-logo.svg" alt="TLI"><span data-en="Account activation">帳號開通</span></div>
 
 <div class="card">
 
