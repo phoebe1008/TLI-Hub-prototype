@@ -181,6 +181,7 @@ function sseNextCode(){
   return 'SS-' + String(max + 1).padStart(4, '0');
 }
 function sseSaveDraft(silent){
+  if (typeof courseLockGuard === 'function' && courseLockGuard(SSE && SSE.id)) return false;   /* 20261203 方案上架中，課程不能異動 */
   if (!SSE_LKEYS.some(function(l){ return sseV(SSE.name,l).trim(); })){ showToast(T('請先輸入產品名稱（任一資料語系）','Enter a product name first (any data language)')); return false; }
   sseWrite('儲存草稿');
   if (!silent) showToast(T('已儲存草稿','Draft saved'));
@@ -224,6 +225,7 @@ function sseValidate(){
 }
 function sseJump(id){ closeModalId('ssModal'); var el = document.getElementById(id); if (el){ el.scrollIntoView({block:'center'}); if (el.focus) el.focus(); } }
 function ssePublish(){
+  if (typeof courseLockGuard === 'function' && courseLockGuard(SSE && SSE.id)) return;   /* 20261203 */
   var errs = sseValidate();
   var body = document.getElementById('ssModalBody');
   if (errs.length){
@@ -269,7 +271,7 @@ function ssEdHtml(){
   var nav = '<div class="sse-anchors">'+['sse_basic|'+T('基本資訊','Basics'),'sse_teachers|'+T('老師','Teachers'),'sse_structure|'+T('內容結構','Content')].concat(SSE.id ? ['sse_audit|'+T('異動紀錄','History')] : []).map(function(x){ var a = x.split('|'); return '<a href="javascript:void(0)" data-anchor="'+a[0]+'" onclick="sseGo(\''+a[0]+'\')">'+a[1]+'</a>'; }).join('')+'</div>';
   var loc = '<div id="sse_sticky" style="position:sticky;top:107px;z-index:19;background:#fff;border:1px solid var(--g200);border-radius:12px;padding:10px 14px;margin-bottom:12px">'+sseLocaleTabsHtml()+nav+'</div>';
   setTimeout(sseSpy, 0);
-  return edHeadHtml(SSE.id ? T('編輯自學課程','Edit Self-study Course') : T('新增自學課程','New Self-study Course'), T('← 自學課程列表','← Self-study courses'), 'sseBack()') +
+  return (typeof courseLockBannerHtml === 'function' ? courseLockBannerHtml(SSE.id) : '') + edHeadHtml(SSE.id ? T('編輯自學課程','Edit Self-study Course') : T('新增自學課程','New Self-study Course'), T('← 自學課程列表','← Self-study courses'), 'sseBack()') +
         bar + loc + sseBasicHtml() + sseTeachersHtml() + sseStructureHtml() + sseLevelHelpHtml() + (SSE.id ? sseAuditHtml() : '');   // 新增時沒有異動紀錄，儲存過（編輯）才出現
 }
 function sseBasicHtml(){

@@ -320,6 +320,64 @@ var orgCustomers = [
  {id:'ent12', name:'範例半導體股份有限公司', type:'general', code:'FANLI', sourceType:'direct', sourceUnitId:'tli'}
 ];
 
+/* ---- 12b. 學程（20261203 使用者指示新增；後台左側選單「學程管理」（課程管理上方，a02_products.html?view=programs）維護） ----
+   分層：課程（只管學習內容）→ 學程（引入課程；設定授課型態、目標、特色、介紹）→ 銷售方案（a04；銷售期間、使用期限、班別）。
+   學程不設效期，狀態＝製作中／發布／停用；「發布」＝可被銷售方案引用，不等於對外販售，上下架只用在銷售方案（使用者 2026-12-03）。
+   上課方式、班型、稅別都在課程管理設定，學程不設（使用者 2026-12-03 先搬到學程、後改回課程）。
+   官網賣什麼看方案、介紹內容取自學程（使用者 2026-12-03）。
+   示範資料以「職場與生活華語（一）」為例（使用者指示）；目標、特色、介紹文字取自客戶 xlsx「總體目標」頁（同 a02 seed_wl1）；其餘欄位為示意。 */
+var PROGRAM_STATUSES = ['製作中', '發布', '停用'];
+/* 20261203 使用者指示：學程的名稱、介紹、學習目標、學習特色都要設定五個語系（繁中 zh、簡中 cn、英文 en、日文 ja、德文 de），要在官網顯示的語系都要填。
+   沒填的語系前台改顯示英文（同 a02 其他產品的回退語系規則）。示範資料只有繁中與英文（取自客戶 xlsx「總體目標」頁），其餘語系沒有依據，留白，不自行翻譯。
+   name＝繁中名稱的鏡像字串（列表、搜尋、其他頁面沿用）；names 是五語系名稱。 */
+var PROGRAM_LOCALES = ['zh', 'cn', 'en', 'ja', 'de'];
+function programL5(o) { var r = {}; PROGRAM_LOCALES.forEach(function (l) { r[l] = (o && o[l]) || ''; }); return r; }
+/* 取某語系文字；沒填就回退英文，再回退繁中 */
+function programText(obj, loc) { return (obj && (obj[loc || 'zh'] || obj.en || obj.zh)) || ''; }
+/* 後台元件語系 id → 學程語系鍵（前台 zh-TW／zh-CN） */
+function programLocKey(lang) { return lang === 'zh-TW' ? 'zh' : (lang === 'zh-CN' ? 'cn' : (lang || 'zh')); }
+/* 課程本身的資料在 a02 頁面內（預約／活動由 a02 自行建立），這裡只放別頁要顯示名稱時用的對照 */
+var programCourseExtra = {
+ seed_wl1: {code:'AP-0038', name:'職場與生活華語（一）', nameEn:'Mandarin for Work & Life I', classType:'團體班'}
+};
+var programs = [
+ {id:'pg1', code:'PG-0001', status:'發布',
+  name:'職場與生活華語（一）',
+  names:programL5({zh:'職場與生活華語（一）', en:'Mandarin for Work & Life I'}),
+  courseIds:['seed_wl1','skuC09'],   /* 20261203 使用者指示：再包一個 Mandarin Lounge 課程；選中文 Mandarin Lounge（會員權益）是推論（學程是華語），另有 skuC10、p_chat02，待確認 */
+  intro:programL5({zh:'<p>專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。</p>',
+    en:'<p>Designed for international professionals and expatriates, this program develops practical Mandarin skills through workplace and everyday scenarios, guiding beginners toward CEFR A1 proficiency.</p>'}),
+  goal:programL5({zh:'<ul><li>掌握基礎華語詞彙與句型</li><li>能進行簡單職場與生活對話</li><li>建立華語溝通信心與跨文化適應能力</li></ul>',
+    en:'<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'}),
+  feat:programL5({zh:'<ul><li><b>情境式學習：</b>結合真實職場與生活情境</li><li><b>互動式練習：</b>強化聽說與實際應用</li><li><b>任務式活動：</b>培養實用溝通能力</li></ul>',
+    en:'<ul><li><b>Scenario-Based:</b> Real-world workplace and daily situations</li><li><b>Interactive Practice:</b> Listening, speaking, and practical application</li><li><b>Task-Based Activities:</b> Developing everyday communication skills</li></ul>'}),
+  updatedAt:'2026-12-03T09:00:00.000Z'},
+ {id:'pg2', code:'PG-0002', status:'製作中',
+  name:'職場與生活華語（二）（示意）',
+  names:programL5({zh:'職場與生活華語（二）（示意）', en:'Mandarin for Work & Life II (sample)'}),
+  courseIds:[],
+  intro:programL5(), goal:programL5(), feat:programL5(),
+  updatedAt:'2026-12-03T09:10:00.000Z'}
+];
+function programById(id) { return programs.filter(function (p) { return p.id === id; })[0] || null; }
+/* 某個程式（課程）被哪些學程引用 */
+function programsOfCourse(courseId) { return programs.filter(function (p) { return (p.courseIds || []).indexOf(courseId) >= 0; }); }
+/* 學程引入的課程中，有哪些班型（班型在課程設定；示範課程 seed_wl1 取 programCourseExtra） */
+function programClassTypes(pg) {
+  var out = [];
+  ((pg && pg.courseIds) || []).forEach(function (id) {
+    var x = programCourseExtra[id], ct = x ? x.classType : null;
+    if (!x) { var pr = (typeof products !== 'undefined' ? products : []).filter(function (q) { return q.id === id; })[0]; ct = pr ? pr.classType : null; }
+    if (ct && out.indexOf(ct) < 0) out.push(ct);
+  });
+  return out;
+}
+function programCourseLabel(courseId) {
+  var x = programCourseExtra[courseId]; if (x) return x.name + '（' + x.code + '）';
+  var pr = (typeof products !== 'undefined' ? products : []).filter(function (q) { return q.id === courseId; })[0];
+  return pr ? pr.name + '（' + pr.code + '）' : courseId;
+}
+
 /* ---- 13. 銷售方案（來源 a04「銷售方案設定」，直接沿用原始欄位，包含折扣、優惠碼、班表、專案報價等） ---- */
 var packages = [
  {id:'pk1', name:'中文一對一線上課 20 堂方案', type:'pkg', nameEn:'', nameJa:'', desc:'',
@@ -395,6 +453,24 @@ var packages = [
   channel:['公開網站','顧問建訂單','企業專案'], periodStart:'2026-09-01', periodEnd:'2027-01-31',
   schedule:null,
   creditRule:{type:'once', totalQty:32},
+  status:'上架'},
+ /* 20261203 使用者指示：以「職場與生活華語（一）」為例的示範方案。方案引用學程（programId），課程由學程帶出；
+    班別（sessions）放在方案：同一學程不同日期的班別拆成不同方案，只有時段不同就同一方案多班別（暫用 SA 建議，尚未向客戶確認）。
+    價格、報名期間、使用期限為示意；班別時段取自學員端班級課示意（Section B 週三 09:00–12:00、2027-02-03 起、共 20 週：使用者 2026-11-25 指示；名額 30＝a02 該課程 cap）；
+    第二個班別（週四 13:00–16:00）為示意。 */
+ {id:'pk7', name:'職場與生活華語（一）學期班 2027 春季（示意）', type:'pkg', nameEn:'Mandarin for Work & Life I, Spring 2027 (sample)', nameJa:'', desc:'示意方案：引用「職場與生活華語（一）」學程，同一方案底下開不同時段的班別。',
+  salesMode:'advisor', requireLogin:true,
+  programId:'pg1',
+  courseTypes:[], items:[], price:null, currency:'NTD',
+  discountRules:[], promoCodes:[],
+  channel:['公開網站'], periodStart:'2026-12-15', periodEnd:'2027-01-31',
+  usagePeriod:{value:6, unit:'月'},
+  sessions:[
+   {id:'se1', name:'週三上午班（Section B）', weekdays:['三'], start:'09:00', end:'12:00', first:'2027-02-03', weeks:20, capacity:30},
+   {id:'se2', name:'週四下午班（示意）', weekdays:['四'], start:'13:00', end:'16:00', first:'2027-02-04', weeks:20, capacity:30}
+  ],
+  schedule:null,
+  creditRule:{type:'once', totalQty:0},
   status:'上架'}
 ];
 
@@ -955,6 +1031,17 @@ function saveMaterialBooks(){
   try { global.localStorage.setItem(MB_KEY, JSON.stringify(materialBooks)); } catch(e){}
 }
 loadMaterialBooks();
+/* 20261203 使用者指示：教材分類管理（教材管理右上角）。兩層：第一層大領域、第二層子分類；教材用 catIds 關連多個子分類，取代原本的「類別（內容標籤）」。
+   存 localStorage tliMaterialCats_v1。初始內容只是示意：大領域「節慶」「職場」為使用者 2026-12-03 舉例，底下的子分類是我補的示意（沒有客戶依據），請到「分類管理」改成實際分類。 */
+var MC_KEY = 'tliMaterialCats_v1';
+var materialCategories = [
+ {id:'mg1', name:'節慶', subs:[{id:'ms1', name:'春節'}, {id:'ms2', name:'中秋節'}, {id:'ms3', name:'端午節'}]},
+ {id:'mg2', name:'職場', subs:[{id:'ms4', name:'職場會話'}, {id:'ms5', name:'商務書信'}, {id:'ms6', name:'面試'}]}
+];
+(function(){ try { var a = JSON.parse(global.localStorage.getItem(MC_KEY) || 'null'); if (Array.isArray(a)){ materialCategories.length = 0; a.forEach(function(x){ materialCategories.push(x); }); } } catch(e){} })();
+function saveMaterialCategories(){ try { global.localStorage.setItem(MC_KEY, JSON.stringify(materialCategories)); } catch(e){} }
+function materialCatNewId(p){ var mx = 0; materialCategories.forEach(function(g){ var m = new RegExp('^' + p + '(\\d+)$').exec(g.id); if (p === 'mg' && m) mx = Math.max(mx, +m[1]); g.subs.forEach(function(s){ var n = new RegExp('^' + p + '(\\d+)$').exec(s.id); if (p === 'ms' && n) mx = Math.max(mx, +n[1]); }); }); return p + (mx + 1); }
+function materialSubInfo(sid){ for (var i = 0; i < materialCategories.length; i++){ var g = materialCategories[i]; for (var j = 0; j < g.subs.length; j++) if (g.subs[j].id === sid) return {parent:g, sub:g.subs[j]}; } return null; }
 /* 20261110 檔案版本語系改成 TLI 文案（使用者提供截圖）：主語系 繁體＋注音／簡體＋拼音；輔助語系預設只放英、日，
    泰、德、法等其他語系由使用者用「＋ 新增輔助語系」加入（使用者同日指示）。
    每本教材都套用；已存過其他輔助語系且已放檔案的，保留在後面，不丟資料。 */
@@ -1129,6 +1216,7 @@ var MANAGE_LINKS = {
   videoTools:'a17_master_data.html#rule-classroom',
   productCategories:'a02_products.html',
   products:'a02_products.html',
+  programs:'a02_products.html?view=programs',
   teachers:'a10_teachers.html',
   orgCustomers:'a19_b2b_enterprise.html',
   partners:'a20_agents.html',
@@ -1347,6 +1435,7 @@ global.TLI_MASTERS = {
   saveMemberData: saveMemberData,
   reloadMemberData: loadMemberData,
   packages: packages,
+  programs: programs, PROGRAM_STATUSES: PROGRAM_STATUSES, PROGRAM_LOCALES: PROGRAM_LOCALES, programL5: programL5, programText: programText, programLocKey: programLocKey, programById: programById, programClassTypes: programClassTypes, programsOfCourse: programsOfCourse, programCourseLabel: programCourseLabel, /* 20261203 學程 */
   projects: projects,
   videoLibrary: videoLibrary,
   quizzes: quizzes, certExams: certExams,
@@ -1363,7 +1452,7 @@ global.TLI_MASTERS = {
   guessLevelId: guessLevelId,
   options: options,
   byId: byId,
-  materialBooks: materialBooks,
+  materialBooks: materialBooks, materialCategories: materialCategories, saveMaterialCategories: saveMaterialCategories, materialCatNewId: materialCatNewId, materialSubInfo: materialSubInfo,
   saveMaterialBooks: saveMaterialBooks,
   materialLangs: materialLangs,
   materialDefMains: MATERIAL_DEF_MAINS,

@@ -703,7 +703,30 @@ var PLANS = [
      {type:'chatroom', qty:1, label:'Mandarin Lounge 權限', note:'90 天'},
      {type:'self-paced', qty:1, label:'自學影音課程', note:'生活會話影音包'}
    ],
-   suitFor:['已在上正課、想增加口說練習頻率','希望不受限於排課時段、隨時練習','搭配自學影音複習後想立即實作']}
+   suitFor:['已在上正課、想增加口說練習頻率','希望不受限於排課時段、隨時練習','搭配自學影音複習後想立即實作']},
+  /* 20261203 使用者指示：以「職場與生活華語（一）」為例的示範方案。官網賣什麼看方案（價格、報名期間、使用期限、班別），介紹內容（學程介紹、學習目標、學習特色）取自後台「學程」（使用者 2026-12-03）。
+     報名期間、使用期限、第二個班別為示意；價格尚未提供，顯示顧問報價。 */
+  {id:'wl1-spring', name:'職場與生活華語（一）學期班 2027 春季（示意）', categoryKeys:['zh'], salesTag:null, mode:'advisor-quote',
+   deliveryKeys:['offline'], scheduleKey:'semester', formatKeys:['group-live'], price:null,
+   validity:'購買後 6 個月內使用（示意）', audience:'在華語環境中工作與生活的外籍人士，零基礎起步',
+   pitch:'專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。',
+   rulesSummary:'（示意）報名期間 2026/12/15 至 2027/01/31；請假、改期、退費依本方案規則辦理。',
+   includes:[
+     {type:'group-live', qty:20, label:'職場與生活華語（一）班級課', note:'每週 1 次、每次 3 小時，共 20 週；報名時選擇班別'}
+   ],
+   suitFor:['在華語環境中工作與生活的外籍人士','零基礎學員，目標達到 CEFR A1 程度'],
+   program:{
+     name:{zh:'職場與生活華語（一）', en:'Mandarin for Work & Life I'},
+     intro:{zh:'<p>專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。</p>',
+       en:'<p>Designed for international professionals and expatriates, this program develops practical Mandarin skills through workplace and everyday scenarios, guiding beginners toward CEFR A1 proficiency.</p>'},
+     goal:{zh:'<ul><li>掌握基礎華語詞彙與句型</li><li>能進行簡單職場與生活對話</li><li>建立華語溝通信心與跨文化適應能力</li></ul>',
+       en:'<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'},
+     feat:{zh:'<ul><li><b>情境式學習：</b>結合真實職場與生活情境</li><li><b>互動式練習：</b>強化聽說與實際應用</li><li><b>任務式活動：</b>培養實用溝通能力</li></ul>',
+       en:'<ul><li><b>Scenario-Based:</b> Real-world workplace and daily situations</li><li><b>Interactive Practice:</b> Listening, speaking, and practical application</li><li><b>Task-Based Activities:</b> Developing everyday communication skills</li></ul>'}},
+   sessions:[
+     {name:'週三上午班', when:'每週三 09:00–12:00', first:'2027/02/03 開課'},
+     {name:'週四下午班（示意）', when:'每週四 13:00–16:00', first:'2027/02/04 開課'}
+   ]}
 ];
 
 /* ===== 組合包資料（第一層：由 2–3 個銷售方案組成，組合價低於方案原價加總） ===== */

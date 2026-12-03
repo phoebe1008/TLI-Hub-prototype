@@ -397,7 +397,7 @@ body{overflow-x:clip;} /* 用 clip：不產生捲動容器，否則會讓 positi
 </head>
 <body>
 <div class="app">
-<div class="sidebar" id="sidebar"><a class="brand" href="a02_products.html"><img class="brand-logo" src="../assets/tli-logo.svg" alt="TLI"><small class="navtext" data-i18n="brand.adminPortal">管理後台</small></a><nav><div class="navgroup" data-group="sales"><div class="sec-label" onclick="toggleNavGroup(event,'sales')"><span class="navtext" data-i18n="nav.group.sales">銷售</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'sales')" aria-label="收合銷售" data-i18n-aria-label="aria.collapseSales"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a21" href="a21_projects.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/><line x1="7" y1="14.6" x2="11" y2="14.6"/></svg><span class="navtext" data-i18n="nav.a21">專案設定</span></a><a data-nav="a04" href="a04_packages.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="1"/><path d="M3 7l7-4 7 4"/><line x1="10" y1="7" x2="10" y2="17"/></svg><span class="navtext" data-i18n="nav.a04">銷售方案</span></a><a data-nav="a05" href="a05_orders.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10v16l-2-1.3L11 18l-2-1.3L7 18l-2-1.3V2z"/><line x1="7.5" y1="6" x2="12.5" y2="6"/><line x1="7.5" y1="9" x2="12.5" y2="9"/></svg><span class="navtext" data-i18n="nav.a05">訂單</span></a><a data-nav="a20" href="a20_agents.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.3"/><path d="M2.5 16c0-2.6 1.8-4.3 4-4.3s4 1.7 4 4.3"/><circle cx="14.5" cy="8.5" r="1.8"/><path d="M17.3 16c0-1.9-1.3-3.4-2.8-3.4"/><path d="M9 6l3-1.5"/></svg><span class="navtext" data-i18n="nav.a20">合作夥伴</span></a></div></div><div class="navgroup" data-group="customer"><div class="sec-label" onclick="toggleNavGroup(event,'customer')"><span class="navtext" data-i18n="nav.group.customer">客戶</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'customer')" aria-label="收合客戶" data-i18n-aria-label="aria.collapseCustomer"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a01" href="a01_member_rules.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg><span class="navtext" data-i18n="nav.a01">學員管理</span></a><a data-nav="a19" href="a19_b2b_enterprise.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="7" height="14" rx="1"/><rect x="10.5" y="7.5" width="6" height="9.5" rx="1"/><line x1="5.5" y1="6" x2="7.5" y2="6"/><line x1="5.5" y1="9" x2="7.5" y2="9"/><line x1="5.5" y1="12" x2="7.5" y2="12"/><line x1="12.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="12.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span class="navtext" data-i18n="nav.a19">組織客戶</span></a><a data-nav="a14" href="a14_feedback.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg><span class="navtext" data-i18n="nav.a14">學員回饋</span></a></div></div><div class="navgroup" data-group="teaching"><div class="sec-label" onclick="toggleNavGroup(event,'teaching')"><span class="navtext" data-i18n="nav.group.teaching">教學</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'teaching')" aria-label="收合教學" data-i18n-aria-label="aria.collapseTeaching"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a02" class="active" href="a02_products.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l7-3.5L17 6v8l-7 3.5L3 14V6z"/><path d="M3 6l7 3.5L17 6"/><line x1="10" y1="9.5" x2="10" y2="17.5"/></svg><span class="navtext" data-i18n="nav.a02">課程管理</span></a><a data-nav="a25" href="a25_materials.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h8.5A2.5 2.5 0 0 1 15 6v10.5H6.5A2.5 2.5 0 0 1 4 14V3.5z"/><path d="M4 14a2.5 2.5 0 0 1 2.5-2.5H15"/><line x1="7.5" y1="6.5" x2="12" y2="6.5"/></svg><span class="navtext" data-i18n="nav.a25">教材管理</span></a><a data-nav="a10" href="a10_teachers.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="15" height="9.5" rx="1.5"/><path d="M7 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><line x1="2.5" y1="10.5" x2="17.5" y2="10.5"/></svg><span class="navtext" data-i18n="nav.a10">老師管理</span></a><a data-nav="a18" href="a18_resource_library.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="4.5" rx="7" ry="2.5"/><path d="M3 4.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/><path d="M3 9.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/></svg><span class="navtext" data-i18n="nav.a18">資源庫</span></a><a data-nav="a16" href="a16_events.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><circle cx="10" cy="12.3" r="2"/></svg><span class="navtext" data-i18n="nav.a16">活動管理</span></a><a data-nav="a22" href="a22_quizzes.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a22">測驗管理</span></a><a data-nav="a29" data-perm="TLI CPT" href="a29_cpt.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a29">標準化語言能力測驗</span></a><a data-nav="a26" href="a26_scheduling.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><path d="M7 12.5l2 2 4-4"/></svg><span class="navtext" data-i18n="nav.a26">排課管理</span></a></div></div><div class="navgroup" data-group="finance"><div class="sec-label" onclick="toggleNavGroup(event,'finance')"><span class="navtext" data-i18n="nav.group.finance">財務</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'finance')" aria-label="收合財務" data-i18n-aria-label="aria.collapseFinance"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a23" href="a23_payment_gateways.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><line x1="2.5" y1="8.5" x2="17.5" y2="8.5"/><circle cx="13.5" cy="12" r="1.2"/></svg><span class="navtext" data-i18n="nav.a23">收款與發票</span></a><a data-nav="a24" href="a24_partner_settlement.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="11" x2="11" y2="11"/><path d="M12.5 13.5l1.2 1.2 2.3-2.4"/></svg><span class="navtext" data-i18n="nav.a24">結算與對帳</span></a><a data-nav="a07" href="a07_reports.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="17" x2="4" y2="10"/><line x1="10" y1="17" x2="10" y2="5"/><line x1="16" y1="17" x2="16" y2="12"/></svg><span class="navtext" data-i18n="nav.a07">營運報表</span></a></div></div><div class="navgroup" data-group="system"><div class="sec-label" onclick="toggleNavGroup(event,'system')"><span class="navtext" data-i18n="nav.group.system">系統</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'system')" aria-label="收合系統" data-i18n-aria-label="aria.collapseSystem"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a17" href="a17_master_data.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="16" y2="5"/><circle cx="8" cy="5" r="1.6"/><line x1="4" y1="10" x2="16" y2="10"/><circle cx="13" cy="10" r="1.6"/><line x1="4" y1="15" x2="16" y2="15"/><circle cx="10" cy="15" r="1.6"/></svg><span class="navtext" data-i18n="nav.a17">基礎資料設定</span></a><a data-nav="a09" href="a09_permissions_notify.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5C16.5 14 13.8 17 10 18c-3.8-1-6.5-4-6.5-8.5v-5L10 2z"/></svg><span class="navtext" data-i18n="nav.a09">帳號管理</span></a><a data-nav="a27" href="a27_roles.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12.5" r="3.5"/><path d="M9.6 10L16 3.5"/><path d="M13.5 6l2 2"/><path d="M11.6 7.9l1.5 1.5"/></svg><span class="navtext" data-i18n="nav.a27">角色管理</span></a><a data-nav="a28" href="a28_activity_logs.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6"/><polyline points="3 3 3.4 6 6.4 5.6"/><polyline points="10 6.5 10 10 12.5 11.5"/></svg><span class="navtext" data-i18n="nav.a28">操作紀錄</span></a><a data-nav="a15" href="a15_notifications.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="navtext" data-i18n="nav.a15">通知管理</span></a><a data-nav="a08" href="a08_content_cms.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg><span class="navtext" data-i18n="nav.a08">內容管理</span></a></div></div></nav><div class="sidebar-user" id="sidebarUser"><div class="su-row" onclick="toggleSuMenu(event)"><span class="su-avatar" id="suAvatar">王</span><span class="navtext su-info"><span class="su-name" id="suName">王大明</span><span class="su-roletag" id="suRoleTag" data-i18n="role.hqAdmin">總公司管理者</span></span><svg class="navtext su-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></div><div class="tb-panel su-menu" id="suMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="../顧問工作台/c01_today.html" data-i18n="nav_ext.consultantWorkbench">前往顧問工作台</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="main"><div class="topbar"><button class="hamburger" onclick="toggleSidebar()" aria-label="開啟選單" data-i18n-aria-label="common.openMenu"><svg class="navicon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5.5" x2="17" y2="5.5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14.5" x2="17" y2="14.5"/></svg></button><div class="tb-title" data-i18n="nav.a02">課程管理</div><div class="tb-actions"><button class="tb-bellbtn" onclick="toggleNotif(event)" aria-label="通知" data-i18n-aria-label="common.notifications"><svg class="navicon" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="tb-dot" id="tbDot"></span></button><div class="tb-panel tb-notifpanel" id="notifPanel"></div><button class="tb-avatarbtn" onclick="toggleAvatarMenu(event)" aria-label="使用者選單" data-i18n-aria-label="common.userMenu">王</button><div class="tb-panel tb-avatarmenu" id="avatarMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar"><a class="brand" href="a02_products.html"><img class="brand-logo" src="../assets/tli-logo.svg" alt="TLI"><small class="navtext" data-i18n="brand.adminPortal">管理後台</small></a><nav><div class="navgroup" data-group="sales"><div class="sec-label" onclick="toggleNavGroup(event,'sales')"><span class="navtext" data-i18n="nav.group.sales">銷售</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'sales')" aria-label="收合銷售" data-i18n-aria-label="aria.collapseSales"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a21" href="a21_projects.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/><line x1="7" y1="14.6" x2="11" y2="14.6"/></svg><span class="navtext" data-i18n="nav.a21">專案設定</span></a><a data-nav="a04" href="a04_packages.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="1"/><path d="M3 7l7-4 7 4"/><line x1="10" y1="7" x2="10" y2="17"/></svg><span class="navtext" data-i18n="nav.a04">銷售方案</span></a><a data-nav="a05" href="a05_orders.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10v16l-2-1.3L11 18l-2-1.3L7 18l-2-1.3V2z"/><line x1="7.5" y1="6" x2="12.5" y2="6"/><line x1="7.5" y1="9" x2="12.5" y2="9"/></svg><span class="navtext" data-i18n="nav.a05">訂單</span></a><a data-nav="a20" href="a20_agents.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.3"/><path d="M2.5 16c0-2.6 1.8-4.3 4-4.3s4 1.7 4 4.3"/><circle cx="14.5" cy="8.5" r="1.8"/><path d="M17.3 16c0-1.9-1.3-3.4-2.8-3.4"/><path d="M9 6l3-1.5"/></svg><span class="navtext" data-i18n="nav.a20">合作夥伴</span></a></div></div><div class="navgroup" data-group="customer"><div class="sec-label" onclick="toggleNavGroup(event,'customer')"><span class="navtext" data-i18n="nav.group.customer">客戶</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'customer')" aria-label="收合客戶" data-i18n-aria-label="aria.collapseCustomer"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a01" href="a01_member_rules.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg><span class="navtext" data-i18n="nav.a01">學員管理</span></a><a data-nav="a19" href="a19_b2b_enterprise.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="7" height="14" rx="1"/><rect x="10.5" y="7.5" width="6" height="9.5" rx="1"/><line x1="5.5" y1="6" x2="7.5" y2="6"/><line x1="5.5" y1="9" x2="7.5" y2="9"/><line x1="5.5" y1="12" x2="7.5" y2="12"/><line x1="12.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="12.5" y1="13.5" x2="14.5" y2="13.5"/></svg><span class="navtext" data-i18n="nav.a19">組織客戶</span></a><a data-nav="a14" href="a14_feedback.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg><span class="navtext" data-i18n="nav.a14">學員回饋</span></a></div></div><div class="navgroup" data-group="teaching"><div class="sec-label" onclick="toggleNavGroup(event,'teaching')"><span class="navtext" data-i18n="nav.group.teaching">教學</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'teaching')" aria-label="收合教學" data-i18n-aria-label="aria.collapseTeaching"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a30" href="a02_products.html?view=programs"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l7.5 3.8L10 10.1 2.5 6.3 10 2.5z"/><path d="M2.5 10l7.5 3.8 7.5-3.8"/><path d="M2.5 13.7l7.5 3.8 7.5-3.8"/></svg><span class="navtext" data-i18n="nav.a30">學程管理</span></a><a data-nav="a02" class="active" href="a02_products.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l7-3.5L17 6v8l-7 3.5L3 14V6z"/><path d="M3 6l7 3.5L17 6"/><line x1="10" y1="9.5" x2="10" y2="17.5"/></svg><span class="navtext" data-i18n="nav.a02">課程管理</span></a><a data-nav="a25" href="a25_materials.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h8.5A2.5 2.5 0 0 1 15 6v10.5H6.5A2.5 2.5 0 0 1 4 14V3.5z"/><path d="M4 14a2.5 2.5 0 0 1 2.5-2.5H15"/><line x1="7.5" y1="6.5" x2="12" y2="6.5"/></svg><span class="navtext" data-i18n="nav.a25">教材管理</span></a><a data-nav="a10" href="a10_teachers.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="15" height="9.5" rx="1.5"/><path d="M7 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><line x1="2.5" y1="10.5" x2="17.5" y2="10.5"/></svg><span class="navtext" data-i18n="nav.a10">老師管理</span></a><a data-nav="a18" href="a18_resource_library.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="4.5" rx="7" ry="2.5"/><path d="M3 4.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/><path d="M3 9.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/></svg><span class="navtext" data-i18n="nav.a18">資源庫</span></a><a data-nav="a16" href="a16_events.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><circle cx="10" cy="12.3" r="2"/></svg><span class="navtext" data-i18n="nav.a16">活動管理</span></a><a data-nav="a22" href="a22_quizzes.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a22">測驗管理</span></a><a data-nav="a29" data-perm="TLI CPT" href="a29_cpt.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7l1.5 1.5L11 6"/><line x1="12.5" y1="7.5" x2="14" y2="7.5"/><path d="M7 12l1.5 1.5L11 11"/><line x1="12.5" y1="12.5" x2="14" y2="12.5"/></svg><span class="navtext" data-i18n="nav.a29">標準化語言能力測驗</span></a><a data-nav="a26" href="a26_scheduling.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="6.5" y1="2" x2="6.5" y2="5.5"/><line x1="13.5" y1="2" x2="13.5" y2="5.5"/><path d="M7 12.5l2 2 4-4"/></svg><span class="navtext" data-i18n="nav.a26">排課管理</span></a></div></div><div class="navgroup" data-group="finance"><div class="sec-label" onclick="toggleNavGroup(event,'finance')"><span class="navtext" data-i18n="nav.group.finance">財務</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'finance')" aria-label="收合財務" data-i18n-aria-label="aria.collapseFinance"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a23" href="a23_payment_gateways.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="10" rx="1.5"/><line x1="2.5" y1="8.5" x2="17.5" y2="8.5"/><circle cx="13.5" cy="12" r="1.2"/></svg><span class="navtext" data-i18n="nav.a23">收款與發票</span></a><a data-nav="a24" href="a24_partner_settlement.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="11" x2="11" y2="11"/><path d="M12.5 13.5l1.2 1.2 2.3-2.4"/></svg><span class="navtext" data-i18n="nav.a24">結算與對帳</span></a><a data-nav="a07" href="a07_reports.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="17" x2="4" y2="10"/><line x1="10" y1="17" x2="10" y2="5"/><line x1="16" y1="17" x2="16" y2="12"/></svg><span class="navtext" data-i18n="nav.a07">營運報表</span></a></div></div><div class="navgroup" data-group="system"><div class="sec-label" onclick="toggleNavGroup(event,'system')"><span class="navtext" data-i18n="nav.group.system">系統</span><button type="button" class="sec-toggle navtext" onclick="toggleNavGroup(event,'system')" aria-label="收合系統" data-i18n-aria-label="aria.collapseSystem"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></button></div><div class="navgroup-items"><a data-nav="a17" href="a17_master_data.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="16" y2="5"/><circle cx="8" cy="5" r="1.6"/><line x1="4" y1="10" x2="16" y2="10"/><circle cx="13" cy="10" r="1.6"/><line x1="4" y1="15" x2="16" y2="15"/><circle cx="10" cy="15" r="1.6"/></svg><span class="navtext" data-i18n="nav.a17">基礎資料設定</span></a><a data-nav="a09" href="a09_permissions_notify.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5C16.5 14 13.8 17 10 18c-3.8-1-6.5-4-6.5-8.5v-5L10 2z"/></svg><span class="navtext" data-i18n="nav.a09">帳號管理</span></a><a data-nav="a27" href="a27_roles.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12.5" r="3.5"/><path d="M9.6 10L16 3.5"/><path d="M13.5 6l2 2"/><path d="M11.6 7.9l1.5 1.5"/></svg><span class="navtext" data-i18n="nav.a27">角色管理</span></a><a data-nav="a28" href="a28_activity_logs.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6"/><polyline points="3 3 3.4 6 6.4 5.6"/><polyline points="10 6.5 10 10 12.5 11.5"/></svg><span class="navtext" data-i18n="nav.a28">操作紀錄</span></a><a data-nav="a15" href="a15_notifications.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="navtext" data-i18n="nav.a15">通知管理</span></a><a data-nav="a08" href="a08_content_cms.html"><svg class="navicon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg><span class="navtext" data-i18n="nav.a08">內容管理</span></a></div></div></nav><div class="sidebar-user" id="sidebarUser"><div class="su-row" onclick="toggleSuMenu(event)"><span class="su-avatar" id="suAvatar">王</span><span class="navtext su-info"><span class="su-name" id="suName">王大明</span><span class="su-roletag" id="suRoleTag" data-i18n="role.hqAdmin">總公司管理者</span></span><svg class="navtext su-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 8 10 12 14 8"/></svg></div><div class="tb-panel su-menu" id="suMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="../顧問工作台/c01_today.html" data-i18n="nav_ext.consultantWorkbench">前往顧問工作台</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="main"><div class="topbar"><button class="hamburger" onclick="toggleSidebar()" aria-label="開啟選單" data-i18n-aria-label="common.openMenu"><svg class="navicon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5.5" x2="17" y2="5.5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14.5" x2="17" y2="14.5"/></svg></button><div class="tb-title" data-i18n="nav.a02">課程管理</div><div class="tb-actions"><button class="tb-bellbtn" onclick="toggleNotif(event)" aria-label="通知" data-i18n-aria-label="common.notifications"><svg class="navicon" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c-2.2 0-4 1.8-4 4v2.3c0 .6-.2 1.2-.6 1.7L4 12.5h12l-1.4-2c-.4-.5-.6-1.1-.6-1.7V6.5c0-2.2-1.8-4-4-4z"/><path d="M8.2 15.5a1.8 1.8 0 0 0 3.6 0"/></svg><span class="tb-dot" id="tbDot"></span></button><div class="tb-panel tb-notifpanel" id="notifPanel"></div><button class="tb-avatarbtn" onclick="toggleAvatarMenu(event)" aria-label="使用者選單" data-i18n-aria-label="common.userMenu">王</button><div class="tb-panel tb-avatarmenu" id="avatarMenu"><a href="a00_profile.html" data-i18n="common.settings">個人設定</a><a href="../公開網站/p01_home.html" data-i18n="common.gotoWebsite">前往官網</a><a href="javascript:void(0)" onclick="doLogout()" data-i18n="common.logout">登出</a></div></div></div><div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 <div class="pagehead">
 <div><h1 data-i18n="nav.a02">課程管理</h1><div class="desc" data-i18n="page.desc.productMgmt">這裡管產品主檔——每個產品的規格與屬性。份量與價格在「銷售方案設定」，教材與影音在「資源庫」，這裡都不放。</div></div>
 <div style="display:flex;gap:8px" id="headActions"></div>
@@ -410,6 +410,10 @@ body{overflow-x:clip;} /* 用 clip：不產生捲動容器，否則會讓 positi
 <div class="modal-mask" id="categoryModal" onclick="if(event.target===this) closeCategoryModal()"><div class="modal" id="categoryModalBody"></div></div>
 
 <div class="modal-mask" id="productModal" onclick="if(event.target===this) closeProductModal()"><div class="modal xwide" id="productModalBody"></div></div>
+
+<div class="modal-mask" id="programModal" onclick="if(event.target===this) closeProgramModal()"><div class="modal xwide" id="programModalBody"></div></div>
+
+<div class="modal-mask" id="pgPickModal" style="z-index:170" onclick="if(event.target===this) pgPickClose()"><div class="modal xwide" id="pgPickBody"></div></div>
 
 <div class="modal-mask" id="ssModal" style="z-index:160" onclick="if(event.target===this) closeModalId('ssModal')"><div class="modal" id="ssModalBody"></div></div>
 <div class="ss-menu" id="ssMenu"></div>
@@ -721,12 +725,23 @@ function yesNoOptionsHtml(v){ return '<option value="1"'+(v?' selected':'')+'>'+
 /* 頁籤（2026-11-08 使用者指示）：課程／預約／活動三個大類各自一個頁籤；課程分類管理改為頁首按鈕（view='categories'）。
    課程：自學課程列表（C2 4.4）＋子分類篩選；預約、活動：規格未定，先放空殼頁籤。 */
 var GROUP_TABS = ['g_course','g_appt','g_event'];
-var curGroup = 'g_course';        // 目前頁籤＝大類
+/* 20261203 使用者指示：「學程管理」獨立放在左側選單、課程管理上方（原本是課程管理裡的分頁）。同一支程式，網址 ?view=programs 時只顯示學程 */
+var PG_ONLY = /[?&]view=programs/.test(location.search);
+var curGroup = PG_ONLY ? 'g_program' : 'g_course';        // 目前頁籤＝大類
 var curView = 'list';             // 'list'＝大類頁籤；'categories'＝課程分類管理
 var COURSE_SUB = '';              // 課程頁籤的子分類篩選：''＝全部、c_selfpace＝自學課程、其他＝非自學子分類
 (function(){
   if (/[?&]tab=categories/.test(location.search)) curView = 'categories';
   if (CAT_FILTER && CAT_FILTER.length===1){ var c0 = findCategory(CAT_FILTER[0]); if (c0 && c0.groupId) curGroup = c0.groupId; }
+})();
+(function pgModeInit(){
+  if (!PG_ONLY) return;
+  var t = '學程管理｜TLI Hub 管理後台'; document.title = t;
+  var h1 = document.querySelector('.pagehead h1, #pageHead h1, h1'); if (h1){ h1.setAttribute('data-i18n', 'nav.a30'); h1.textContent = '學程管理'; }
+  var tb = document.querySelector('.tb-title'); if (tb){ tb.setAttribute('data-i18n', 'nav.a30'); tb.textContent = '學程管理'; }
+  var ds = document.querySelector('.pagehead .desc, h1 + .desc'); if (ds){ ds.removeAttribute('data-i18n'); ds.textContent = '學程引入課程，並設定對外的介紹、學習目標與學習特色；官網的介紹內容取自學程。價格、銷售期間、使用期限與班別在「銷售方案設定」。'; }
+  var n2 = document.querySelector('#sidebar a[data-nav="a02"]'), n30 = document.querySelector('#sidebar a[data-nav="a30"]');
+  if (n2) n2.classList.remove('active'); if (n30) n30.classList.add('active');
 })();
 function setGroup(g){ if (curGroup !== g) GL_F.sub = ''; curGroup = g; curView = 'list'; closeSsMenu(); renderAll(); }
 function openCategoryView(){ curView = 'categories'; closeSsMenu(); renderAll(); }
@@ -741,6 +756,8 @@ function renderHeadActions(){
     el.innerHTML = catBtn + (courseIsSelfStudyView()
       ? '<button class="btn" onclick="ssNew()">'+T('＋ 新增課程','+ Add Course')+'</button>'
       : '<button class="btn" onclick="openProductModal(null)">'+T('＋ 新增產品','+ Add Product')+'</button>');
+  } else if (curGroup === 'g_program'){
+    el.innerHTML = '<button class="btn" onclick="openProgramModal(null)">'+T('＋ 新增學程','+ Add Program')+'</button>';
   } else if (curView === 'apptEdit' || curView === 'evtEdit'){
     el.innerHTML = '';
   } else {
@@ -749,9 +766,12 @@ function renderHeadActions(){
 }
 function courseIsSelfStudyView(){ return COURSE_SUB === '' || COURSE_SUB === 'c_selfpace'; }
 function groupTabsHtml(){
-  return '<div class="tabs">' + CAT_GROUPS.slice().sort(function(a,b){return a.order-b.order;}).map(function(g){
-    var en = {g_course:'Courses', g_appt:'Appointments', g_event:'Events'}[g.id];
-    return '<button class="'+(curGroup===g.id?'active':'')+'" onclick="setGroup(\''+g.id+'\')">'+T(g.name, en)+'</button>';
+  var tabs = CAT_GROUPS.slice().sort(function(a,b){return a.order-b.order;}).map(function(g){
+    return {id:g.id, zh:g.name, en:{g_course:'Courses', g_appt:'Appointments', g_event:'Events'}[g.id]};
+  });
+  if (PG_ONLY) return '';
+  return '<div class="tabs">' + tabs.map(function(g){
+    return '<button class="'+(curGroup===g.id?'active':'')+'" onclick="setGroup(\''+g.id+'\')">'+T(g.zh, g.en)+'</button>';
   }).join('') + '</div>';
 }
 function courseSubSelectHtml(){
@@ -880,12 +900,12 @@ function groupRows(g){
     var c = findCategory(p.categoryId);
     if (!c || c.groupId !== g || adopted.indexOf(p.id) >= 0) return;
     var lp = legacyPts(p), es = evtSample(p.id) || {};
-    rows.push({id:p.id, code:p.code, at:p.updatedAt, legacy:true, pts:(lp ? lp.kind+' × '+lp.qty : ''), name:p.name, subId:c.id, sub:c.name, status:legacyStatus3(p.status), tags:(p.contentTags || []).slice(), cat:es.cat, date:es.date, cap:es.cap, place:es.place});
+    rows.push({id:p.id, code:p.code, at:p.updatedAt, legacy:true, pts:(lp ? lp.qty+' 堂' : ''), name:p.name, subId:c.id, sub:c.name, status:legacyStatus3(p.status), tags:(p.contentTags || []).slice(), cat:es.cat, date:es.date, cap:es.cap, place:es.place});
   });
   NEW_ITEMS[g].forEach(function(n){
     var v = (n.status === '已發佈' && n.hasDraft && n.pub) ? n.pub : n;      // 有修改草稿時，列表仍顯示已發佈的內容
     var c = findCategory(v.subId);
-    rows.push({id:n.id, code:n.code, at:n.savedAt, legacy:false, pts:(v.kind && v.qty ? v.kind+' × '+v.qty : ''), draft:!!n.hasDraft, name:v.name.zh || v.name.en, subId:v.subId, sub:c ? c.name : '', status:n.status, tags:v.tags, cat:v.cat, date:v.date, cap:v.cap, place:v.place});
+    rows.push({id:n.id, code:n.code, at:n.savedAt, legacy:false, pts:(v.qty ? v.qty+' 堂' : ''), draft:!!n.hasDraft, name:v.name.zh || v.name.en, subId:v.subId, sub:c ? c.name : '', status:n.status, tags:v.tags, cat:v.cat, date:v.date, cap:v.cap, place:v.place});
   });
   return rows;
 }
@@ -920,7 +940,7 @@ function renderGroupTable(){
   if (!list.length){ el.innerHTML = '<div class="note">'+T('沒有符合條件的項目。','No items match the filters.')+'</div>'; return; }
   var head = isEvt
     ? [T('產品代碼','Code'),T('活動名稱','Event name'),T('銷售類別','Sales category'),T('日期','Date'),T('活動進度','Event progress'),T('人數','Capacity'),T('地點','Location'),T('內容標籤','Content tags'),T('狀態','Status'),T('更新時間','Last updated')]
-    : [T('產品代碼','Code'),T('產品名稱','Product name'),T('子分類','Sub-category'),T('點數','Points'),T('內容標籤','Content tags'),T('狀態','Status'),T('更新時間','Last updated')];
+    : [T('產品代碼','Code'),T('產品名稱','Product name'),T('子分類','Sub-category'),T('堂數','Sessions'),T('內容標籤','Content tags'),T('狀態','Status'),T('更新時間','Last updated')];
   var rows = list.map(function(r){
     var tags = r.tags.length ? r.tags.map(function(t){ return '<span class="badge grey">'+escHtml(t)+'</span>'; }).join(' ') : '—';
     var click = 'editGroupItem(\''+r.id+'\')';
@@ -957,11 +977,11 @@ function collectEd(){
   function v(id){ var el = document.getElementById(id); return el ? el.value : null; }
   var n = v('ed_name'); if (n !== null) ED.name[ED.locale] = n;
   var d = document.getElementById('ed_desc'); if (d) ED.desc[ED.locale] = (d.tagName==='DIV') ? d.innerHTML : d.value;
-  ['subId','kind','cat','date','place','level','courseLv','targetLv'].forEach(function(k){ var x = v('ed_'+k); if (x !== null) ED[k] = x; });
+  ['subId','cat','date','place','level','courseLv','targetLv'].forEach(function(k){ var x = v('ed_'+k); if (x !== null) ED[k] = x; });
   ['Feat','Goal'].forEach(function(k){ var el = document.getElementById('chg_ap'+k); if (el && ED[k.toLowerCase()]) ED[k.toLowerCase()][ED.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; });   /* 20261202 學習特色、學習目標 */
   var q = v('ed_qty'); if (q !== null) ED.qty = q;
   var c = v('ed_cap'); if (c !== null) ED.cap = c;
-  var du = v('ed_dur'); if (du !== null) ED.dur = du;
+  var hr = v('ed_hours'); if (hr !== null) ED.dur = (hr !== '' && +ED.qty > 0) ? Math.round(+hr * 60 / +ED.qty) : '';   /* 20261203：改填總時數與堂數，每堂分鐘由兩者換算（原「點數」「課程時間設定」移除） */
   ED.res = RES_STATE.ap.slice();
 }
 /* 預約／活動的資料語系頁籤：與自學課程相同的五種語系與樣式（SSE_LOC，a02_ss_editor.js；使用者 2026-11-12 要求） */
@@ -1131,6 +1151,7 @@ function edWrite(act){
   if (ED.subId === 'c_onsite' && /^seed_w(\d\d|l1)$/.test(ED.id) && TLI_MASTERS.onsiteCourseSave) /* 20261130 加 seed_wl1（前台教室頁改接這門） */ TLI_MASTERS.onsiteCourseSave(ED.id, ED);
 }
 function edSaveDraft(silent){
+  if (courseLockGuard(ED && (ED.id||ED.legacyId))) return false;   /* 20261203 */
   collectEd();
   if (!ED.name.zh.trim() && !ED.name.en.trim()){ showToast(T('請先輸入名稱（任一資料語系）','Enter a name first (any data language)')); return false; }
   edWrite('儲存草稿');
@@ -1146,6 +1167,7 @@ function edValidate(){
 }
 function edJump(id){ closeModalId('ssModal'); var el = document.getElementById(id); if (el){ el.scrollIntoView({block:'center'}); if (el.focus) el.focus(); } }
 function edPublish(){
+  if (courseLockGuard(ED && (ED.id||ED.legacyId))) return;   /* 20261203 */
   collectEd();
   var errs = edValidate(), body = document.getElementById('ssModalBody');
   if (errs.length){
@@ -1199,7 +1221,7 @@ function apptEditorHtml(){
   var subs = CATEGORIES.filter(function(c){return c.groupId==='g_appt';}).sort(function(a,b){return a.order-b.order;});
   var tb = function(label, cmd, val){ return '<button type="button" class="btn ghost sm" onmousedown="event.preventDefault()" onclick="execFmt(\''+cmd+'\''+(val?',\''+val+'\'':'')+')">'+label+'</button>'; };
   var editing = (ED.id||ED.legacyId);
-  return '<div class="small" style="color:var(--g500);margin-bottom:6px">Admin / '+T('產品庫・預約','Products · Appointments')+' / '+(editing?T('編輯','Edit'):T('新增','New'))+'</div>' +
+  return courseLockBannerHtml(editing) + '<div class="small" style="color:var(--g500);margin-bottom:6px">Admin / '+T('產品庫・預約','Products · Appointments')+' / '+(editing?T('編輯','Edit'):T('新增','New'))+'</div>' +
     edHeadHtml(editing?T('編輯預約','Edit Appointment'):T('新增預約','New Appointment'), T('← 預約列表','← Appointments'), 'edBack()') + edBarFor('g_appt') +
     '<div class="card" oninput="edMarkDirty()" onchange="edMarkDirty()">' + edTemplateBarHtml() + edLocaleTabsHtml() +
     edCodeRowHtml() + '<div class="formrow"><label>'+T('產品名稱','Product name')+'</label><span class="req">*</span><input type="text" id="ed_name" value="'+escAttr(ED.name[ED.locale])+'"></div>' +
@@ -1208,13 +1230,14 @@ function apptEditorHtml(){
         tb('<b>B</b>','bold') + tb('<i>I</i>','italic') + tb('<u>U</u>','underline') + tb('1.','insertOrderedList') + tb('•','insertUnorderedList') + tb('❝','formatBlock','blockquote') + tb('Tx','removeFormat') +
       '</div><div id="ed_desc" contenteditable="true" style="min-height:140px;padding:10px 12px;background:#fff">'+ED.desc[ED.locale]+'</div></div></div>' +
     /* 20261202 使用者指示：新增學習特色、學習目標（簡易文字編輯器，同單元核心目標）、課程程度、目標程度（下拉）。欄位名稱取自客戶課程進度表「總體目標」頁 */
-    '<div class="formrow"><label for="chg_apFeat">'+T('學習特色','Learning approach')+'</label>'+sseRteHtml('apFeat', ED.feat[ED.locale]||'', T('本課程的學習特色（選填）；可換行、粗體、清單、顏色標記','Learning approach of this course (optional)'), T('學習特色格式工具列','Learning approach formatting'))+'</div>' +
-    '<div class="formrow"><label for="chg_apGoal">'+T('學習目標','Learning outcomes')+'</label>'+sseRteHtml('apGoal', ED.goal[ED.locale]||'', T('學員完成本課程後能做到什麼（選填）','What learners can do after this course (optional)'), T('學習目標格式工具列','Learning outcomes formatting'))+'</div>' +
+    /* 20261203 使用者指示：學習特色、學習目標改在「學程」設定，課程不再編輯（原 20261202 新增在課程；資料保留，學員端課程說明另讀共用主檔） */
+    '<div class="formrow"><label>'+T('學習特色、學習目標','Learning approach & outcomes')+'</label><input type="text" class="ro-input" readonly value="'+T('改在「學程」設定','Now set on the program')+'"><div class="hint">'+T('所屬學程：','Programs: ')+(TLI_MASTERS.programsOfCourse(ED.id||ED.legacyId||'').map(function(x){ return escHtml(x.name); }).join('、') || T('尚未被學程引入','not in any program'))+'</div></div>' +
+    '' +
     '<div class="grid2">' + '<div class="formrow"><label for="ed_courseLv">'+T('課程程度','Course level')+'</label><select id="ed_courseLv"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){return '<option value="'+c[0]+'"'+((ED.courseLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>';}).join('')+'</select><div class="hint">'+T('適合開始上本課程的程度。','Level a learner should have to start.')+'</div></div>' +
     '<div class="formrow"><label for="ed_targetLv">'+T('目標程度','Target level')+'</label><select id="ed_targetLv"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){return '<option value="'+c[0]+'"'+((ED.targetLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>';}).join('')+'</select><div class="hint">'+T('完成本課程後預期達到的程度。','Level expected after completing the course.')+'</div></div>' + '</div>' +
     '<div class="formrow"><label>'+T('子分類','Sub-category')+'</label><span class="req">*</span><select id="ed_subId"><option value="">'+T('請選擇','Please select')+'</option>'+subs.map(function(c){return '<option value="'+c.id+'"'+(ED.subId===c.id?' selected':'')+'>'+escHtml(c.name)+'</option>';}).join('')+'</select></div>' +
-    '<div class="formrow"><label>'+T('點數','Points')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><select id="ed_kind" style="flex:1">'+AP_KINDS.map(function(k){return '<option value="'+k+'"'+(ED.kind===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select><span>×</span><input type="number" min="1" id="ed_qty" value="'+escAttr(String(ED.qty))+'" style="flex:1"></div><div class="hint">'+T('列表顯示為「課堂 × 10」。','Shown in the list as “Session × 10”.')+'</div></div>' +
-    '<div class="formrow"><label>'+T('課程時間設定','Class time')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><input type="number" min="1" step="5" id="ed_dur" value="'+escAttr(String(ED.dur==null?'':ED.dur))+'" placeholder="'+T('例：180','e.g. 180')+'" style="flex:1"><span>'+T('分鐘／堂','min per session')+'</span></div><div class="hint">'+(ED.dur>0 ? T('每堂 '+(ED.dur/60)+' 小時（'+ED.dur+' 分鐘）。','Each session is '+(ED.dur/60)+' hour(s) ('+ED.dur+' min).') : T('設定每一堂課的上課時間長度。','Set the length of each session.'))+'</div></div>' +
+    '<div class="formrow"><label>'+T('堂數','Sessions')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><input type="number" min="1" id="ed_qty" value="'+escAttr(String(ED.qty==null?'':ED.qty))+'" placeholder="'+T('例：20','e.g. 20')+'" style="flex:1"><span>'+T('堂','sessions')+'</span></div></div>' +
+    '<div class="formrow"><label>'+T('總時數','Total hours')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><input type="number" min="1" step="1" id="ed_hours" value="'+escAttr(String(ED.dur>0&&ED.qty>0?Math.round(ED.dur*ED.qty/60*100)/100:''))+'" placeholder="'+T('例：60','e.g. 60')+'" style="flex:1"><span>'+T('小時','hours')+'</span></div><div class="hint">'+(ED.dur>0 ? T('平均每堂 '+(ED.dur/60)+' 小時（'+ED.dur+' 分鐘）。','About '+(ED.dur/60)+' hour(s) per session ('+ED.dur+' min).') : T('填寫整門課的總上課時數。','Total class hours of the whole course.'))+'</div></div>' +
     edTagsHtml() + '</div>' +
     sseStructureHtml();
 }
@@ -1238,6 +1261,9 @@ function renderAll(){
   if (curView === 'ssEdit'){ body.innerHTML = ssEdHtml(); renderHeadActions(); return; }
   if (curView === 'categories'){
     body.innerHTML = '<div class="card">' + categoryTableHtml() + '<div class="hint" style="margin-top:10px">'+T('分類是產品的歸類，新增產品時選擇分類；停用分類不會把它從已建立的產品移除。','Categories group products; pick one when adding a product. Disabling a category does not remove it from existing products.')+'</div></div>';
+  } else if (curGroup === 'g_program'){
+    body.innerHTML = groupTabsHtml() + programListHtml();
+    renderProgramTable();
   } else if (curGroup === 'g_course'){
     body.innerHTML = groupTabsHtml() + (courseIsSelfStudyView() ? selfStudyHtml() : productListCardHtml());
     if (courseIsSelfStudyView()) renderSsTable();
@@ -1444,17 +1470,216 @@ function ssAct(act, id){
   }
 }
 
+/* ================= 學程（20261203 使用者指示新增） =================
+   分層：課程（只管學習內容）→ 學程（引入課程，設定班型、稅別、介紹、學習目標、學習特色）→ 銷售方案（a04）。
+   學程不設效期；狀態＝製作中／發布／停用；「發布」＝可被銷售方案引用，不等於對外販售（使用者 2026-12-03）。
+   上課方式、班型、稅別由課程搬到學程（使用者 2026-12-03）：課程資料保留原值給訂單頁沿用，這裡才是編輯入口。
+   新增的學程只存在頁面記憶體（原型），重新整理即消失。多語言：名稱、介紹、學習目標、學習特色都設定五個語系（使用者 2026-12-03），沒填的語系前台改顯示英文。 */
+var PROGRAMS = TLI_MASTERS.programs;
+var PG_F = { q:'', st:'' };
+var PG_ST_CLS = {'製作中':'grey', '發布':'green', '停用':'orange'};
+var PG_ST_EN = {'製作中':'In production', '發布':'Published', '停用':'Disabled'};
+var editingProgramId = null;
+var PGE = null;   /* 編輯中的學程草稿（含目前語系），切換語系時先把畫面上的值收進來再重畫 */
+function pgStBadge(s){ return '<span class="badge '+(PG_ST_CLS[s]||'grey')+'">'+T(s, PG_ST_EN[s]||s)+'</span>'; }
+function pgFind(id){ return PROGRAMS.filter(function(p){ return p.id === id; })[0] || null; }
+function pgCourseList(){
+  /* 可被學程引入的課程：課程頁籤（自學課＋其他課程產品）與預約頁籤的課程 */
+  var out = [];
+  SS_PRODUCTS.forEach(function(p){ out.push({id:p.id, code:p.code, name:p.zh || p.en || '', grp:T('自學課程','Self-paced')}); });
+  PRODUCTS.forEach(function(p){ var c = findCategory(p.categoryId); if (c && c.groupId === 'g_course' && c.id !== 'c_selfpace') out.push({id:p.id, code:p.code, name:p.name, grp:c.name}); });
+  groupRows('g_appt').forEach(function(r){ var sc = findCategory(r.subId); out.push({id:r.id, code:r.code, name:r.name, grp:sc ? sc.name : T('預約課程','Booking')}); });
+  return out;
+}
+function pgCourseName(id){
+  var f = pgCourseList().filter(function(c){ return c.id === id; })[0];
+  return f ? f.name : TLI_MASTERS.programCourseLabel(id);
+}
+function pgPlans(pid){ return (TLI_MASTERS.packages || []).filter(function(k){ return k.programId === pid; }); }
+function programListHtml(){
+  return '<div class="card">' +
+    '<div class="filterbar">' +
+    '<input type="text" id="pgl_q" value="'+escAttr(PG_F.q)+'" placeholder="'+T('搜尋學程名稱／代碼','Search program name / code')+'" oninput="PG_F.q=this.value;renderProgramTable()">' +
+    '<select id="pgl_st" onchange="PG_F.st=this.value;renderProgramTable()" aria-label="'+T('狀態','Status')+'"><option value="">'+T('全部狀態','All statuses')+'</option>' +
+      TLI_MASTERS.PROGRAM_STATUSES.map(function(x){ return '<option value="'+x+'"'+(PG_F.st===x?' selected':'')+'>'+T(x, PG_ST_EN[x])+'</option>'; }).join('') + '</select>' +
+    '<span class="small" id="pgCount" style="margin-left:auto;color:var(--g500)"></span>' +
+    '</div><div id="pgTable"></div></div>';
+}
+function pgTransDone(p){
+  /* 翻譯完成度：名稱、介紹一定算；學習目標、學習特色任一語系有填才算 */
+  return SSE_LOC.map(function(t){
+    var l = t[0], f = (String((p.names||{})[l]||'').trim() ? 1 : 0) + (sseTxt((p.intro||{})[l]) ? 1 : 0), n = 2;
+    ['goal','feat'].forEach(function(k){ if (SSE_LKEYS.some(function(x){ return sseTxt((p[k]||{})[x]); })){ n++; if (sseTxt((p[k]||{})[l])) f++; } });
+    return t[2]+' '+f+'/'+n;
+  });
+}
+function renderProgramTable(){
+  var q = PG_F.q.trim().toLowerCase();
+  var list = PROGRAMS.slice().sort(function(a, b){ return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); }).filter(function(p){
+    if (PG_F.st && p.status !== PG_F.st) return false;
+    if (q && (SSE_LKEYS.map(function(l){ return (p.names||{})[l]||''; }).join(' ')+' '+p.name+' '+p.code).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var cnt = document.getElementById('pgCount'); if (cnt) cnt.textContent = T('共 '+list.length+' 項', list.length+' item(s)');
+  var el = document.getElementById('pgTable'); if (!el) return;
+  if (!list.length){ el.innerHTML = '<div class="note">'+T('沒有符合條件的學程。','No programs match the filters.')+'</div>'; return; }
+  var rows = list.map(function(p){
+    var cs = (p.courseIds || []).map(pgCourseName);
+    var plans = pgPlans(p.id);
+    var en = (p.names||{}).en;
+    return '<tr class="rowlink" onclick="openProgramModal(\''+p.id+'\')">' +
+      '<td>'+escHtml(p.code)+'</td>' +
+      '<td><strong>'+escHtml(p.name)+'</strong>'+(en?'<div class="small" style="color:var(--g500)">'+escHtml(en)+'</div>':'')+'</td>' +
+      '<td style="white-space:normal;min-width:180px">'+(cs.length ? cs.map(function(n){ return escHtml(n); }).join('<br>') : '<span class="small">'+T('尚未引入課程','No courses yet')+'</span>')+'</td>' +
+
+      '<td>'+pgStBadge(p.status)+'</td>' +
+      '<td><button class="btn ghost sm" onclick="event.stopPropagation();openProgramModal(\''+p.id+'\')">'+T('編輯','Edit')+'</button></td></tr>';
+  }).join('');
+  el.innerHTML = '<div class="tablewrap"><table><tr><th>'+T('學程代碼','Code')+'</th><th>'+T('學程名稱','Program name')+'</th><th>'+T('引入課程','Courses')+'</th><th>'+T('狀態','Status')+'</th><th>'+T('操作','Actions')+'</th></tr>'+rows+'</table></div>';
+}
+function pgNextCode(){ var mx = 0; PROGRAMS.forEach(function(p){ var m = /(\d+)$/.exec(p.code||''); if (m && +m[1] > mx) mx = +m[1]; }); return 'PG-' + ('000' + (mx + 1)).slice(-4); }
+function pgDraftOf(p){
+  var L5 = TLI_MASTERS.programL5;
+  return { status:p ? p.status : '製作中', names:L5(p && p.names), intro:L5(p && p.intro), goal:L5(p && p.goal), feat:L5(p && p.feat),
+    courseIds:p ? (p.courseIds || []).slice() : [], price:(p && p.price != null) ? p.price : '', locale:'zh' };
+}
+/* 把畫面上目前的值收進 PGE（目前語系的名稱與三個內容欄，加上不分語系的欄位） */
+function pgCollect(){
+  if (!PGE) return;
+  var v = function(id){ var el = document.getElementById(id); return el ? el.value : null; };
+  var l = PGE.locale, n = v('pg_name'); if (n !== null) PGE.names[l] = n.trim();
+  [['intro','pgIntro'],['goal','pgGoal'],['feat','pgFeat']].forEach(function(k){ var el = document.getElementById('chg_'+k[1]); if (el) PGE[k[0]][l] = sseTxt(el.innerHTML) ? el.innerHTML : ''; });
+  var st = v('pg_status'); if (st !== null) PGE.status = st;
+  var pr = v('pg_price'); if (pr !== null) PGE.price = pr;
+
+}
+function pgSwitchLocale(l){ pgCollect(); PGE.locale = l; renderProgramModal(); }
+function pgLocaleTabsHtml(){
+  var tabs = SSE_LOC.map(function(t){
+    return '<button type="button" class="'+(PGE.locale===t[0]?'on':'')+'" onclick="pgSwitchLocale(\''+t[0]+'\')">'+t[2]+(t[4] ? ' <span title="'+T('回退語系','Fallback locale')+'" style="color:var(--navy);font-size:12px">★</span>' : '')+'</button>';
+  }).join('');
+  return '<div class="loctabs" style="margin:6px 0 0">' + tabs + '</div><div class="small" style="color:var(--g500);margin:8px 0 4px">'+
+    '<span>★ '+T('回退語系：其他語系沒填的內容，前台改顯示英文；要在官網顯示的語系都要填','Fallback: content missing in another language is shown in English; fill every language shown on the website')+'</span></div>';
+}
+function openProgramModal(id){
+  editingProgramId = id;
+  PGE = pgDraftOf(id ? pgFind(id) : null);
+  renderProgramModal();
+  document.getElementById('programModal').classList.add('open');
+}
+function renderProgramModal(){
+  var p = editingProgramId ? pgFind(editingProgramId) : null, d = PGE, l = d.locale;
+  var loc = SSE_LOC.filter(function(t){ return t[0] === l; })[0], locName = loc[2] + (l === 'zh' ? '' : '');
+  var req = '<span class="req">*</span>';
+  var plans = p ? pgPlans(p.id) : [];
+  var _cl = pgCourseList(), selRows = (d.courseIds||[]).map(function(id){ var c = _cl.filter(function(x){ return x.id === id; })[0] || {id:id, code:'', name:TLI_MASTERS.programCourseLabel(id), grp:''};
+    return '<tr><td>'+escHtml(c.code||'—')+'</td><td><b>'+escHtml(c.name)+'</b></td><td>'+escHtml(c.grp||'—')+'</td><td style="text-align:right"><button class="btn ghost sm" onclick="pgRemoveCourse('+'\''+escAttr(id)+'\''+')">'+T('移除','Remove')+'</button></td></tr>';
+  }).join('');
+  var courseBoxes = selRows ? '<table class="tbl" style="width:100%"><tr><th>'+T('課程代碼','Code')+'</th><th>'+T('課程名稱','Course')+'</th><th>'+T('類別','Type')+'</th><th></th></tr>'+selRows+'</table>' : '<div class="small" style="padding:8px 0">'+T('尚未選擇課程','No courses selected')+'</div>';
+  var fb = l === 'zh' ? '' : '<div class="hint">'+T('這個語系沒填時，前台改顯示英文。','If left empty, the website shows the English text.')+'</div>';
+  document.getElementById('programModalBody').innerHTML =
+    '<h3>'+(p ? T('編輯學程','Edit Program') : T('新增學程','Add Program'))+'</h3>' +
+    '<div class="hint" style="margin-bottom:6px"><span class="req">*</span> '+T('為必填','Required')+'</div>' +
+    '<div class="sec">'+T('基本資料','Basic Information')+'</div>' +
+    '<div class="grid2">' +
+    '<div class="formrow"><label>'+T('學程代碼','Program code')+'</label><input type="text" class="ro-input" readonly value="'+(p?escAttr(p.code):'')+'" placeholder="'+T('儲存後自動編號','Auto-numbered after saving')+'"></div>' +
+    '<div class="formrow"><label>'+T('狀態','Status')+'</label>'+req+'<select id="pg_status">'+TLI_MASTERS.PROGRAM_STATUSES.map(function(x){ return '<option value="'+x+'"'+(d.status===x?' selected':'')+'>'+T(x, PG_ST_EN[x])+'</option>'; }).join('')+'</select></div>' +
+    '</div>' +
+    '<div class="formrow"><label>'+T('定價','List price')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:260px"><input type="number" min="0" step="1" id="pg_price" value="'+escAttr(String(d.price == null ? '' : d.price))+'" placeholder="'+T('例：30000','e.g. 30000')+'" style="flex:1"><span>NTD</span></div></div>' +
+    '<div class="sec">'+T('名稱與對外介紹（五個語系）','Name & outward-facing content (five languages)')+'</div>' +
+    pgLocaleTabsHtml() +
+    '<div class="formrow" style="margin-top:10px"><label>'+T('學程名稱','Program name')+'（'+loc[2]+'）</label>'+(l==='zh'?req:'')+'<input type="text" id="pg_name" value="'+escAttr(d.names[l]||'')+'" placeholder="'+(l==='zh'?T('例：職場與生活華語（一）','e.g. Mandarin for Work & Life I'):'')+'">'+fb+'</div>' +
+    '<div class="formrow"><label for="chg_pgIntro">'+T('學程介紹','Introduction')+'（'+loc[2]+'）</label>'+sseRteHtml('pgIntro', d.intro[l]||'', T('給學員與官網看的學程介紹（選填）','Introduction shown to learners and on the website (optional)'), T('學程介紹格式工具列','Introduction formatting'))+'</div>' +
+    '<div class="formrow"><label for="chg_pgGoal">'+T('學習目標', {en:'Learning outcomes', ja:'学習目標', de:'Lernziele'})+'（'+loc[2]+'）</label>'+sseRteHtml('pgGoal', d.goal[l]||'', T('學員完成本學程後能做到什麼（選填）','What learners can do after this program (optional)'), T('學習目標格式工具列','Learning outcomes formatting'))+'</div>' +
+    '<div class="formrow"><label for="chg_pgFeat">'+T('學習特色', {en:'Learning approach', ja:'学習の特色', de:'Lernansatz'})+'（'+loc[2]+'）</label>'+sseRteHtml('pgFeat', d.feat[l]||'', T('本學程的學習特色（選填）','Learning approach of this program (optional)'), T('學習特色格式工具列','Learning approach formatting'))+'</div>' +
+    '<div class="sec">'+T('引入課程','Courses')+'</div>' +
+    '<div class="formrow"><label>'+T('這個學程包含哪些課程','Courses in this program')+'</label>'+courseBoxes+'<div style="margin-top:8px"><button class="btn ghost sm" onclick="pgPickOpen()">＋ '+T('選擇課程','Select courses')+'</button></div></div>' +
+    '<div class="hint">'+T('按「選擇課程」開啟清單，可搜尋、篩選後複選。同一門課程可以被多個學程引入，課程內容只維護一份。','Open the picker to search, filter and multi-select. One course can be used by several programs; its content is maintained once.')+'</div></div>' +
+    (p ? '<div class="sec">'+T('被銷售方案引用','Used by sales plans')+'</div><div class="formrow">' +
+      (plans.length ? plans.map(function(k){ return '<div style="padding:3px 0">'+escHtml(k.name)+' '+(k.status==='上架'?'<span class="badge green">'+T('上架中','On sale')+'</span>':'<span class="badge grey">'+T(k.status||'下架', k.status||'Off')+'</span>')+'</div>'; }).join('') : '<span class="small">'+T('尚未被任何銷售方案引用。','Not used by any sales plan yet.')+'</span>') +
+      '<div class="hint">'+T('銷售方案上架後，這個學程引入的課程就不能再異動（見課程編輯頁）。','Once a sales plan is on sale, the courses in this program can no longer be changed.')+'</div></div>' : '') +
+    '<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="closeProgramModal()">'+T('取消','Cancel')+'</button> <button class="btn" onclick="saveProgram()">'+T('儲存','Save')+'</button></div>';
+}
+/* 選擇課程彈窗：搜尋＋類別篩選，勾選後按「確定」才寫回學程（使用者 2026-12-03） */
+var PGPICK = null;
+function pgRemoveCourse(id){ pgCollect(); PGE.courseIds = PGE.courseIds.filter(function(x){ return x !== id; }); renderProgramModal(); }
+function pgPickOpen(){ pgCollect(); PGPICK = { sel:(PGE.courseIds || []).slice(), q:'', grp:'' }; pgPickRender(); document.getElementById('pgPickModal').classList.add('open'); }
+function pgPickClose(){ document.getElementById('pgPickModal').classList.remove('open'); PGPICK = null; }
+function pgPickRows(){
+  var q = PGPICK.q.trim().toLowerCase();
+  return pgCourseList().filter(function(c){ return (!PGPICK.grp || c.grp === PGPICK.grp) && (!q || (c.name + ' ' + c.code).toLowerCase().indexOf(q) >= 0); });
+}
+function pgPickRender(){
+  var all = pgCourseList(), grps = []; all.forEach(function(c){ if (c.grp && grps.indexOf(c.grp) < 0) grps.push(c.grp); });
+  document.getElementById('pgPickBody').innerHTML =
+    '<h3>'+T('選擇課程','Select courses')+'</h3>' +
+    '<div class="filterbar"><input type="text" id="pgpk_q" value="'+escAttr(PGPICK.q)+'" placeholder="'+T('搜尋課程名稱／代碼','Search course name / code')+'" oninput="PGPICK.q=this.value;pgPickList()">' +
+    '<select id="pgpk_grp" onchange="PGPICK.grp=this.value;pgPickList()"><option value="">'+T('全部類別','All types')+'</option>'+grps.map(function(g){ return '<option value="'+escAttr(g)+'"'+(PGPICK.grp===g?' selected':'')+'>'+escHtml(g)+'</option>'; }).join('')+'</select>' +
+    '<span class="small" id="pgpk_cnt" style="margin-left:auto;color:var(--g500)"></span></div>' +
+    '<div id="pgpk_list" style="max-height:50vh;overflow:auto;border:1px solid var(--g200);border-radius:6px"></div>' +
+    '<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="pgPickClose()">'+T('取消','Cancel')+'</button> <button class="btn" onclick="pgPickOk()">'+T('確定','OK')+'</button></div>';
+  pgPickList();
+}
+function pgPickList(){
+  var rows = pgPickRows();
+  document.getElementById('pgpk_list').innerHTML = rows.length ? '<table class="tbl" style="width:100%"><tr><th style="width:40px"></th><th>'+T('課程代碼','Code')+'</th><th>'+T('課程名稱','Course')+'</th><th>'+T('類別','Type')+'</th></tr>' + rows.map(function(c){
+    var cid = escAttr(c.id);
+    return '<tr class="rowlink" onclick="pgPickToggle(\''+cid+'\')"><td><input type="checkbox" '+(PGPICK.sel.indexOf(c.id)>=0?'checked ':'')+'onclick="event.stopPropagation();pgPickToggle(\''+cid+'\')"></td><td>'+escHtml(c.code||'—')+'</td><td>'+escHtml(c.name)+'</td><td>'+escHtml(c.grp||'—')+'</td></tr>';
+  }).join('') + '</table>' : '<div class="small" style="padding:14px">'+T('沒有符合的課程','No matching courses')+'</div>';
+  document.getElementById('pgpk_cnt').textContent = T('已選 '+PGPICK.sel.length+' 門，符合 '+rows.length+' 門','Selected '+PGPICK.sel.length+', matching '+rows.length);
+}
+function pgPickToggle(id){ var i = PGPICK.sel.indexOf(id); if (i >= 0) PGPICK.sel.splice(i, 1); else PGPICK.sel.push(id); pgPickList(); }
+function pgPickOk(){ PGE.courseIds = PGPICK.sel.slice(); pgPickClose(); renderProgramModal(); }
+
+function closeProgramModal(){ document.getElementById('programModal').classList.remove('open'); PGE = null; }
+function saveProgram(){
+  pgCollect();
+  var d = PGE;
+  if (!d.names.zh){ showToast(T('請填寫所有必填欄位（標 * 者）：繁體中文的學程名稱','Please fill in all required fields (marked with *): the Traditional Chinese program name')); if (d.locale !== 'zh'){ pgSwitchLocale('zh'); } return; }
+  if (d.status === '發布' && !d.courseIds.length){ showToast(T('發布的學程至少要引入一門課程','A published program must include at least one course')); return; }
+  var p = editingProgramId ? pgFind(editingProgramId) : null;
+  var fields = { name:d.names.zh, names:d.names, status:d.status, courseIds:d.courseIds, price:(d.price === '' || d.price == null) ? null : Number(d.price), intro:d.intro, goal:d.goal, feat:d.feat, updatedAt:new Date().toISOString() };
+  if (p){ Object.assign(p, fields); showToast(T('已儲存學程「'+d.names.zh+'」','Program “'+d.names.zh+'” saved')); }
+  else { var code = pgNextCode(); PROGRAMS.push(Object.assign({id:'pg_'+Date.now(), code:code}, fields)); showToast(T('已新增學程「'+d.names.zh+'」，代碼 '+code, 'Program “'+d.names.zh+'” added, code '+code)); }
+  closeProgramModal();
+  renderProgramTable();
+}
+
+/* ---- 課程鎖定（20261203 使用者指示）----
+   銷售方案「上架」＝已對外，這個方案引用的學程所引入的課程就不能異動（使用者 2026-12-03）。
+   銷售方案屬於一階段 B，一階段 A 檢視沒有方案，所以只在 1B 以上套用。
+   鎖定範圍（錯字能不能改、下架後有學員在上課能不能改、要不要出新版本）待確認，見 docs/04 G 節；原型先整頁唯讀。 */
+function courseLockInfo(cid){
+  if (!cid || !window.TLI_PHASE || !TLI_PHASE.atLeast('1B')) return null;
+  var pgIds = TLI_MASTERS.programsOfCourse(cid).map(function(x){ return x.id; });
+  var plans = (TLI_MASTERS.packages || []).filter(function(k){ return k.status === '上架' && pgIds.indexOf(k.programId) >= 0; });
+  return plans.length ? { plans: plans } : null;
+}
+function courseLockBannerHtml(cid){
+  var l = courseLockInfo(cid); if (!l) return '';
+  return '<div class="note" style="background:#FCE9DA;border:1px solid #F3C9A6;color:#7A3B0E;margin-bottom:12px"><b>'+T('此課程已被上架中的銷售方案使用，內容不能異動。','This course is used by a sales plan that is on sale; its content cannot be changed.')+'</b><br>'+
+    T('上架中的銷售方案：','Plans on sale: ')+l.plans.map(function(k){ return escHtml(k.name); }).join('、')+'。'+T('要修改請先到「銷售方案設定」將方案下架。','To edit, take the plan off sale in Sales Plan Settings first.')+'</div>';
+}
+function courseLockGuard(cid){
+  if (!courseLockInfo(cid)) return false;
+  showToast(T('這門課程已被上架中的銷售方案使用，不能異動','This course is used by a plan on sale and cannot be changed'));
+  return true;
+}
+
 /* ---- 產品列表 ---- */
 var PRODUCT_TABLE_COLS = [
   {i18nKey:'col.code', label:'代碼'},
   {i18nKey:'col.name', label:'名稱'},
   {i18nKey:'label.belongsCategory', label:'分類'},
-  {i18nKey:'col.mode', label:'上課方式'},
-  {i18nKey:'col.classType', label:'班型'},
+  {label:'所屬學程', en:'Program'},   /* 20261203 使用者指示：上課方式、班型、稅別搬到學程，這裡改顯示所屬學程 */
   {i18nKey:'common.status', label:'狀態'},
   {label:'更新時間', en:'Last updated'},
   {i18nKey:'col.action', label:'操作'}
 ];
+function programNamesOfCourse(cid){
+  var ps = TLI_MASTERS.programsOfCourse(cid);
+  return ps.length ? ps.map(function(x){ return escHtml(x.name); }).join('<br>') : '<span class="small">'+T('未被學程引入','Not in any program')+'</span>';
+}
 function filteredProducts(){
   var q = PF.q.trim().toLowerCase();
   return sortByUpdated(PRODUCTS, 'updatedAt').filter(function(p){
@@ -1475,7 +1700,7 @@ function renderProdTable(){
   if (!list.length){ el.innerHTML = '<div class="note">'+T('沒有符合條件的產品。','No products match the filters.')+'</div>'; return; }
   var rows = list.map(function(p){
     var c = findCategory(p.categoryId);
-    return '<tr class="rowlink" onclick="openProductModal(\''+p.id+'\')"><td>'+escHtml(p.code)+'</td><td>'+escHtml(p.name)+(p.visible===false?' <span class="badge grey">'+T('不可視','Hidden')+'</span>':'')+'</td><td>'+(c?escHtml(c.name):'—')+'</td><td>'+modeBadgeHtml(p.mode)+'</td><td>'+(p.classType?classTypeLabel(p.classType):'<span class="small">'+T('未設定','Not set')+'</span>')+'</td><td>'+statusBadgeHtml(p.status)+'</td><td>'+ssFmtTime(p.updatedAt)+'</td>' +
+    return '<tr class="rowlink" onclick="openProductModal(\''+p.id+'\')"><td>'+escHtml(p.code)+'</td><td>'+escHtml(p.name)+(p.visible===false?' <span class="badge grey">'+T('不可視','Hidden')+'</span>':'')+'</td><td>'+(c?escHtml(c.name):'—')+'</td><td style="white-space:normal">'+programNamesOfCourse(p.id)+'</td><td>'+statusBadgeHtml(p.status)+'</td><td>'+ssFmtTime(p.updatedAt)+'</td>' +
       '<td><a class="btn ghost sm" href="a03_product_detail.html?id='+p.id+'" onclick="event.stopPropagation()">'+T('課程詳情','Course Details')+'</a> <button class="btn ghost sm" onclick="event.stopPropagation();openProductModal(\''+p.id+'\')">'+T('編輯','Edit')+'</button> <button class="btn ghost sm" onclick="event.stopPropagation();toggleProductStatus(\''+p.id+'\')">'+T(p.status==='啟用'?'停用':'啟用', p.status==='啟用'?'Disable':'Enable')+'</button></td></tr>';
   }).join('');
   var headHtml = '<tr>'+PRODUCT_TABLE_COLS.map(function(c){ return c.i18nKey ? '<th data-i18n="'+c.i18nKey+'">'+c.label+'</th>' : '<th>'+T(c.label, c.en)+'</th>'; }).join('')+'</tr>';
@@ -1506,7 +1731,7 @@ function openProductModal(id){
   var req = '<span class="req">*</span>';
   var fv = function(k){ return escAttr(d[k]==null?'':d[k]); };
   document.getElementById('productModalBody').innerHTML =
-    '<h3>'+(p ? T('編輯產品','Edit Product') : T('新增產品','Add Product'))+'</h3>' +
+    '<h3>'+(p ? T('編輯產品','Edit Product') : T('新增產品','Add Product'))+'</h3>' + (p ? courseLockBannerHtml(p.id) : '') +
     '<div class="hint" style="margin-bottom:6px"><span class="req">*</span> '+T('為必填','Required')+'</div>' +
 
     '<div class="sec">'+T('基本資料','Basic Information')+'</div>' +
@@ -1516,10 +1741,11 @@ function openProductModal(id){
     '</div>' +
     '<div class="grid2">' +
     '<div class="formrow"><label>'+T('分類','Category')+'</label>'+req+'<select id="pf_category" onchange="updateClassTypeReq()">'+categorySelectOptionsHtml(d.categoryId)+'</select></div>' +
-    '<div class="formrow"><label>'+T('班型','Class type')+'</label><span class="req" id="pf_ctReq">*</span><select id="pf_classType">'+classTypeOptionsHtml(d.classType)+'</select></div>' +
+    '<div class="formrow"><label>'+T('所屬學程','Program')+'</label><input type="text" class="ro-input" readonly value="'+(p ? escAttr(TLI_MASTERS.programsOfCourse(p.id).map(function(x){ return x.name; }).join('、')) : '')+'" placeholder="'+T('尚未被學程引入','Not in any program')+'"><div class="hint">'+T('上課方式、班型在本課程設定。','Delivery mode and class type are set on the course.')+'</div></div>' +
     '</div>' +
     '<div class="grid2">' +
     '<div class="formrow"><label>'+T('上課方式','Delivery mode')+'</label>'+req+'<select id="pf_mode">'+modeOptionsHtml(d.mode)+'</select></div>' +
+    '<div class="formrow"><label>'+T('班型','Class type')+'</label><span class="req" id="pf_ctReq">*</span><select id="pf_classType">'+classTypeOptionsHtml(d.classType)+'</select></div>' +
     '<div class="formrow"><label>'+T('單位','Unit')+' <a href="a17_master_data.html" class="fieldlink">'+T('管理選項 →','Manage options →')+'</a></label><select id="pf_unit" onchange="updateDurationRow()"><option value="">'+T('請選擇','Please select')+'</option>'+UNIT_OPTIONS.map(function(u){ return '<option value="'+u+'"'+(d.unit===u?' selected':'')+'>'+unitLabel(u)+'</option>'; }).join('')+'</select></div>' +
     '</div>' +
     '<div class="grid2">' +
@@ -1588,6 +1814,7 @@ function updateClassTypeReq(){
 }
 function closeProductModal(){ document.getElementById('productModal').classList.remove('open'); }
 function saveProduct(){
+  if (editingProductId && courseLockGuard(editingProductId)) return;   /* 20261203 */
   var name = pfv('pf_name').trim();
   var categoryId = pfv('pf_category'), mode = pfv('pf_mode'), classType = pfv('pf_classType');
   if (!name || !categoryId || !mode || (!classType && CLASS_TYPE_REQ_CATS.indexOf(categoryId) >= 0)){
@@ -1596,7 +1823,7 @@ function saveProduct(){
   }
   var lvId = pfv('pf_level');
   var fields = {
-    name:name, categoryId:categoryId, mode:mode, classType:classType,
+    name:name, categoryId:categoryId, mode:mode, classType:classType,   /* 20261203：上課方式、班型都在課程設定（班型、稅別曾短暫搬到學程，使用者同日撤回） */
     unit:pfv('pf_unit'),
     levelRange: lvId ? levelRangeLabelById(lvId) : '',
     memberLevel:pfv('pf_memberLevel'), countryGroup:pfv('pf_countryGroup'), valueUsd:pfv('pf_valueUsd'),
@@ -1621,7 +1848,7 @@ function saveProduct(){
     showToast(T('已儲存產品「'+name+'」','Product “'+name+'” saved'));
   } else {
     var code = autoProductCode(categoryId);
-    PRODUCTS.push(Object.assign({ id:'p_'+Date.now(), code:code, tax:'免稅', updatedAt:Date.now() }, fields));
+    PRODUCTS.push(Object.assign({ id:'p_'+Date.now(), code:code, tax:'免稅', mode:'線上', classType:'', updatedAt:Date.now() }, fields));
     showToast(T('已新增產品「'+name+'」，代碼 '+code, 'Product “'+name+'” added, code '+code));
   }
   closeProductModal();

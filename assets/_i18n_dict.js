@@ -49,6 +49,7 @@ en: {
 "nav.a19":"Organization Customers",
 "nav.a14":"Student Feedback",
 "nav.a02":"Course Management",
+"nav.a30":"Program Management",
 "nav.a25":"Materials",
 "nav.a10":"Teacher Management",
 "nav.a18":"Resource Library",

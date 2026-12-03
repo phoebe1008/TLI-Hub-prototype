@@ -739,17 +739,17 @@
       foot = '<div class="progress"><div style="width:' + Math.round(LG.used / Math.max(1, LG.quota) * 100) + '%"></div></div><div class="pj-meta"><span>' + T('本週剩餘 ', 'Left this week ') + LG.remaining + '／' + LG.quota + T(' 次', '') + '</span></div>';
     }
     return '<div class="card pj-pc" role="button" tabindex="0" data-pj="plan" data-k="' + c.key + '"><img src="' + c.cover + '" alt="' + esc(c.name) + T(' 課程圖片', ' course image') + '">' +
-      '<div class="pj-pc-b"><span class="pj-pk pj-pk-' + c.kind + '">' + planKind(c.kind) + '</span><b>' + esc(c.name) + '</b><small>' + meta + '</small>' + (showPlan ? '<small class="pj-pc-plan">' + T('方案：', 'Program: ') + esc(u.projectName) + '</small>' : '') + '<div class="pj-pc-f">' + foot + '</div></div></div>';
+      '<div class="pj-pc-b"><span class="pj-pk pj-pk-' + c.kind + '">' + planKind(c.kind) + '</span><b>' + esc(c.name) + '</b><small>' + meta + '</small>' + (showPlan ? '<small class="pj-pc-plan">' + T('專案：', 'Project: ') + esc(u.projectName) + '</small>' : '') + '<div class="pj-pc-f">' + foot + '</div></div></div>';
   }
   function planListHtml(u, LG) {
     /* 20261202 使用者指示（第二次）：上方「專案／學校／班級／老師／期間」是一個「方案」，方案裡包含多門課程；頁面分「方案」「課程」兩種檢視（使用者選頁內切換）。
        方案檢視：方案資訊＋這個方案包含的課程；課程檢視：所有課程攤平列出，卡片標出所屬方案。兩邊點課程都進同一個課程頁。
        目前一位學員只屬於一個方案（專案主檔一個名單成員對一個班級），多方案時怎麼列待確認。 */
     var v = u._pview || 'plan', cs = planCourses(u);
-    var h = pjHead(T('我的學習計劃', 'My Program'),  /* BugSmash #44：學生視角用字 */ T('學校為你安排的學習方案與課程，可依方案或依課程檢視；點選課程查看課程說明與課程大綱。', 'Your school’s program and courses. View by program or by course; select a course to see its overview and outline.'));
-    h += '<div class="pj-vsw"><div class="pj-seg" role="tablist" aria-label="' + T('檢視方式', 'View') + '">' + [['plan', T('方案', 'Programs')], ['course', T('課程', 'Courses')]].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (v === o[0]) + '" class="' + (v === o[0] ? 'on' : '') + '" data-pj="pview" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    var h = pjHead(T('我的學習計劃', 'My Learning Plan'),  /* BugSmash #44：學生視角用字；20261203 使用者指示：專案來的學生稱「專案」，不叫「方案」（方案＝銷售方案，專案與方案是學生來源的區別），「Program」留給後台的學程 */ T('學校為你安排的專案與課程，可依專案或依課程檢視；點選課程查看課程說明與課程大綱。', 'Your school’s project and courses. View by project or by course; select a course to see its overview and outline.'));
+    h += '<div class="pj-vsw"><div class="pj-seg" role="tablist" aria-label="' + T('檢視方式', 'View') + '">' + [['plan', T('專案', 'Projects')], ['course', T('課程', 'Courses')]].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (v === o[0]) + '" class="' + (v === o[0] ? 'on' : '') + '" data-pj="pview" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     if (v === 'plan') {
-      h += '<div class="card pj-plan"><span class="pj-pk pj-pk-plan">' + T('方案', 'Program') + '</span><h2>' + esc(u.projectName) + '</h2>' +
+      h += '<div class="card pj-plan"><span class="pj-pk pj-pk-plan">' + T('專案', 'Project') + '</span><h2>' + esc(u.projectName) + '</h2>' +
         /* 20261203 使用者指示：移除方案卡的學校／班級／班級老師／學習期間資訊列（班級與老師仍在班級課課程頁） */
         '<div class="pj-plan-sub">' + T('包含課程（' + cs.length + '）', { en: 'Courses in this program (' + cs.length + ')', ja: '含まれるコース（' + cs.length + '）' }) + '</div>' +
         '<div class="pj-pgrid">' + cs.map(function (c) { return planCardHtml(u, c, LG); }).join('') + '</div></div>';
@@ -803,7 +803,7 @@
   }
   function planDetailHtml(u, k, LG) {
     var c = planCourses(u).filter(function (x) { return x.key === k; })[0]; if (!c) { return planListHtml(u, LG); }
-    var h = '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="plans" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回我的學習計劃', 'Back to My Program') + '</button></div>';
+    var h = '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="plans" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回我的學習計劃', 'Back to My Learning Plan') + '</button></div>';
     var rows = '', act = '', desc = '', outline = '';
     if (c.kind === 'cls') {
       var nx = planNextSess(u), info = M.onsiteWl1Info || {};
@@ -835,7 +835,7 @@
       desc = '<p>' + T('每週可預約的口說練習場次，由 TLI 中心教師帶領。', 'Weekly speaking practice sessions led by TLI center teachers.') + '</p>';
       outline = up.length ? up.map(function (b) { return '<div class="pj-row"><span>' + esc(pjSessLine(b)) + '</span><b>' + pjTypeLbl(b.type) + '・' + esc(b.teacher) + T(' 老師', '') + '</b></div>'; }).join('') : '<p class="small muted" style="margin:0">' + T('目前沒有預約。', 'No bookings yet.') + '</p>';
     }
-    rows = '<div class="pj-row"><span>' + T('所屬方案', 'Program') + '</span><b>' + esc(u.projectName) + '</b></div>' + rows; /* 20261202：課程頁標出所屬方案 */
+    rows = '<div class="pj-row"><span>' + T('所屬專案', 'Project') + '</span><b>' + esc(u.projectName) + '</b></div>' + rows; /* 20261202：課程頁標出所屬方案 */
     h += '<div class="card pj-ph"><div class="pj-ph-img"><img src="' + c.cover + '" alt="' + esc(c.name) + T(' 課程圖片', ' course image') + '"></div><div class="pj-ph-b"><span class="pj-pk pj-pk-' + c.kind + '">' + planKind(c.kind) + '</span><h2>' + esc(c.name) + '</h2>' + rows + '<div class="pj-act">' + act + '</div></div></div>';
     h += '<div class="section-title">' + T('課程說明', 'Course overview') + '</div><div class="card pj-desc">' + desc + '</div>';
     if (c.kind === 'lng') { h += '<div class="section-title">' + T('即將開始的預約', 'Upcoming bookings') + '</div><div class="card">' + outline + '</div>'; }
@@ -924,7 +924,7 @@
     var st = document.createElement('style'); st.textContent = PJ_CSS; document.head.appendChild(st);
     Array.prototype.forEach.call(main.children, function (c) { c.setAttribute('data-pj-hidden', '1'); });
     var box = document.createElement('div'); box.id = 'pjMain'; main.appendChild(box);
-    var titles = { m08: ['我的課程', 'My Courses', 'マイコース'], m02: ['預約 Mandarin Lounge', 'Book Mandarin Lounge', 'Mandarin Lounge の予約'], m03: ['學習行事曆', 'Learning Calendar', '学習カレンダー'], m04: ['我的學習計劃', 'My Program', 'マイ学習プラン'], m07: ['我的', 'Me', 'マイページ'] };
+    var titles = { m08: ['我的課程', 'My Courses', 'マイコース'], m02: ['預約 Mandarin Lounge', 'Book Mandarin Lounge', 'Mandarin Lounge の予約'], m03: ['學習行事曆', 'Learning Calendar', '学習カレンダー'], m04: ['我的學習計劃', 'My Learning Plan', 'マイ学習プラン'], m07: ['我的', 'Me', 'マイページ'] };
     var V = null, vt = null;   /* V：目前開啟的節 {cid,ci,si,pct,playing}；vt：影片播放計時器 */
     function curC() { return courseById(V.cid); }
     function curSec() { return curC().chapters[V.ci].sections[V.si]; }
