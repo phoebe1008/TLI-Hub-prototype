@@ -318,6 +318,9 @@ var LESSON = LESSONS.filter(function(l){ return l.id===LESSON_ID; })[0];
 /* Mandarin Lounge 預約（LB- 開頭）：由 localStorage 的預約組出課堂資料 */
 if(!LESSON && window.TLI_PL){
   var _bk = TLI_PL.bookings().filter(function(b){ return b.id===LESSON_ID; })[0];
+  /* 20261202 使用者指示：已經上過的 Lounge 也要能看課前準備 → 學習行事曆的歷史場次（seedHistory，LH- 開頭，沒有 utc）也組出教室資料；時間以學校當地 UTC-7 推算 */
+  if(!_bk && /^LH-/.test(LESSON_ID||'')){ var _me = TLI_PL.me(); _bk = (_me && _me.rid ? TLI_PL.seedHistory(_me.rid) : []).filter(function(b){ return b.id===LESSON_ID; })[0];
+    if(_bk){ _bk = Object.assign({}, _bk); var _dp = _bk.date.split('-'), _tm = _bk.time.split(':'); _bk.utc = Date.UTC(+_dp[0], +_dp[1]-1, +_dp[2], +_tm[0]+7, +_tm[1]); var _tp = new Date(_bk.utc + 8*3600000); _bk.tpDate = _tp.getUTCFullYear()+'-'+('0'+(_tp.getUTCMonth()+1)).slice(-2)+'-'+('0'+_tp.getUTCDate()).slice(-2); _bk.tpTime = ('0'+_tp.getUTCHours()).slice(-2)+':'+('0'+_tp.getUTCMinutes()).slice(-2); } }
   if(_bk){
     var _u = TLI_PL.me();
     var _p = _bk.tpTime ? _bk.tpTime : _bk.time;
@@ -508,7 +511,7 @@ if (qs('type')==='class' && window.TLI_CR && TLI_PL.me().mode==='project') {
     openRoom: openZoomModal,
     feedbackUrl: 'm17_feedback.html?lesson=' + encodeURIComponent(LESSON.id),
     reminders: reminderLines,
-    back: _pm ? { href: 'm03_schedule.html?view=week&d=' + LESSON.lr.date, label: T('回學習行事曆', { en: 'Back to Learning Calendar' }) }
+    back: _pm ? { href: qs('from') === 'list' ? 'm03_schedule.html?view=list&lf=lng' : 'm03_schedule.html?view=week&d=' + LESSON.lr.date /* 20261203 使用者指示：從學習行事曆列表進來回列表 */, label: T('回學習行事曆', { en: 'Back to Learning Calendar' }) }
               : { href: 'm03_schedule.html?class=' + encodeURIComponent(LESSON.id), label: T('回課表', { en: 'Back to Schedule', ja: '時間割に戻る', de: 'Zurück zum Stundenplan' }) }
   });
 } else {

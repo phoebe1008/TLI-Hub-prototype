@@ -1064,7 +1064,7 @@ function renderProjectView(){
   if(next){ rows.push([T('下一場 Mandarin Lounge：','Next Mandarin Lounge: ')+PL.mdLabel(next.date)+' '+next.time, PL.toolName(next.tool)+'・'+next.teacher, 'm16_classroom.html?lesson='+encodeURIComponent(next.id)+'&type=chat', T('進入教室','Enter')]); }
   else if(LG.remaining>0){ rows.push([T('預約本週的 Mandarin Lounge','Book your Mandarin Lounge for this week'), T('本週還剩 ','Left this week: ')+LG.remaining+T(' 次',''), 'm14_chat_booking.html', T('去預約','Book')]); }
   if(!P.started){ var s11 = PL.COURSES[0].chapters[0].sections[0]; rows.push([T('開始第一節自學','Start your first section'), '1-1　'+T(s11.zh,s11.en), 'm08_self_paced.html', T('開始','Start')]); }
-  else if(P.lastGap>=7){ rows.push([T('已 '+P.lastGap+' 天沒有學習',{en:'No study for '+P.lastGap+' days',ja:P.lastGap+'日間学習していません'}), T('繼續章節進度','Pick up where you left off'), 'm08_self_paced.html', T('繼續','Continue')]); }
+  else if(P.lastGap>=7){ rows.push([T('已 '+P.lastGap+' 天沒有學習',{en:'No study for '+P.lastGap+' days',ja:P.lastGap+'日間学習していません'}), T('繼續單元進度','Pick up where you left off'), 'm08_self_paced.html', T('繼續','Continue')]); }
   document.getElementById('pjTodo').innerHTML = rows.length ? rows.map(function(r){
     return '<div class="list-row"><div class="icon-box">'+ico+'</div><div class="body"><h4>'+r[0]+'</h4><p>'+r[1]+'</p></div><div class="trail"><button class="btn btn-outline btn-sm" onclick="location.href=\''+r[2]+'\'">'+r[3]+'</button></div></div>';
   }).join('') : '<p class="small muted" style="margin:0;">'+T('目前沒有待辦事項。','Nothing to do right now.')+'</p>';

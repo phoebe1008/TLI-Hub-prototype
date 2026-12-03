@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="two-col">
       <div class="card">
         <div class="flex-between" style="margin-bottom:12px;">
-          <h3 class="ct" style="margin:0;" data-en="Progress by lesson">各章進度</h3>
+          <h3 class="ct" style="margin:0;" data-en="Progress by unit">各單元進度</h3>
           <div class="ch-tools"><select class="course-sel no-print" id="courseSel" aria-label="選擇課程" data-en-ph=""></select><a class="btn btn-outline btn-sm no-print" id="continueBtn" href="m08_self_paced.html" data-en="Continue learning">繼續學習</a></div>
         </div>
         <div id="unitList"></div>
@@ -381,7 +381,7 @@ function render(){
   $('kpiGrid').innerHTML =
     '<div class="kpi"><div class="k-label">'+T('自學完成率','Course completion')+'</div><div class="k-val">'+P.pct+'<small>%</small></div><div class="progress'+barCls(P.pct)+'"><div style="width:'+P.pct+'%"></div></div></div>'+
     '<div class="kpi"><div class="k-label">'+T('最後學習','Last study')+'</div><div class="k-val">'+(P.last ? PL.mdLabel(P.last.date)+'<small> '+P.last.time+'</small>' : '—')+'</div><div class="k-sub">'+(P.last ? '' : T('尚無學習紀錄','No study yet'))+'</div></div>'+
-    '<div class="kpi"><div class="k-label">'+T('已完成項目','Items completed')+'</div><div class="k-val">'+P.done+'<small>／'+P.total+'</small></div><div class="k-sub">'+T('共 '+P.chapters.length+' 章・'+nSec()+' 節',{en:P.chapters.length+' lessons · '+nSec()+' sections',ja:'全'+P.chapters.length+'課・'+nSec()+'節'})+'</div></div>'+
+    '<div class="kpi"><div class="k-label">'+T('已完成項目','Items completed')+'</div><div class="k-val">'+P.done+'<small>／'+P.total+'</small></div><div class="k-sub">'+T('共 '+P.chapters.length+' 個單元・'+nSec()+' 節',{en:P.chapters.length+' units · '+nSec()+' sections',ja:'全'+P.chapters.length+'単元・'+nSec()+'節'})+'</div></div>'+
     '<div class="kpi"><div class="k-label">'+T('Mandarin Lounge 本週剩餘','Mandarin Lounge left this week')+'</div><div class="k-val">'+LG.remaining+'<small>／'+LG.quota+' '+T('次','sessions')+'</small></div><div class="progress'+(LG.remaining===0?' warn':' ok')+'"><div style="width:'+lgPct+'%"></div></div></div>';
 
   /* 各章（章 › 節 › 項目，與自學課程頁同一份結構） */
@@ -529,7 +529,7 @@ $('btnCsv').addEventListener('click', function(){
   rows.push([T('課程','Course'),PL.courseName(SEL)],[T('報告日期','Report date'),PL.today],[],
     [T('自學完成率','Completion'),P.pct+'%'],[T('已完成項目','Items done'),P.done+'/'+P.total],
     [T('Mandarin Lounge 本週已用','Lounge used this week'),LG.used+'/'+LG.quota],[T('Mandarin Lounge 累計場次','Lounge total'),LG.term],[],
-    [T('章','Lesson'),T('已完成項目','Done'),T('項目數','Items'),T('完成率','Rate')]);
+    [T('單元','Unit'),T('已完成項目','Done'),T('項目數','Items'),T('完成率','Rate')]);
   P.units.forEach(function(u,i){ rows.push([PL.chapterLabel(i)+' '+T(u.zh,u.en),u.done,u.total,u.pct+'%']); });
   if(PROJ){ var O = outData(); rows.push([]);
     if(O.pub){ rows.push([T('出席時數','Attended hours'),O.pub.att+'/'+RPT.HOURS],[T('出席率','Attendance'),pct(RPT.attRate(O.pub))],[T('完課狀態','Completion'),RPT.done(O.pub)?T('完成','Completed'):T('未完成','Not completed')]); }

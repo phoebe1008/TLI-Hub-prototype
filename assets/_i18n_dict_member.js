@@ -724,7 +724,7 @@ Object.assign(TLI_I18N_DICT.en,{
 "m08.backToList":"Back to course list",
 "m08.prevChapter":"‹ Previous",
 "m08.nextChapter":"Next ›",
-"m08.chapterList":"Chapter list",
+"m08.chapterList":"Unit list",
 "m08.tab.materials":"Course resources",
 "m08.tab.log":"Completion log",
 "m08.tab.notes":"Notes",

@@ -660,7 +660,7 @@ Object.assign(TLI_I18N_DICT.de,{
 "m08.backToList":"Zurück zur Kursliste",
 "m08.prevChapter":"‹ Zurück",
 "m08.nextChapter":"Weiter ›",
-"m08.chapterList":"Kapitelliste",
+"m08.chapterList":"Einheitenliste",
 "m08.tab.materials":"Kursmaterialien",
 "m08.tab.log":"Abschlussprotokoll",
 "m08.tab.notes":"Notizen",

@@ -10,8 +10,9 @@
   'use strict';
   var PL = g.TLI_PL; if (!PL) { return; }
   var T = PL.T, esc = PL.esc, pad = PL.pad, TODAY = PL.today, TZ = -7;
-  var st = { f: 'all', view: PL.qs('view') === 'month' ? 'month' : 'week', d: PL.qs('d') || TODAY };
+  var st = { f: 'all', lf: PL.qs('lf') === 'lng' ? 'lng' : 'cls' /* 20261203：教室返回列表時帶回選中的課程 */, toNext: false, view: ['month', 'list'].indexOf(PL.qs('view')) >= 0 ? PL.qs('view') : 'week', d: PL.qs('d') || TODAY };
   var U = null, ROOT = null, MS = null;
+  st.toNext = st.view === 'list';
 
   var CSS = '.lc-c-cls{--cc:#2F6DB5;--cc-bg:#EAF1FA}.lc-c-lng{--cc:#B8336A;--cc-bg:#FBEAF1}' +
     '.lc-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}' +
@@ -33,6 +34,16 @@
     '.lc-mc{min-height:96px;border-right:1px solid var(--c-border);border-bottom:1px solid var(--c-border);padding:4px;min-width:0}.lc-mc:nth-child(7n){border-right:none}.lc-mc .dn{font-size:12px;font-weight:700;display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}.lc-mc.other .dn{color:#C0C6D0}.lc-mc.today .dn{background:var(--c-primary);color:#fff}' +
     '.lc-mchip{display:block;width:100%;margin-top:3px;border-radius:5px;background:var(--cc-bg);border:none;border-left:3px solid var(--cc);padding:2px 5px;font-size:11px;line-height:1.3;text-align:left;cursor:pointer;font-family:inherit;color:var(--c-text);overflow-wrap:anywhere}.lc-mchip.off{background:#F2F4F7;border-left-color:#98A2B3;color:var(--c-muted);text-decoration:line-through}' +
     '@media(max-width:760px){.lc-mc{min-height:66px;padding:2px}.lc-mchip{font-size:10px;padding:2px 3px}.lc-mchip .nm{display:none}}' +
+    /* 20261202 列表檢視 */
+    '.lc-lsh{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--c-text)}.lc-ls{background:#fff;border:1px solid var(--c-border);border-radius:12px;overflow:hidden}.lc-lsd{display:grid;grid-template-columns:120px 1fr;border-bottom:1px solid var(--c-border)}.lc-lsd:last-child{border-bottom:none}.lc-lsd.today{background:#FAFCFF}' +
+    '.lc-lsd h5{margin:0;padding:12px 14px;font-size:13px;font-weight:700;color:var(--c-text);border-right:1px solid var(--c-border)}.lc-lsd h5 small{display:block;font-size:12px;color:var(--c-muted);font-weight:700;margin-top:2px}.lc-lsd.today h5,.lc-lsd.today h5 small{color:var(--c-primary)}.lc-lsl{min-width:0}' +
+    /* 20261202 使用者指示：列表不開彈窗，彈窗的資訊直接列在每一筆 */
+    '.lc-li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;padding:12px 14px;border-top:1px solid #EEF0F3}.lc-li:first-child{border-top:0}' +
+    '.lc-li .t{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;display:flex;align-items:flex-start;gap:8px}.lc-li .t:before{content:"";width:4px;height:36px;border-radius:2px;background:var(--cc);flex:none}' +
+    '.lc-li .c{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}.lc-li .hd{display:contents}.lc-li .hd>div:first-child{grid-column:1;grid-row:1}.lc-li .acts{grid-column:2;grid-row:1/4;justify-content:flex-end;max-width:300px}.lc-li .mt,.lc-li .nt{grid-column:1}.lc-li .hd b{display:block;font-size:14px;overflow-wrap:anywhere}.lc-li .hd .m{font-size:12px;color:var(--c-muted)}.lc-li .acts{display:flex;gap:6px;flex-wrap:wrap}' +
+    '.lc-li .mt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:13px}.lc-li .mt>span{display:inline-flex;align-items:flex-start;gap:6px;min-width:0;overflow-wrap:anywhere}.lc-li .mt svg{width:16px;height:16px;flex:none;color:var(--c-muted);margin-top:1px}.lc-li .mt em{font-style:normal;color:var(--c-muted)}.lc-li .acts .btn svg{width:15px;height:15px;margin-right:5px;vertical-align:-3px;flex:none}.lc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+    '.lc-li .nt{margin-top:8px;font-size:12.5px;color:#9A4A0F;background:#FFF4ED;border-radius:8px;padding:6px 10px}.lc-li.off .hd b{text-decoration:line-through;color:var(--c-muted)}.lc-li.off .t:before{background:#98A2B3}.lc-lse{padding:28px 14px;text-align:center;font-size:13px;color:var(--c-muted)}' +
+    '@media(max-width:760px){.lc-lsd{grid-template-columns:1fr}.lc-lsd h5{border-right:none;border-bottom:1px solid #EEF0F3;padding:10px 12px}.lc-lsd h5 small{display:inline;margin-left:6px}.lc-li{grid-template-columns:1fr;padding:10px 12px}.lc-li .mt{flex-direction:column;gap:4px}.lc-li .c{grid-template-columns:1fr}.lc-li .acts{grid-column:1;grid-row:auto;order:9;justify-content:flex-start;margin-top:8px;max-width:none}}' +
     '.lc-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--c-muted);margin:8px 2px 0}.lc-lg span{display:inline-flex;align-items:center;gap:5px}.lc-lg i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--cc-bg);border-left:3px solid var(--cc)}.lc-lg i.off{background:repeating-linear-gradient(135deg,#F2F4F7 0,#F2F4F7 3px,#E2E6EB 3px,#E2E6EB 6px);border-left-color:#98A2B3}' +
     '.lc-ov{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto}.lc-ov.hidden{display:none}.lc-md{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(16,24,40,.16);width:100%;max-width:560px;position:relative}' +
     '.lc-md .hd{padding:16px 52px 12px 18px;border-bottom:1px solid var(--c-border);border-top:5px solid var(--cc);border-radius:12px 12px 0 0}.lc-md .hd .k{font-size:12px;color:var(--c-muted);font-weight:700}.lc-md .hd h3{margin:2px 0 6px;font-size:18px}.lc-md .x{position:absolute;right:10px;top:12px;width:36px;height:36px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--c-muted);border-radius:8px}.lc-md .x:hover{background:var(--c-bg)}' +
@@ -64,7 +75,10 @@
   function clsName() { return U.className; }
   function onsite() { var c = PL.CLASS_SCHED[U.classId]; return !c || c.mode === 'onsite'; }
   function clsKind() { return onsite() ? T('實體課', 'In-person class') : T('班級課', 'Class'); }
-  function titleOf(e) { return e.kind === 'cls' ? clsName() : 'Mandarin Lounge'; }
+  /* 20261202 使用者指示：學生行事曆的班級課顯示課程名稱、班別、時間（課程名稱＝PL.classCourseName，與教室頁、教師端同一份） */
+  function courseNm() { return PL.classCourseName(); }
+  /* 20261202 使用者指示（第二次）：Mandarin Lounge 顯示主題＋時間（沒有主題時顯示 Mandarin Lounge） */
+  function titleOf(e) { return e.kind === 'cls' ? courseNm() + ' ' + clsName() : (e.b.topic ? T(e.b.topic, e.b.topicEn || e.b.topic) : 'Mandarin Lounge'); }
   function locOf(e) { return e.kind === 'cls' ? (e.s.mode === 'onsite' ? e.s.room : PL.toolName(U.tool)) : PL.toolName(e.b.tool); }
   function tagsOf(e) {
     if (e.kind === 'cls') {
@@ -76,28 +90,33 @@
   function evHtml(e, style) {
     var nm = titleOf(e), short = style && (hm2m(e.end) - hm2m(e.start)) < 60;
     return '<button type="button" class="lc-ev lc-c-' + e.kind + (e.kind === 'cls' && e.s.off ? ' off' : '') + (e.utc < PL.nowUtc && !(e.kind === 'cls' && e.s.off) ? ' past' : '') + (short ? ' short' : '') + '" data-eid="' + e.id + '"' + (style ? ' style="' + style + '"' : '') +
-      ' title="' + esc(nm + ' ' + e.start + '–' + e.end) + '" aria-label="' + esc(nm + ' ' + dLabel(e.date) + ' ' + e.start + '–' + e.end) + '"><b>' + esc(nm) + '</b><span class="m">' + e.start + '–' + e.end + '・' + esc(locOf(e)) + '</span><span>' + tagsOf(e) + '</span></button>';
+      ' title="' + esc(nm + ' ' + e.start + '–' + e.end) + '" aria-label="' + esc(nm + ' ' + dLabel(e.date) + ' ' + e.start + '–' + e.end) + '">' + (e.kind === 'cls' ? '<b>' + esc(courseNm()) + '</b><span class="m">' + esc(clsName()) + '</span><span class="m">' + e.start + '–' + e.end + '</span>' : '<b>' + esc(nm) + '</b><span class="m">' + e.start + '–' + e.end + '</span>') + '<span>' + tagsOf(e) + '</span></button>';
   }
 
   /* ---------- 畫面 ---------- */
   function render() {
     if (!ROOT) { return; }
     var lg = PL.lounge(U.rid, U.perWeek);
-    var chips = [['all', T('全部', 'All'), ''], ['cls', clsKind() + T('（', ' (') + clsName() + T('）', ')'), 'lc-c-cls'], ['lng', 'Mandarin Lounge', 'lc-c-lng']];
+    var chips = [['all', T('全部', 'All'), ''], ['cls', courseNm(), 'lc-c-cls'] /* 20261202 使用者指示：篩選改顯示課程名稱 */, ['lng', 'Mandarin Lounge', 'lc-c-lng']];
     var up = events().filter(function (e) { return e.utc > PL.nowUtc && !(e.kind === 'cls' && e.s.off); }).slice(0, 2);
+    /* 20261202 使用者指示：列表依課程顯示，預設第一個課程，不一次顯示全部 → 列表檢視拿掉「全部」，選中的課程存在 st.lf */
+    var isL = st.view === 'list', cur = isL ? st.lf : st.f; if (isL) { chips = chips.slice(1); }
     var h = '<div class="lc-bar"><div class="lc-chips" role="group" aria-label="' + T('類別', 'Type') + '">' + chips.map(function (c) {
-      return '<button type="button" class="lc-chip ' + (c[0] === 'all' ? 'all ' : '') + c[2] + (st.f === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" aria-pressed="' + (st.f === c[0]) + '">' + (c[0] === 'all' ? '' : '<span class="dot"></span>') + esc(c[1]) + '</button>';
-    }).join('') + '</div><div class="lc-seg" role="group" aria-label="' + T('檢視', 'View') + '"><button type="button" data-v="week" class="' + (st.view === 'week' ? 'on' : '') + '">' + T('週', 'Week') + '</button><button type="button" data-v="month" class="' + (st.view === 'month' ? 'on' : '') + '">' + T('月', 'Month') + '</button></div></div>';
-    h += '<div class="lc-next"><div class="l"><b>' + T('接下來', 'Up next') + '</b>' + (up.length ? up.map(function (e) {
-      return '<button type="button" class="lnk" data-eid="' + e.id + '">' + PL.mdLabel(e.date) + ' ' + PL.wd(e.date) + ' ' + e.start + '・' + esc(e.kind === 'cls' ? clsKind() : 'Mandarin Lounge') + '</button>';
+      return '<button type="button" class="lc-chip ' + (c[0] === 'all' ? 'all ' : '') + c[2] + (cur === c[0] ? ' on' : '') + '" data-f="' + c[0] + '" aria-pressed="' + (cur === c[0]) + '">' + (c[0] === 'all' ? '' : '<span class="dot"></span>') + esc(c[1]) + '</button>';
+    }).join('') + '</div><div class="lc-seg" role="group" aria-label="' + T('檢視', 'View') + '"><button type="button" data-v="week" class="' + (st.view === 'week' ? 'on' : '') + '">' + T('週', 'Week') + '</button><button type="button" data-v="month" class="' + (st.view === 'month' ? 'on' : '') + '">' + T('月', 'Month') + '</button><button type="button" data-v="list" class="' + (st.view === 'list' ? 'on' : '') + '">' + T('列表', 'List') + '</button></div></div>'; /* 20261202 使用者指示：多一個列表呈現 */
+    /* 20261202 使用者指示：「接下來」列（含 Mandarin Lounge 本週剩餘、預約場次）先移除；程式保留，SHOW_NEXT 改 true 即恢復 */
+    var SHOW_NEXT = false;
+    if (SHOW_NEXT) h += '<div class="lc-next"><div class="l"><b>' + T('接下來', 'Up next') + '</b>' + (up.length ? up.map(function (e) {
+      return '<button type="button" class="lnk" data-eid="' + e.id + '">' + PL.mdLabel(e.date) + ' ' + PL.wd(e.date) + ' ' + e.start + '・' + esc(e.kind === 'cls' ? courseNm() : 'Mandarin Lounge') + '</button>'; /* 20261202 使用者指示：「接下來」改顯示課程名稱 */
     }).join('<span class="muted">、</span>') : '<span class="muted">' + T('目前沒有安排', 'Nothing scheduled') + '</span>') + '</div>' +
       '<div class="q">' + T('Mandarin Lounge 本週剩餘 ', 'Mandarin Lounge left this week: ') + '<b style="color:var(--c-text)">' + lg.remaining + '／' + lg.quota + '</b>' + T(' 次', '') + '<a class="btn btn-outline btn-sm" href="m14_chat_booking.html">' + T('預約場次', 'Book a session') + '</a></div></div>';
-    h += '<div class="lc-bar"><div class="lc-nav"><button type="button" class="lc-ib" data-nav="-1" aria-label="' + T('上一頁', 'Previous') + '">‹</button><button type="button" class="btn btn-outline btn-sm" data-nav="0">' + T('今天', 'Today') + '</button><button type="button" class="lc-ib" data-nav="1" aria-label="' + T('下一頁', 'Next') + '">›</button><span class="lbl" id="lcLbl"></span></div></div>';
-    h += '<p class="lc-tz">' + T('時間以學校當地時間顯示（亞利桑那 UTC-7）；點選課程可看台北時間與詳細資訊。', 'Times are in the school’s local time (Arizona, UTC-7). Select a session to see Taipei time and details.') + '</p>';
-    h += '<div id="lcView">' + (st.view === 'week' ? weekHtml() : monthHtml()) + '</div>';
-    h += '<div class="lc-lg"><span><i class="lc-c-cls"></i>' + esc(clsKind()) + T('（班級課表，示意）', ' (class timetable, sample)') + '</span><span><i class="lc-c-lng"></i>' + T('Mandarin Lounge 團體場次（30 分鐘）', 'Mandarin Lounge group session (30 min)') + '</span>' + (!g.TLI_PHASE || g.TLI_PHASE.atLeast('1B') ? '<span><i class="off"></i>' + T('老師請假（停課）', 'Teacher leave (cancelled)') + '</span>' : '') + '</div>'; /* 20261130：老師請假一階段 B 才有，1A 不顯示圖例 */
+    if (st.view !== 'list') h += '<div class="lc-bar"><div class="lc-nav"><button type="button" class="lc-ib" data-nav="-1" aria-label="' + T('上一頁', 'Previous') + '">‹</button><button type="button" class="btn btn-outline btn-sm" data-nav="0">' + T('今天', 'Today') + '</button><button type="button" class="lc-ib" data-nav="1" aria-label="' + T('下一頁', 'Next') + '">›</button><span class="lbl" id="lcLbl"></span></div></div>';
+    h += '<p class="lc-tz">' + (st.view === 'list' ? T('時間以學校當地時間顯示（亞利桑那 UTC-7）；每一堂下方列出台北時間、地點與老師。', 'Times are in the school’s local time (Arizona, UTC-7). Taipei time, location and teacher are listed under each session.') : T('時間以學校當地時間顯示（亞利桑那 UTC-7）；點選課程可看台北時間與詳細資訊。', 'Times are in the school’s local time (Arizona, UTC-7). Select a session to see Taipei time and details.')) + '</p>'; /* 20261202：列表不開彈窗，說明改寫 */
+    h += '<div id="lcView">' + (st.view === 'week' ? weekHtml() : (st.view === 'list' ? listHtml() : monthHtml())) + '</div>';
+    h += '<div class="lc-lg"><span><i class="lc-c-cls"></i>' + esc(courseNm()) + T('・班級課表（示意）', ' · class timetable (sample)') + '</span><span><i class="lc-c-lng"></i>' + T('Mandarin Lounge 團體場次（30 分鐘）', 'Mandarin Lounge group session (30 min)') + '</span>' + (!g.TLI_PHASE || g.TLI_PHASE.atLeast('1B') ? '<span><i class="off"></i>' + T('老師請假（停課）', 'Teacher leave (cancelled)') + '</span>' : '') + '</div>'; /* 20261130：老師請假一階段 B 才有，1A 不顯示圖例 */
     ROOT.innerHTML = h;
     var lb = ROOT.querySelector('#lcLbl'); if (lb) { lb.textContent = navLabel(); }
+    if (st.view === 'list' && st.toNext) { st.toNext = false; var nx = ROOT.querySelector('.lc-lsd.nx'); if (nx) { setTimeout(function () { nx.scrollIntoView({ block: 'center' }); }, 0); } } /* 列表打開時捲到今天以後的第一堂 */
     syncUrl();
   }
   function navLabel() {
@@ -138,10 +157,50 @@
       var d = PL.addDays(gs, i), evs = all.filter(function (e) { return e.date === d; });
       cells += '<div class="lc-mc' + (monthOf(d) !== m ? ' other' : '') + (d === TODAY ? ' today' : '') + '"><span class="dn">' + (+d.slice(8)) + '</span>' + evs.map(function (e) {
         var off = e.kind === 'cls' && e.s.off;
-        return '<button type="button" class="lc-mchip lc-c-' + e.kind + (off ? ' off' : '') + '" data-eid="' + e.id + '" title="' + esc(titleOf(e) + ' ' + e.start + '–' + e.end) + '"><b>' + e.start + '</b> <span class="nm">' + esc(e.kind === 'cls' ? clsKind() : 'Lounge') + '</span>' + (e.kind === 'cls' && e.s.makeup ? T('（補課）', ' (make-up)') : '') + (off ? T('（停課）', ' (cancelled)') : '') + '</button>';
+        return '<button type="button" class="lc-mchip lc-c-' + e.kind + (off ? ' off' : '') + '" data-eid="' + e.id + '" title="' + esc(titleOf(e) + ' ' + e.start + '–' + e.end) + '"><b>' + e.start + '</b> <span class="nm">' + esc(e.kind === 'cls' ? courseNm() : titleOf(e)) + '</span>' /* 20261202 使用者指示：月檢視＝時間＋課程名稱（Lounge＝主題） */ + (e.kind === 'cls' && e.s.makeup ? T('（補課）', ' (make-up)') : '') + (off ? T('（停課）', ' (cancelled)') : '') + '</button>';
       }).join('') + '</div>';
     }
     return '<div class="lc-mo"><div class="lc-mh">' + head + '</div><div class="lc-mg">' + cells + '</div></div>';
+  }
+
+  /* 20261202 使用者指示：學習行事曆多一個列表呈現。以月為單位（上一頁／下一頁換月，同月檢視），只列有課的日期；
+     每筆：時間、課程名稱（Lounge＝主題）、班別（Lounge＝Mandarin Lounge）、狀態標記；點選開同一個彈窗。 */
+  var LI = {"clock":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>","pin":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/></svg>","user":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0116 0\"/></svg>","users":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0113 0\"/><path d=\"M16 4.5a3.5 3.5 0 010 7M18 14a6.5 6.5 0 013.5 6\"/></svg>","prep":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z\"/></svg>","cal":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18M12 13.5v5M9.5 16h5\"/></svg>","x":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 9l6 6M15 9l-6 6\"/></svg>","enter":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4\"/><path d=\"M10 16l4-4-4-4M14 12H4\"/></svg>","roll":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 12l2 2 4-4M9 17h6\"/></svg>"}; /* 20261202 使用者指示：列表把部分文字改用小圖示（台北時間、地點、老師／學生；按鈕前加圖示） */
+  function listHtml() {
+    /* 20261202 使用者指示（列表依課程）：列出選中課程的全部堂次（班級課＝整個學習期間 20 堂；Lounge＝已預約與已上過的場次），不分月份；班級課副標加「第 n 堂」 */
+    var all = events().filter(function (e) { return e.kind === st.lf; }), days = [], nxd = null;
+    all.forEach(function (e) { if (days.indexOf(e.date) < 0) { days.push(e.date); } if (!nxd && e.date >= TODAY) { nxd = e.date; } });
+    if (!days.length) { return '<div class="lc-ls"><div class="lc-lse">' + T('目前沒有課程', 'No sessions yet') + '</div></div>'; }
+    var nS = all.filter(function (e) { return !(e.kind === 'cls' && e.s.makeup); }).length;
+    return '<p class="lc-lsh">' + esc(st.lf === 'cls' ? courseNm() + '・' + clsName() : 'Mandarin Lounge') + T('・共 ' + nS + (st.lf === 'cls' ? ' 堂' : ' 場'), ' · ' + nS + ' sessions') + '（' + slash(days[0]) + ' – ' + slash(days[days.length - 1]).slice(5) + '）</p><div class="lc-ls">' + days.map(function (d) {
+      return '<div class="lc-lsd' + (d === TODAY ? ' today' : '') + (d === nxd ? ' nx' : '') + '"><h5>' + slash(d).slice(5) + '<small>' + PL.wd(d) + (d === TODAY ? T('・今天', ' · Today') : '') + '</small></h5><div class="lc-lsl">' +
+        all.filter(function (e) { return e.date === d; }).map(function (e) {
+          /* 20261202 使用者指示（列表調整）：不顯示狀態標記；已結束的課程照常列出、不淡化；有「課前準備」教材的課程多一個按鈕，連到教室頁的課前準備（已上過的也可看）。
+             班級課：後台課程管理勾選「課前準備」的教材（PL.classPrepItems，與教室頁同一份），停課的堂次不顯示；Mandarin Lounge：教室頁的課前預習資料（PL.loungePrepItems，示意）。
+             20261202 使用者指示：列表不用彈窗，彈窗的資訊直接列在每一筆——標題（課程名稱・單元主題／Lounge 主題）、班別・第 n 堂、台北時間、地點、老師、停課／補課說明，
+             動作：課前準備、進入教室（條件同彈窗：班級課未停課；Lounge 未上過）。加入 Google 日曆、取消預約仍在週／月檢視的彈窗。 */
+          var off = e.kind === 'cls' && e.s.off, prep = e.kind === 'cls' ? (!off && PL.classPrepItems(e.s).length > 0) : !!PL.loungePrepItems;
+          var tp = fmt(e.utc, 8), tpE = fmt(e.utc + (hm2m(e.end) - hm2m(e.start)) * 60000, 8), ttl, sub, where, teacher, note = '', room, prepHref, more = '';
+          /* 20261202 使用者指示：「加入 Google 日曆」與 Lounge「取消預約」也放進列表（條件同彈窗：班級課未停課且未結束；Lounge 已預約未上課；開始前 2 小時內不可取消） */
+          if (e.kind === 'cls') {
+            var c = e.s; ttl = courseNm() + T('・', ' · ') + PL.classPlanTitle(c.n); sub = clsName() + T('・第 ' + c.n + ' 堂', ' · Session ' + c.n) + (c.makeup ? T('（補課）', ' (make-up)') : '') + (c.mode === 'online' ? T('・本堂線上', ' · online this time') : '');
+            where = c.mode === 'onsite' ? T('實體｜', 'In person | ') + PL.partner().name + ' ' + c.room : T('線上｜', 'Online | ') + PL.toolName(U.tool); teacher = U.teacherName + T(' 老師', '');
+            if (c.off) { note = T('本堂老師請假，停課。', 'This session is cancelled because the teacher is on leave.') + (c.leave && c.leave.mode === 'makeup' ? T('補課：', ' Make-up: ') + dLabel(c.leave.mdate) + ' ' + c.leave.mstart + '–' + c.leave.mend + T('（同教室）', ' (same room)') : ''); }
+            if (c.makeup) { note = T('本堂為 ' + dLabel(c.orig.date) + ' 第 ' + c.n + ' 堂的補課。', 'Make-up for session ' + c.n + ' on ' + dLabel(c.orig.date) + '.'); }
+            if (!c.off && e.utc + (hm2m(e.end) - hm2m(e.start)) * 60000 > PL.nowUtc) { more = '<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="' + esc(gcal(ttl, T('班級老師：', 'Teacher: ') + teacher, c.mode === 'onsite' ? PL.partner().name + ' ' + c.room : PL.toolName(U.tool), e.utc, utcOf(c.date, c.end))) + '">' + LI.cal + T('加入 Google 日曆', 'Add to Google Calendar') + '</a>'; }
+            room = off ? '' : 'm16_classroom.html?type=class&sess=' + encodeURIComponent(c.id) + '&from=list'; prepHref = 'm16_classroom.html?type=class&sess=' + encodeURIComponent(c.id) + '&from=list#prep'; /* 20261203：from=list 讓教室的返回鍵回列表 */
+          } else {
+            var bk = e.b; ttl = titleOf(e); sub = T('Mandarin Lounge 團體場次（30 分鐘）', 'Mandarin Lounge group session (30 min)'); where = T('線上｜', 'Online | ') + PL.toolName(bk.tool); teacher = bk.teacher + T(' 老師', '');
+            if (!e.done) { var can = PL.cancellable(bk); more = PL.calBtnHtml(bk).replace('rel="noopener">', 'rel="noopener">' + LI.cal) + '<button type="button" class="btn btn-outline btn-sm" data-lcancel="' + esc(bk.id) + '"' + (can ? '' : ' disabled title="' + T('開始前 2 小時內不可取消', 'Cannot cancel within 2 hours of the start') + '"') + '>' + LI.x + T('取消預約', 'Cancel booking') + '</button>'; }
+            room = e.done ? '' : 'm16_classroom.html?lesson=' + encodeURIComponent(bk.id) + '&type=chat&from=list'; prepHref = 'm16_classroom.html?lesson=' + encodeURIComponent(bk.id) + '&type=chat&from=list#prep';
+          }
+          return '<div class="lc-li lc-c-' + e.kind + (off ? ' off' : '') + '"><div class="t">' + e.start + '–' + e.end + '</div><div class="c">' +
+            '<div class="hd"><div><b>' + esc(ttl) + '</b><span class="m">' + esc(sub) + '</span></div><div class="acts">' +
+            (prep ? '<a class="btn btn-outline btn-sm" href="' + prepHref + '">' + LI.prep + T('課前準備', 'Before class') + '</a>' : '') + more + (room ? '<a class="btn btn-primary btn-sm" href="' + room + '">' + LI.enter + T('進入教室', 'Enter classroom') + '</a>' : '') + '</div></div>' +
+            '<div class="mt"><span title="' + T('台北時間（UTC+8）', 'Taipei time (UTC+8)') + '">' + LI.clock + '<span><em>' + T('台北', 'Taipei') + '</em> ' + dLabel(tp.date) + ' ' + tp.hm + '–' + tpE.hm + '</span></span><span title="' + T('地點', 'Location') + '">' + LI.pin + '<span class="lc-sr">' + T('地點', 'Location') + '</span>' + esc(where) + '</span><span title="' + (e.kind === 'cls' ? T('班級老師', 'Class teacher') : T('帶領老師', 'Host teacher')) + '">' + LI.user + '<span class="lc-sr">' + (e.kind === 'cls' ? T('班級老師', 'Class teacher') : T('帶領老師', 'Host teacher')) + '</span>' + esc(teacher) + '</span></div>' +
+            (note ? '<div class="nt">' + esc(note) + '</div>' : '') + '</div></div>';
+        }).join('') + '</div></div>';
+    }).join('') + '</div>';
   }
 
   /* ---------- 彈窗（學生版：只有資訊與學生用得到的動作，不點名、不寫記錄） ---------- */
@@ -164,12 +223,12 @@
     var e = MS, tp = fmt(e.utc, 8), tpE = fmt(e.utc + (hm2m(e.end) - hm2m(e.start)) * 60000, 8), past = e.utc + (hm2m(e.end) - hm2m(e.start)) * 60000 <= PL.nowUtc, h = '', badges = [], ft = '', note = '';
     var kind, ttl, teacher, where;
     if (e.kind === 'cls') {
-      var s = e.s; kind = clsKind() + (s.mode === 'online' ? T('・本堂線上', ' · online this time') : ''); ttl = clsName() + T('・第 ' + s.n + ' 堂', ' · Session ' + s.n);
+      var s = e.s; kind = clsName() + T('・第 ' + s.n + ' 堂', ' · Session ' + s.n) + (s.mode === 'online' ? T('・本堂線上', ' · online this time') : ''); /* 20261202 使用者指示：拿掉「實體課」字樣 */ ttl = courseNm() + T('・', ' · ') + PL.classPlanTitle(s.n); /* 20261202 使用者指示：彈窗標題＝課程名稱＋單元主題（單元主題同教室頁 PL.classPlanTitle） */
       teacher = U.teacherName + T(' 老師', ''); where = s.mode === 'onsite' ? T('實體｜', 'In person | ') + PL.partner().name + ' ' + s.room : T('線上｜', 'Online | ') + PL.toolName(U.tool);
       if (s.off) { badges.push('<span class="badge badge-danger">' + T('老師請假・停課', 'Cancelled (teacher leave)') + '</span>'); note = '<div class="lc-warn">' + T('本堂老師請假，停課。', 'This session is cancelled because the teacher is on leave.') + (s.leave && s.leave.mode === 'makeup' ? T('補課：', ' Make-up: ') + dLabel(s.leave.mdate) + ' ' + s.leave.mstart + '–' + s.leave.mend + T('（同教室）', ' (same room)') : '') + '</div>'; }
       if (s.makeup) { badges.push('<span class="badge badge-warn">' + T('補課', 'Make-up') + '</span>'); note = '<div class="lc-warn">' + T('本堂為 ' + dLabel(s.orig.date) + ' 第 ' + s.n + ' 堂的補課。', 'Make-up for session ' + s.n + ' on ' + dLabel(s.orig.date) + '.') + '</div>'; }
       if (past && !s.off) { badges.push('<span class="badge badge-muted">' + T('已結束', 'Ended') + '</span>'); }
-      if (!s.off && !past) { ft += '<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="' + esc(gcal(clsName() + ' ' + T('第 ' + s.n + ' 堂', 'Session ' + s.n), T('班級老師：', 'Teacher: ') + teacher, s.mode === 'onsite' ? PL.partner().name + ' ' + s.room : PL.toolName(U.tool), e.utc, utcOf(s.date, s.end))) + '">' + T('加入 Google 日曆', 'Add to Google Calendar') + '</a>'; }
+      if (!s.off && !past) { ft += '<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="' + esc(gcal(ttl, T('班級老師：', 'Teacher: ') + teacher, s.mode === 'onsite' ? PL.partner().name + ' ' + s.room : PL.toolName(U.tool), e.utc, utcOf(s.date, s.end))) + '">' + T('加入 Google 日曆', 'Add to Google Calendar') + '</a>'; }
       /* 20261125：實體課也有「進入教室」（使用者指示）：課程資訊、上課狀態、課綱、課前準備、課程教材（m16 班級課模式）；停課的堂次不提供 */
       if (!s.off) { ft += '<a class="btn btn-primary btn-sm" href="m16_classroom.html?type=class&sess=' + encodeURIComponent(s.id) + '">' + T('進入教室', 'Enter classroom') + '</a>'; }
       if (s.mode === 'online' && !s.off) { note += '<div class="lc-hint">' + T('本堂改為線上上課（' + PL.toolName(U.tool) + '）；學員如何進入線上教室待確認。', 'This session is online (' + PL.toolName(U.tool) + '); how learners join is to be confirmed.') + '</div>'; }
@@ -211,9 +270,11 @@
   }
 
   function onClick(ev) {
+    var cx = ev.target.closest ? ev.target.closest('[data-lcancel]') : null;
+    if (cx) { /* 列表的取消預約（同彈窗） */ if (!g.confirm(T('確定取消這場 Mandarin Lounge 預約？取消後額度會退回。', 'Cancel this Mandarin Lounge booking? Your quota will be returned.'))) { return; } if (PL.cancel(cx.getAttribute('data-lcancel'))) { toast(T('已取消預約，額度已退回', 'Booking cancelled; quota returned')); render(); } return; }
     var el = ev.target.closest ? ev.target.closest('[data-f],[data-v],[data-nav],[data-eid]') : null; if (!el) { return; }
-    if (el.hasAttribute('data-f')) { st.f = el.getAttribute('data-f'); render(); }
-    else if (el.hasAttribute('data-v')) { st.view = el.getAttribute('data-v'); render(); }
+    if (el.hasAttribute('data-f')) { if (st.view === 'list') { st.lf = el.getAttribute('data-f'); st.toNext = true; } else { st.f = el.getAttribute('data-f'); } render(); }
+    else if (el.hasAttribute('data-v')) { st.view = el.getAttribute('data-v'); st.toNext = st.view === 'list'; render(); }
     else if (el.hasAttribute('data-nav')) {
       var k = +el.getAttribute('data-nav');
       if (k === 0) { st.d = TODAY; }

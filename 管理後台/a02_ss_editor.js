@@ -131,7 +131,7 @@ function sseIsAV(libKey){ return libKey === 'videos' || libKey === 'audio'; }
 
 /* ---------- 開啟 ---------- */
 function sseBlank(){
-  return { id:null, code:'', subId:(typeof COURSE_SUB!=='undefined' ? COURSE_SUB : ''), locale:'zh', name:sseML(), desc:sseML(), level:'', tags:[], cover:{d:null,m:null},
+  return { id:null, code:'', subId:(typeof COURSE_SUB!=='undefined' ? COURSE_SUB : ''), locale:'zh', name:sseML(), desc:sseML(), feat:sseML(), goal:sseML(), courseLv:'', targetLv:'', level:'', tags:[], cover:{d:null,m:null},
     teachers:[], chapters:[], resources:[], stageExams:[], status:'草稿', hasDraft:false, dirty:false, savedAt:null, audit:[] };
 }
 function ssEdOpen(id){
@@ -144,6 +144,7 @@ function ssEdOpen(id){
     SSE.audit = [{at:p.at, actor:p.actor||'', act:p.act || (p.status==='封存'?'封存':p.status==='已發佈'?'發佈':'儲存草稿')}];
   }
   if (!SSE.stageExams) SSE.stageExams = [];
+  ['feat','goal'].forEach(function(k){ if (!SSE[k]) SSE[k] = sseML(); });   /* 20261202 學習特色、學習目標：舊資料補空白 */
   SSE.chapters.forEach(function(c){ if (!c.items) c.items = []; });   // 2026-11-24：單元可直接放項目，舊資料補空陣列
   SSE_AUDIT_ALL = false;
   curView = 'ssEdit'; closeSsMenu(); renderAll(); window.scrollTo(0,0);
@@ -243,6 +244,7 @@ function sseFieldCounts(){
   var out = {}; SSE_LKEYS.forEach(function(l){ out[l] = {f:0,t:0}; });
   function add(obj, isHtml){ SSE_LKEYS.forEach(function(l){ out[l].t++; if ((isHtml ? sseTxt(sseV(obj,l)) : String(sseV(obj,l)).trim())) out[l].f++; }); }
   add(SSE.name); add(SSE.desc, true);
+  ['feat','goal'].forEach(function(k){ if (SSE[k] && SSE_LKEYS.some(function(l){ return sseTxt(sseV(SSE[k],l)); })) add(SSE[k], true); });   /* 20261202 學習特色、學習目標選填，有填才列入 */
   /* 核心目標為選填：有任一語系填了才列入翻譯完成度（20261130） */
   SSE.chapters.forEach(function(c){ add(c.title); if (c.goal && SSE_LKEYS.some(function(l){ return sseTxt(sseV(c.goal,l)); })) add(c.goal, true);   /* 20261201 核心目標改存 HTML */ c.items.forEach(function(x){ add(x.title); }); c.sections.forEach(function(s){ add(s.title); s.items.forEach(function(x){ add(x.title); }); }); });
   return out;
@@ -293,6 +295,11 @@ function sseBasicHtml(){
     '<div class="formrow"><label>'+T('描述','Description')+'</label><div style="border:1px solid var(--g200);border-radius:10px;overflow:hidden"><div style="background:var(--g50);padding:6px 8px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--g200)">'+
       tb('<b>B</b>','bold')+tb('<i>I</i>','italic')+tb('<u>U</u>','underline')+tb('1.','insertOrderedList')+tb('•','insertUnorderedList')+'</div>' +
       '<div id="sse_desc" contenteditable="true" style="min-height:110px;padding:10px 12px;background:#fff" oninput="SSE.desc[SSE.locale]=this.innerHTML;sseDirty()">'+sseV(SSE.desc,L)+'</div></div>'+sseRefHtml(SSE.desc,true)+'</div>' +
+    /* 20261202 使用者指示：新增學習特色、學習目標（簡易文字編輯器）、課程程度、目標程度（下拉，選項 AP_LEVELS 定義在 a02_products.html），與預約／實體課相同 */
+    '<div class="formrow"><label for="chg_ssFeat">'+T('學習特色','Learning approach')+'</label>'+sseRteHtml('ssFeat', sseV(SSE.feat,L), T('本課程的學習特色（選填）；可換行、粗體、清單、顏色標記','Learning approach of this course (optional)'), T('學習特色格式工具列','Learning approach formatting'))+sseRefHtml(SSE.feat,true)+'</div>' +
+    '<div class="formrow"><label for="chg_ssGoal">'+T('學習目標','Learning outcomes')+'</label>'+sseRteHtml('ssGoal', sseV(SSE.goal,L), T('學員完成本課程後能做到什麼（選填）','What learners can do after this course (optional)'), T('學習目標格式工具列','Learning outcomes formatting'))+sseRefHtml(SSE.goal,true)+'</div>' +
+    '<div class="grid2">' + '<div class="formrow"><label for="sse_courseLv">'+T('課程程度','Course level')+'</label><select id="sse_courseLv" onchange="SSE.courseLv=this.value;sseDirty()"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){ return '<option value="'+c[0]+'"'+((SSE.courseLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>'; }).join('')+'</select><div class="hint">'+T('適合開始上本課程的程度。','Level a learner should have to start.')+'</div></div>' +
+    '<div class="formrow"><label for="sse_targetLv">'+T('目標程度','Target level')+'</label><select id="sse_targetLv" onchange="SSE.targetLv=this.value;sseDirty()"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){ return '<option value="'+c[0]+'"'+((SSE.targetLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>'; }).join('')+'</select><div class="hint">'+T('完成本課程後預期達到的程度。','Level expected after completing the course.')+'</div></div>' + '</div>' +
     '<div class="formrow">'+tagLabelHtml('sse', false)+'<select onchange="sseAddTag(this.value)"><option value="">'+T('選擇既有標籤...','Choose an existing tag...')+'</option>'+avail.map(function(t){ return '<option>'+escHtml(t)+'</option>'; }).join('')+'</select>' +
       (SSE.tags.length ? '<div class="pickChips" style="margin-top:8px">'+SSE.tags.map(function(t){ return '<span class="pickChip">'+escHtml(t)+'<button type="button" onclick="sseRemoveTag(\''+escAttr(t)+'\')">×</button></span>'; }).join('')+'</div>' : '')+'</div>' +
     '<div class="grid2">'+cover('d',T('桌機版封面','Desktop cover'),T('使用預設封面','Using the default cover'))+cover('m',T('手機版封面','Mobile cover'),T('使用預設封面','Using the default cover'))+'</div>' +
@@ -446,20 +453,30 @@ function sseRteColorTool(id, kind){
       '<button type="button" class="sse-rte-b caret" data-cmd="menu-'+kind+'" title="'+escAttr(T('選擇','Choose ')+name)+'" aria-label="'+escAttr(T('選擇','Choose ')+name)+'" aria-haspopup="true" onmousedown="event.preventDefault()" onclick="sseRteMenu(\''+id+'\',\''+kind+'\')">'+sseRteIcon('caret')+'</button></span>' +
     '<div class="sse-rte-pop" id="chgpop_'+kind+'_'+id+'" role="menu"><div class="t">'+name+'</div><div class="sse-rte-grid">'+sw+'</div>'+none+'</div>';
 }
-function sseGoalHtml(ch, L){
-  var id = ch.id;
+/* 20261202 抽成共用：簡易文字編輯器（工具列＋編輯區）。單元核心目標、實體課／預約的「學習特色」「學習目標」共用同一套。
+   id 用於 DOM（chg_<id>、chgbar_<id>）；非單元欄位在 SSE_RTE_SET[id] 註冊寫回函式（見 a02_products.html）。 */
+var SSE_RTE_SET = {};
+/* 20261202 使用者指示：自學課程也有「學習特色」「學習目標」（同預約／實體課） */
+SSE_RTE_SET.ssFeat = function(h){ if (SSE){ SSE.feat[SSE.locale] = h; sseDirty(); } };
+SSE_RTE_SET.ssGoal = function(h){ if (SSE){ SSE.goal[SSE.locale] = h; sseDirty(); } };
+function sseRteHtml(id, html, ph, barLabel){
   var tb = function(cmd, tip, extra){ return '<button type="button" class="sse-rte-b'+(extra||'')+'" data-cmd="'+cmd+'" title="'+escAttr(tip)+'" aria-label="'+escAttr(tip)+'" onmousedown="event.preventDefault()" onclick="sseGoalFmt(\''+id+'\',\''+cmd+'\')">'+sseRteIcon(cmd)+'</button>'; };
   var sep = '<span class="sse-rte-sep" aria-hidden="true"></span>';
-  return '<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start;padding:2px 14px 8px 48px"><label class="small" for="chg_'+id+'" style="color:var(--g500);white-space:nowrap;padding-top:8px">'+T('核心目標','Core objective')+'</label>' +
-    '<div style="flex:1;min-width:200px"><div class="sse-rte"><div class="sse-rte-bar" id="chgbar_'+id+'" role="toolbar" aria-label="'+escAttr(T('核心目標格式工具列','Core objective formatting'))+'">' +
+  return '<div class="sse-rte"><div class="sse-rte-bar" id="chgbar_'+id+'" role="toolbar" aria-label="'+escAttr(barLabel)+'">' +
       tb('undo', T('復原（Ctrl+Z）','Undo (Ctrl+Z)')) + tb('redo', T('重做（Ctrl+Y）','Redo (Ctrl+Y)')) + sep +
       tb('bold', T('粗體（Ctrl+B）','Bold (Ctrl+B)')) + tb('italic', T('斜體（Ctrl+I）','Italic (Ctrl+I)')) + tb('underline', T('底線（Ctrl+U）','Underline (Ctrl+U)')) + sep +
       tb('insertOrderedList', T('編號清單（1、2…）','Numbered list')) + tb('insertUnorderedList', T('圓點清單','Bulleted list')) +
       tb('outdent', T('減少縮排（Shift+Tab，清單內）','Decrease indent (Shift+Tab, in lists)')) + tb('indent', T('增加縮排（Tab，清單內）','Increase indent (Tab, in lists)')) + sep +
       sseRteColorTool(id, 'fg') + sseRteColorTool(id, 'hl') + sep + tb('removeFormat', T('清除格式（粗體、斜體、底線、顏色、螢光標記）','Clear formatting')) + '</div>' +
-      '<div class="sse-rte-area" id="chg_'+id+'" contenteditable="true" role="textbox" aria-multiline="true" data-ph="'+escAttr(T('本單元的核心目標（選填）；可換行、粗體、清單、顏色標記','Core objective of this lesson (optional)'))+'" oninput="sseGoalSet(\''+id+'\')" onblur="sseGoalBlur(\''+id+'\')" onkeydown="sseGoalKey(event,\''+id+'\')" onpaste="sseGoalPaste(event,\''+id+'\')" onfocus="sseRteSync(\''+id+'\')" onkeyup="sseRteSync(\''+id+'\')" onmouseup="sseRteSync(\''+id+'\')">'+sseV(ch.goal,L)+'</div></div>'+sseRefHtml(ch.goal,true)+'</div></div>';
+      '<div class="sse-rte-area" id="chg_'+id+'" contenteditable="true" role="textbox" aria-multiline="true" data-ph="'+escAttr(ph)+'" oninput="sseGoalSet(\''+id+'\')" onblur="sseGoalBlur(\''+id+'\')" onkeydown="sseGoalKey(event,\''+id+'\')" onpaste="sseGoalPaste(event,\''+id+'\')" onfocus="sseRteSync(\''+id+'\')" onkeyup="sseRteSync(\''+id+'\')" onmouseup="sseRteSync(\''+id+'\')">'+html+'</div></div>';
 }
-function sseGoalSet(id){ var el = document.getElementById('chg_'+id); if (!el) return; sseFind('ch',id).o.goal[SSE.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; sseDirty(); }
+function sseGoalHtml(ch, L){
+  var id = ch.id;
+  return '<div style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start;padding:2px 14px 8px 48px"><label class="small" for="chg_'+id+'" style="color:var(--g500);white-space:nowrap;padding-top:8px">'+T('核心目標','Core objective')+'</label>' +
+    '<div style="flex:1;min-width:200px">' + sseRteHtml(id, sseV(ch.goal,L), T('本單元的核心目標（選填）；可換行、粗體、清單、顏色標記','Core objective of this lesson (optional)'), T('核心目標格式工具列','Core objective formatting')) +
+    sseRefHtml(ch.goal,true)+'</div></div>';
+}
+function sseGoalSet(id){ var el = document.getElementById('chg_'+id); if (!el) return; if (SSE_RTE_SET[id]){ SSE_RTE_SET[id](sseTxt(el.innerHTML) ? el.innerHTML : ''); return; } sseFind('ch',id).o.goal[SSE.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; sseDirty(); }
 function sseGoalBlur(id){ var el = document.getElementById('chg_'+id); if (el && !sseTxt(el.innerHTML)) el.innerHTML = ''; }   /* 清空後讓提示文字再出現 */
 function sseRteInList(id){
   var el = document.getElementById('chg_'+id), s = window.getSelection(); if (!el || !s || !s.rangeCount) return false;

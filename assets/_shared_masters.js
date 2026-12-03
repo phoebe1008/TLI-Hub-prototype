@@ -743,6 +743,16 @@ function onsiteWl1Seed(){
   });
 }
 function onsiteWl1Chapters(){ var st = onsiteCourseSaved(ONSITE_WL1); return st ? (st.chapters || []) : onsiteWl1Seed(); }
+/* 20261202：學員端「我的學習計劃」課程頁的課程說明（使用者 2026-12-02 指示課程頁要有課程說明）。
+   內容同後台 a02_products.html 這門課（seed_wl1）的描述 desc、學習特色 feat、學習目標 goal（來源：客戶 xlsx「總體目標」頁）；a02 目前各自寫一份，後台改了要同步這裡（待整併）。 */
+var onsiteWl1Info = {
+ desc:{zh:'<p>專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。</p>',
+  en:'<p>Designed for international professionals and expatriates, this course develops practical Mandarin skills through workplace and everyday scenarios, guiding beginners toward CEFR A1 proficiency.</p>'},
+ feat:{zh:'<ul><li><b>情境式學習：</b>結合真實職場與生活情境</li><li><b>互動式練習：</b>強化聽說與實際應用</li><li><b>任務式活動：</b>培養實用溝通能力</li></ul>',
+  en:'<ul><li><b>Scenario-Based:</b> Real-world workplace and daily situations</li><li><b>Interactive Practice:</b> Listening, speaking, and practical application</li><li><b>Task-Based Activities:</b> Developing everyday communication skills</li></ul>'},
+ goal:{zh:'<ul><li>掌握基礎華語詞彙與句型</li><li>能進行簡單職場與生活對話</li><li>建立華語溝通信心與跨文化適應能力</li></ul>',
+  en:'<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'}
+};
 /* 20261201 使用者指示：單元「核心目標」改簡易文字編輯器（後台 a02_ss_editor.js），內容為 HTML。前台顯示只保留換行、粗體、清單、文字顏色，其餘標籤拿掉 */
 function richHtml(s){
   return String(s == null ? '' : s).replace(/<(\/?)([a-z0-9]+)([^>]*)>/gi, function(m, c, t, a){
@@ -1313,7 +1323,7 @@ global.TLI_MASTERS = {
   richHtml: richHtml,
   onsiteCourseSave: onsiteCourseSave,
   onsitePrepItems: onsitePrepItems,
-  ONSITE_WL1: ONSITE_WL1, onsiteWl1Rows: onsiteWl1Rows, onsiteWl1Seed: onsiteWl1Seed, onsiteUnit: onsiteUnit, /* 20261130 */
+  ONSITE_WL1: ONSITE_WL1, onsiteWl1Rows: onsiteWl1Rows, onsiteWl1Seed: onsiteWl1Seed, onsiteUnit: onsiteUnit, /* 20261130 */ onsiteWl1Info: onsiteWl1Info, /* 20261202 */
   libAssetName: libAssetName,
   projectRoster: projectRoster,
   orgCustomers: orgCustomers,

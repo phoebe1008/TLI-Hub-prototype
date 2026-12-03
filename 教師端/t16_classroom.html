@@ -142,6 +142,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--c-primary);outline-
 .mat-row h4{margin:0;font-size:13.5px;overflow-wrap:anywhere;}
 .mat-row p{margin:2px 0 0;font-size:12px;color:var(--c-muted);}
 .note{font-size:12px;color:var(--c-muted);margin:8px 2px 0;}
+/* 20261203 使用者指示「教師端的教室內容也要一起調整」（同學員端 m16）：上課狀態併入課程資訊卡；本堂內容單欄 */
+.hd-st{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--c-border);}
+.hd-st .st-t{font-size:18px;font-weight:700;line-height:1.35;}
+.hd-st .st-s{font-size:12.5px;color:var(--c-muted);margin-top:2px;}
+.hd-st .btn{min-width:200px;}
+@media(max-width:520px){.hd-st .btn{width:100%;}}
+.hd .hd-loc{display:flex;align-items:center;gap:5px;margin-top:2px;}
+.hd .hd-loc svg{width:14px;height:14px;flex:none;color:var(--cc);}
+.plan-topic{display:flex;margin-bottom:8px;}
+.plan-topic>b{flex:none;}
+.plan-topic>div{min-width:0;flex:1;}
+.tp-secs .um-sec{border-top:none;padding:4px 0 0;font-size:13px;font-weight:400;}
+.blk{border-top:1px solid var(--c-border);margin-top:14px;padding-top:12px;}
+.blk>h4{margin:0 0 4px;font-size:12.5px;color:var(--c-muted);font-weight:700;}
 </style>
 </head>
 <body>
@@ -209,17 +223,22 @@ function planTxt(x){ return K==='lng' ? topicOf(x) : (K==='one' ? T('（示意�
 function render(){
   var tp = toTpe(S.date, S.start), tpE = toTpe(S.date, S.end), h = '';
   var badge = S.off ? '<span class="badge badge-danger">'+T('老師請假・停課','Teacher leave – cancelled')+'</span>' : (S.makeup ? '<span class="badge badge-warn">'+T('補課','Make-up')+'</span>' : '');
-  h += '<div class="card hd c-'+S.cid+'"><div class="kind">'+kindLbl()+'</div><h1>'+esc(ttl())+'</h1><div class="sub">'+esc(subLine())+'</div>'+(badge ? '<div class="badges">'+badge+'</div>' : '')+
-    '<div class="info"><div>'+T('當地時間（亞利桑那 UTC-7）','Local time (Arizona, UTC-7)')+'<b>'+dLabel(S.date)+'　'+S.start+'–'+S.end+'</b></div>'+
-    '<div>'+T('台北時間（UTC+8）','Taipei time (UTC+8)')+'<b>'+dLabel(tp.date)+'　'+tp.hm+'–'+tpE.hm+'</b></div>'+
-    '<div>'+T('地點','Location')+'<b>'+(S.mode==='online' ? T('線上','Online')+'｜'+esc(TOOL)+T(' 視訊教室',' classroom') : T('實體','In person')+'｜'+esc(PL.partner().name)+' '+esc(S.room))+'</b></div></div></div>';
-
-  h += '<div class="sec-t">'+T('上課狀態','Class status')+'</div><div class="card status" id="statusCard">'+statusHtml()+'</div><div class="demo-state" id="demoState">'+demoHtml()+'</div>';
-
-  /* 課程教材放在課前準備下方（使用者 2026-11-25） */
-  h += '<div class="cols"><div>'+planHtml()+outlineHtml()+'</div><div>'+prepHtml()+materialHtml()+'</div></div>'; /* 20261126：本堂課綱移到左欄 */
+  /* 20261203 使用者指示「教師端的教室內容也要一起調整」（同學員端 m16）：當地時間／台北時間／地點資訊格移除，日期時間（老師當地時間）併入副標；
+     實體課不顯示上課狀態（距上課時間、上課中、已結束與示範切換），實體教室位置列在副標下方；線上（班級課本堂線上、一對一、Lounge）與停課才顯示，併入這張卡 */
+  var SHOW_ST = S.off || S.mode==='online';
+  h += '<div class="card hd c-'+S.cid+'"><div class="kind">'+kindLbl()+'</div><h1>'+esc(ttl())+'</h1><div class="sub">'+esc(subLine())+'・'+dLabel(S.date)+' '+S.start+'–'+S.end+'</div>'+
+    (!SHOW_ST ? '<div class="sub hd-loc">'+ICO_PIN+esc(PL.partner().name+' '+S.room)+'</div>' : '')+
+    (badge ? '<div class="badges">'+badge+'</div>' : '')+
+    (SHOW_ST ? '<div class="hd-st">'+statusHtml()+'</div>' : '')+'</div>'+
+    (SHOW_ST ? '<div class="demo-state" id="demoState">'+demoHtml()+'</div>' : '');
+  /* 20261203 使用者指示：教室只呈現該堂需要的資訊，「課程大綱與目前階段」移除，程式保留（SHOW_OUTLINE 改 true 可恢復）。
+     同學員端改單欄：本堂課綱、本堂教材、課前準備併成一張「本堂內容」（Lounge 為「本場內容」），課程教材另一張卡；卡片下方說明不顯示 */
+  h += '<div>'+planHtml()+(SHOW_OUTLINE ? outlineHtml() : '')+materialHtml()+'</div>';
   $('main').innerHTML = h;
   PL.materialsMount($('prepBox'), null, prepItems(), { bare:true, note:'', empty:T('本堂沒有課前準備資料。','No pre-class materials for this session.'), back:T('返回課前準備','Back to before class'), fullscreen:true }); /* 20261130 */
+  /* 20261202：從教學行事曆列表「課前準備」進來（#prep）時捲到課前準備，只捲第一次 */
+  if(location.hash==='#prep' && !window._prepGone){ window._prepGone = true; var _pb = document.querySelector('.cr-prep-blk'); setTimeout(function(){ if(_pb) _pb.scrollIntoView({block:'start'}); }, 0); /* 20261203：課前準備併入本堂內容 */ }
+  PL.classUnitMatMount($('unitBox')); /* 20261203 */
   if(K!=='lng') PL.materialsMount($('matBox'), MAT_CID, [], { note:T('整門課共用的上課教材；電子書僅提供線上閱讀，其他教材可下載。','Course-wide class materials. E-books are read online only; other materials can be downloaded.'), fullscreen:true });
   bind();
   /* 大綱清單捲到本堂，上方保留前兩堂 */
@@ -227,20 +246,15 @@ function render(){
   PL.xl(document);
 }
 
+/* 上課狀態（20261203 使用者指示，同學員端 m16：併入課程資訊卡、簡化；線上可進入時出現開啟教室按鈕；實體課不顯示）
+   左：狀態＋一行說明；右：開啟教室／前往點名（勾選出席）按鈕 */
+var ICO_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+function stL(t, sub){ return '<div><div class="st-t">'+t+'</div>'+(sub ? '<div class="st-s">'+sub+'</div>' : '')+'</div>'; }
 function statusHtml(){
-  if(S.off) return '<div style="font-weight:700;">'+T('本堂老師請假，停課','Teacher on leave — this session is cancelled')+'</div><div class="small muted" style="margin-top:4px;">'+T('不開放進入教室。','The classroom is not open.')+'</div>';
-  /* 實體課（20261125 使用者指示，同學員端 m16 班級課模式）：距上課時間＋實體教室位置；上課中、已結束可前往點名與隨堂記錄 */
-  if(S.mode!=='online'){
-    var loc = '<div class="st-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>'+esc(T('實體教室：','Classroom: ')+PL.partner().name+' '+S.room)+'</div>';
-    var roll = '<div style="margin-top:12px;"><button type="button" class="btn btn-outline btn-block" id="btnRoll" style="max-width:360px;">'+T('前往點名與隨堂記錄','Go to roll call & class notes')+'</button></div>';
-    if(STATE==='before') return '<div class="small muted">'+T('實體課・尚未開始','In-person class · not started')+'</div><div class="countdown-num">'+T('距上課 ','Starts in ')+fmtWait(Math.max(1, MIN_TO))+'</div>'+loc;
-    if(STATE==='open') return '<div class="badge badge-ok" style="margin-bottom:8px;">'+T('上課中','In session')+'</div><div style="font-weight:700;">'+T('本堂正在實體教室上課','This class is in session in the classroom')+'</div>'+loc+roll;
-    return '<div style="font-weight:700;">'+T('本堂已結束','This session has ended')+'</div>'+roll;
-  }
-  if(STATE==='before') return '<div class="small muted">'+T('尚未開放進入','Not open yet')+'</div><div class="countdown-num">'+T('距開課 ','Starts in ')+fmtWait(Math.max(16, MIN_TO))+'</div><div class="small muted">'+T('開課前 15 分鐘開放進入教室','Opens 15 minutes before class')+'</div>';
-  if(STATE==='open') return '<div class="badge badge-ok" style="margin-bottom:12px;">'+T('可進入','Ready to join')+'</div><div><button type="button" class="btn btn-primary btn-block" id="btnEnter">'+T('開啟 '+TOOL+' 教室','Open '+TOOL+' classroom')+'</button></div>'+
-    '<div class="small muted" style="margin-top:8px;">'+T('會議連結由系統代管（每堂唯一會議）','Meeting link is managed by the system (one meeting per session)')+'</div>';
-  return '<div style="font-weight:700;margin-bottom:10px;">'+T('本堂已結束','This session has ended')+'</div><div><button type="button" class="btn btn-outline btn-block" id="btnRoll" style="max-width:360px;">'+(K==='lng' ? T('前往勾選出席','Go to attendance') : T('前往點名與隨堂記錄','Go to roll call & class notes'))+'</button></div>';
+  if(S.off) return stL(T('本堂老師請假，停課','Teacher on leave — this session is cancelled'), T('不開放進入教室。','The classroom is not open.'));
+  if(STATE==='before') return stL(T('距開課 ','Starts in ')+fmtWait(Math.max(16, MIN_TO)), T('開課前 15 分鐘開放進入 '+TOOL+' 教室','Opens 15 minutes before class ('+TOOL+')'));
+  if(STATE==='open') return stL('<span class="badge badge-ok">'+T('可進入','Ready to join')+'</span>', T('會議連結由系統代管（每堂唯一會議）','Meeting link is managed by the system (one meeting per session)'))+'<button type="button" class="btn btn-primary" id="btnEnter">'+T('開啟 '+TOOL+' 教室','Open '+TOOL+' classroom')+'</button>';
+  return stL(K==='lng' ? T('本場已結束','This session has ended') : T('本堂已結束','This session has ended'), '')+'<button type="button" class="btn btn-outline" id="btnRoll">'+(K==='lng' ? T('前往勾選出席','Go to attendance') : T('前往點名與隨堂記錄','Go to roll call & class notes'))+'</button>';
 }
 function demoHtml(){
   if(S.off) return '';
@@ -257,17 +271,19 @@ function planPts(){
     : (K==='class' ? PL.classPlanPoints(S.n) : [T('（示意）生詞與句型','(Sample) Vocabulary & sentence patterns'), T('（示意）課文會話練習','(Sample) Dialogue practice'), T('（示意）課堂活動與回家作業說明','(Sample) Class activity & homework')]);
 }
 /* 班級課：本堂有測驗時醒目標示；沒有時提示下一次測驗 */
+var SHOW_NEXT_TEST = false;
 function testHtml(){
   if(K!=='class') return '';
   var tk = PL.classTestOf(S.n);
   if(tk) return '<div class="test-box"><span class="badge badge-test">'+T('本堂測驗','Test in this session')+'</span><b>'+esc(PL.classTestName(tk))+'</b><span class="small muted">'+T('課程設定的測驗','Set by the course')+'</span></div>';
+  if(!SHOW_NEXT_TEST) return ''; /* 20261203 使用者指示（同學員端）：「下一次測驗」不顯示；程式保留 */
   var nx = Object.keys(PL.CLASS_TESTS).map(function(k){ return {k:k, n:PL.CLASS_TESTS[k], d:PL.classTestDate(S.cid, k)}; }).filter(function(x){ return x.n > S.n && x.d; }).sort(function(a,b){ return a.n-b.n; })[0];
   return nx ? '<div class="test-next">'+T('下一次測驗：','Next test: ')+'<b>'+esc(PL.classTestName(nx.k))+'</b>・'+T('第 '+nx.n+' 堂','session '+nx.n)+'（'+slash(nx.d).slice(5)+'）</div>' : '';
 }
 /* 有後台課綱的堂次（第 1、2 堂，a02 實體課 W01／W02）：顯示週次・級別・主題與學習目標，下列各節 */
 function planMeta(){
   var p = K==='class' ? PL.classPlan(S.n) : null; if(!p) return '';
-  return (p.goal ? '<div class="plan-goal"><b>'+T('核心目標：','Core goal: ')+'</b>'+TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal))+'</div>' : '')+PL.classPlanSecsHtml(S.n); /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題，不再重複列週次・課次・主題 */
+  return (p.goal ? '<div class="plan-goal"><b>'+T('核心目標：','Core goal: ')+'</b>'+TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal))+'</div>' : ''); /* 20261203：各節改列在「主題」下（PL.classUnitMatHtml all） */ /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題，不再重複列週次・課次・主題 */
 }
 /* 單元測驗（20261126 使用者指示 W02、W03 先上；學員在教室頁線上作答）。作答人數與平均為示意（PL.unitQuizState，與學員端同一份） */
 function quizHtml(){
@@ -294,13 +310,18 @@ function openQuizQs(n){
   function onKey(e){ if(e.key==='Escape') close(); }
   document.addEventListener('keydown', onKey); ov.querySelector('[data-x]').onclick = close; ov.querySelector('[data-x]').focus();
 }
+/* 20261203 使用者指示（同學員端 m16）：本堂課綱、本堂教材、課前準備併成一張「本堂內容」（Lounge「本場內容」）：
+   班級課＝核心目標 → 主題（單元標題＋各節與該節教材）→ 單元測驗／本堂測驗 → 課前準備；一對一、Lounge＝標題＋課綱要點 → 課前準備。卡片下方說明不顯示 */
 function planHtml(){
-  var unit = K==='lng' ? T('本場','This session') : T('本堂','This session');
-  var no = K==='lng' ? '' : (K==='one' ? T('第 '+S.n+' 課／共 '+S.total+' 課','Lesson '+S.n+' of '+S.total) : T('第 '+S.n+' 堂／共 '+N_SESS+' 堂','Session '+S.n+' of '+N_SESS));
-  return '<div class="sec-t">'+unit+T('課綱',' outline')+(no ? '<span class="small muted">'+no+'</span>' : '')+'</div><div class="card c-'+S.cid+'">'+
-    '<p class="prep-ttl">'+esc(planTxt(S))+'</p>'+planMeta()+(K==='class' ? '' : '<ul class="reminder-list">'+planPts().map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+(K==='class' && PL.classPlan(S.n) && PL.classPlan(S.n).secsCut ? '<li class="muted">'+T('其餘句型待補','More patterns to be added')+'</li>' : '')+'</ul>')+quizHtml()+testHtml()+'</div>'+
-    '<p class="note">'+(K==='class' ? T('課綱與測驗安排為示意，由誰設定待確認；學生在「學習行事曆 › 進入教室」看到同一份。','Outline and test schedule are samples (who sets them is to be confirmed); students see the same in Learning Calendar › Enter classroom.') : (K==='lng' ? T('課綱為示意，由誰設定待確認；學生在 Mandarin Lounge 教室頁看到同一份。','Outline is a sample (who sets it is to be confirmed); students see the same on their Mandarin Lounge classroom page.') /* 20261130 */
-      : T('課綱為示意；由誰設定、學生端是否同步提供，待確認。','Outline is a sample; who sets it and whether students see it is to be confirmed.')))+'</p>';
+  var unit = K==='lng' ? T('本場','This session') : T('本堂','This session'), body;
+  if(K==='class'){
+    var secs = PL.classUnitMatHtml(S, {all:true});
+    body = planMeta()+'<div class="plan-goal plan-topic"><b>'+T('主題：','Topic: ')+'</b><div><div>'+esc(planTxt(S))+'</div>'+(secs ? '<div class="tp-secs" id="unitBox">'+secs+'</div>' : '')+'</div></div>'+quizHtml()+testHtml();
+  } else {
+    body = '<p class="prep-ttl">'+esc(planTxt(S))+'</p><ul class="reminder-list">'+planPts().map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
+  }
+  return '<div class="sec-t">'+unit+T('內容','')+'</div><div class="card c-'+S.cid+'">'+body+
+    '<div class="blk cr-prep-blk"><h4>'+T('課前準備','Before class')+'</h4><div id="prepBox"></div></div></div>';
 }
 
 /* 課程大綱與目前階段（20261126 使用者指示簡化）：每堂一行（堂次、日期、標記），不再逐堂重複「第 N 堂課程大綱」與實際進度；
@@ -311,6 +332,7 @@ var RES_OPTS = { quiz: function(q, n){
   var ros = PL.students(S.cid), dn = ros.filter(function(r){ var s = PL.unitQuizState(r.id, n); return s && s.done; }).length;
   return {sub:T('學員線上作答・已作答 '+dn+'／'+ros.length+' 人（示意）','Online · '+dn+'/'+ros.length+' taken (sample)'), btn:'<button type="button" class="btn btn-outline btn-sm" data-qq="'+n+'">'+T('查看題目','View questions')+'</button>'};
 } };
+var SHOW_OUTLINE = false;
 function outlineHtml(){
   var list = series(), tot = list.length, held = list.filter(function(x){ return !x.off && att(x); }).length, pos = list.indexOf(list.filter(function(x){ return x.id===S.id || (S.makeup && x.id===S.orig.id); })[0]);
   var pctPos = tot > 1 ? pos / (tot - 1) * 100 : 0, unit = K==='lng' ? T('場','') : T('堂','');
@@ -356,6 +378,11 @@ function prepItems(){
    示範內容沿用自學課程 skuC05 的教材資源（新實用華語（上冊）電子書、四聲跟讀練習、量詞與語法速查），實際掛哪些教材待確認。
    Mandarin Lounge 不綁課程，無正課教材（本場用的題綱放在課前準備）。 */
 var MAT_CID = PL.CLASS_MAT_CID; /* 與學員端 m16 共用 */
+/* 本堂教材（20261203 使用者指示，與學員端 m16 共用 PL.classUnitMatHtml）：班級課才有後台單元 */
+function unitMatHtml(){
+  if(K!=='class') return '';
+  return '<div class="sec-t">'+T('本堂教材','Materials for this session')+'</div><div class="card c-'+S.cid+'" id="unitBox">'+PL.classUnitMatHtml(S)+'</div><p class="note">'+T('後台課程管理本堂單元的教材（與學員端同一份）；標「課前準備」的也列在「課前準備」。','Materials in this session\'s unit in course management (same as the student view); items marked “Before class” also appear under Before class.')+'</p>';
+}
 function materialHtml(){
   if(K==='lng') return '';
   return '<div class="sec-t">'+T('課程教材','Course materials')+'</div><div id="matBox"></div><p class="note">'+T('教材為示範資料。','Materials are sample data.')+'</p>';

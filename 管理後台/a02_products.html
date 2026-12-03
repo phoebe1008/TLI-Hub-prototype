@@ -777,6 +777,12 @@ function productListCardHtml(){
 var CONTENT_TAGS = TLI_MASTERS.activeContentTagNames();   // 內容標籤詞彙：共用主檔（a17「基礎資料設定」→「標籤管理」維護；只列啟用中的）
 var STATUS3 = ['已發佈','草稿','封存'], STATUS3_EN = {'已發佈':'Published','草稿':'Draft','封存':'Archived'};
 /* 建議語言程度：「不限」＋平台自有四檔分級（與自學課程「分級」SS_LEVELS 同一套，客戶 4.4 SS-C5；使用者 2026-11-10 要求補選項） */
+/* 20261202 使用者指示：實體課／預約新增「課程程度」「目標程度」下拉。
+   選項依據：客戶「GateWay_60小時課程進度表」總體目標頁「目標程度：CEFR A1」與課程介紹「協助零基礎學員」→ 以 CEFR A1–C2 加「零基礎」為選項（推論，待 TLI 確認分級與是否改用平台的初級／中級…）。 */
+var AP_LEVELS = [['pre','零基礎','Absolute beginner'],['A1','CEFR A1','CEFR A1'],['A2','CEFR A2','CEFR A2'],['B1','CEFR B1','CEFR B1'],['B2','CEFR B2','CEFR B2'],['C1','CEFR C1','CEFR C1'],['C2','CEFR C2','CEFR C2']];
+/* 20261202 使用者指示：「學習特色」「學習目標」用與單元核心目標相同的簡易文字編輯器（多語、選填）；編輯時即時寫回 ED */
+SSE_RTE_SET.apFeat = function(h){ if (ED){ ED.feat[ED.locale] = h; edMarkDirty(); } };
+SSE_RTE_SET.apGoal = function(h){ if (ED){ ED.goal[ED.locale] = h; edMarkDirty(); } };
 var EVT_LEVELS = [['不限','Any level'],['初級','Beginner'],['中級','Intermediate'],['中高級','Upper-intermediate'],['高級','Advanced']], AP_KINDS = ['課堂','隨談'];   // AP_KINDS 只有截圖／使用者提到的值，其餘待補
 var NEW_ITEMS = { g_appt: [], g_event: [] };
 var TEMPLATES = { g_appt: [], g_event: [] };
@@ -820,6 +826,12 @@ var TEMPLATES = { g_appt: [], g_event: [] };
   NEW_ITEMS.g_appt.push({ id:'seed_wl1', group:'g_appt', name:ml2('職場與生活華語（一）', 'Mandarin for Work & Life I'),
     desc:ml2('<p>專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。</p>',
       '<p>Designed for international professionals and expatriates, this course develops practical Mandarin skills through workplace and everyday scenarios, guiding beginners toward CEFR A1 proficiency.</p>'),
+    /* 20261202：學習特色、學習目標＝xlsx「總體目標」頁「學習特色／Learning Approach」「學習目標／Learning Outcomes」；目標程度＝「目標程度：CEFR A1」；課程程度＝課程介紹「零基礎學員」（推論，待確認） */
+    feat:ml2('<ul><li><b>情境式學習：</b>結合真實職場與生活情境</li><li><b>互動式練習：</b>強化聽說與實際應用</li><li><b>任務式活動：</b>培養實用溝通能力</li></ul>',
+      '<ul><li><b>Scenario-Based:</b> Real-world workplace and daily situations</li><li><b>Interactive Practice:</b> Listening, speaking, and practical application</li><li><b>Task-Based Activities:</b> Developing everyday communication skills</li></ul>'),
+    goal:ml2('<ul><li>掌握基礎華語詞彙與句型</li><li>能進行簡單職場與生活對話</li><li>建立華語溝通信心與跨文化適應能力</li></ul>',
+      '<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'),
+    courseLv:'pre', targetLv:'A1',
     tags:[], status:'草稿', hasDraft:false, pub:null, savedAt:'2026-11-30T09:00:00.000Z', dirty:false, audit:[], code:'AP-0038', subId:'c_onsite', kind:'課堂', qty:20, cat:'文化', date:'', cap:30, place:'', level:'不限', res:[], dur:180,
     /* 20261130：單元、節、項目改由共用主檔 onsiteWl1Seed() 產生（第 1–3 單元的示意素材在 onsiteCourseSeed.seed_wl1），前後台同一份 */
     chapters:(TLI_MASTERS.onsiteWl1Seed ? TLI_MASTERS.onsiteWl1Seed() : []).map(function(c){
@@ -931,7 +943,7 @@ function edSalesCatHtml(){
 }
 function edCodeRowHtml(){ return '<div class="formrow"><label>'+T('產品代碼','Product code')+'</label><input type="text" class="ro-input" readonly value="'+escAttr(ED.code || T('儲存時由系統產生','Generated on first save'))+'"><div class="hint">'+T('唯讀、不提供後台編輯（4.11）。','Read-only; not editable in the admin (4.11).')+'</div></div>'; }
 function edBlank(g){
-  return { id:null, group:g, locale:'zh', name:sseML(), desc:sseML(), tags:[], status:'草稿', hasDraft:false, pub:null, savedAt:null, dirty:false, audit:[], code:'',
+  return { id:null, group:g, locale:'zh', name:sseML(), desc:sseML(), feat:sseML(), goal:sseML(), courseLv:'', targetLv:'', tags:[], status:'草稿', hasDraft:false, pub:null, savedAt:null, dirty:false, audit:[], code:'',
     subId:'', kind:'課堂', qty:1, cat:'文化', date:'', cap:30, place:'', level:'不限', res:[], dur:'', chapters:[], resources:[], stageExams:[] };
 }
 function edLoad(item){
@@ -945,7 +957,8 @@ function collectEd(){
   function v(id){ var el = document.getElementById(id); return el ? el.value : null; }
   var n = v('ed_name'); if (n !== null) ED.name[ED.locale] = n;
   var d = document.getElementById('ed_desc'); if (d) ED.desc[ED.locale] = (d.tagName==='DIV') ? d.innerHTML : d.value;
-  ['subId','kind','cat','date','place','level'].forEach(function(k){ var x = v('ed_'+k); if (x !== null) ED[k] = x; });
+  ['subId','kind','cat','date','place','level','courseLv','targetLv'].forEach(function(k){ var x = v('ed_'+k); if (x !== null) ED[k] = x; });
+  ['Feat','Goal'].forEach(function(k){ var el = document.getElementById('chg_ap'+k); if (el && ED[k.toLowerCase()]) ED[k.toLowerCase()][ED.locale] = sseTxt(el.innerHTML) ? el.innerHTML : ''; });   /* 20261202 學習特色、學習目標 */
   var q = v('ed_qty'); if (q !== null) ED.qty = q;
   var c = v('ed_cap'); if (c !== null) ED.cap = c;
   var du = v('ed_dur'); if (du !== null) ED.dur = du;
@@ -957,14 +970,15 @@ function edLocaleTabsHtml(){
     return '<button type="button" class="'+(ED.locale===t[0]?'on':'')+'" onclick="edSwitchLocale(\''+t[0]+'\')">'+t[2]+(t[4] ? ' <span title="'+T('回退語系','Fallback locale')+'" style="color:var(--navy);font-size:12px">★</span>' : '')+'</button>';
   }).join('');
   var done = SSE_LOC.map(function(t){
-    var f = (String(ED.name[t[0]]||'').trim() ? 1 : 0) + (sseTxt(ED.desc[t[0]]) ? 1 : 0);
-    return t[2]+' '+f+'/2';
+    var f = (String(ED.name[t[0]]||'').trim() ? 1 : 0) + (sseTxt(ED.desc[t[0]]) ? 1 : 0), n = 2;
+    ['feat','goal'].forEach(function(k){ if (ED[k] && SSE_LKEYS.some(function(l){ return sseTxt(ED[k][l]); })){ n++; if (sseTxt(ED[k][t[0]])) f++; } });   /* 20261202 選填欄位有填才列入 */
+    return t[2]+' '+f+'/'+n;
   }).join('　·　');
   return '<div class="loctabs" style="margin:14px 0 0">' + tabs + '</div><div class="small" style="color:var(--g500);margin:8px 0 12px">'+T('翻譯完成度','Translation')+'：'+done+
     '　<span>★ '+T('回退語系：其他語系沒填的內容，前台改顯示英文','Fallback: content missing in another language is shown in English')+'</span></div>';
 }
 /* 名稱、描述補齊五語系欄位（舊資料只有 zh／en） */
-function edFillLocales(e){ ['name','desc'].forEach(function(k){ e[k] = e[k] || {}; SSE_LKEYS.forEach(function(l){ if (e[k][l] == null) e[k][l] = ''; }); }); return e; }
+function edFillLocales(e){ ['name','desc','feat','goal'].forEach(function(k){ e[k] = e[k] || {}; SSE_LKEYS.forEach(function(l){ if (e[k][l] == null) e[k][l] = ''; }); }); return e; }
 function edSwitchLocale(l){ collectEd(); ED.locale = l; edRender(); }
 function edTemplateBarHtml(){
   var list = TEMPLATES[ED.group];
@@ -1193,6 +1207,11 @@ function apptEditorHtml(){
       '<div style="background:var(--g50);padding:6px 8px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--g200)">' +
         tb('<b>B</b>','bold') + tb('<i>I</i>','italic') + tb('<u>U</u>','underline') + tb('1.','insertOrderedList') + tb('•','insertUnorderedList') + tb('❝','formatBlock','blockquote') + tb('Tx','removeFormat') +
       '</div><div id="ed_desc" contenteditable="true" style="min-height:140px;padding:10px 12px;background:#fff">'+ED.desc[ED.locale]+'</div></div></div>' +
+    /* 20261202 使用者指示：新增學習特色、學習目標（簡易文字編輯器，同單元核心目標）、課程程度、目標程度（下拉）。欄位名稱取自客戶課程進度表「總體目標」頁 */
+    '<div class="formrow"><label for="chg_apFeat">'+T('學習特色','Learning approach')+'</label>'+sseRteHtml('apFeat', ED.feat[ED.locale]||'', T('本課程的學習特色（選填）；可換行、粗體、清單、顏色標記','Learning approach of this course (optional)'), T('學習特色格式工具列','Learning approach formatting'))+'</div>' +
+    '<div class="formrow"><label for="chg_apGoal">'+T('學習目標','Learning outcomes')+'</label>'+sseRteHtml('apGoal', ED.goal[ED.locale]||'', T('學員完成本課程後能做到什麼（選填）','What learners can do after this course (optional)'), T('學習目標格式工具列','Learning outcomes formatting'))+'</div>' +
+    '<div class="grid2">' + '<div class="formrow"><label for="ed_courseLv">'+T('課程程度','Course level')+'</label><select id="ed_courseLv"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){return '<option value="'+c[0]+'"'+((ED.courseLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>';}).join('')+'</select><div class="hint">'+T('適合開始上本課程的程度。','Level a learner should have to start.')+'</div></div>' +
+    '<div class="formrow"><label for="ed_targetLv">'+T('目標程度','Target level')+'</label><select id="ed_targetLv"><option value="">'+T('請選擇','Please select')+'</option>'+AP_LEVELS.map(function(c){return '<option value="'+c[0]+'"'+((ED.targetLv||'')===c[0]?' selected':'')+'>'+T(c[1],c[2])+'</option>';}).join('')+'</select><div class="hint">'+T('完成本課程後預期達到的程度。','Level expected after completing the course.')+'</div></div>' + '</div>' +
     '<div class="formrow"><label>'+T('子分類','Sub-category')+'</label><span class="req">*</span><select id="ed_subId"><option value="">'+T('請選擇','Please select')+'</option>'+subs.map(function(c){return '<option value="'+c.id+'"'+(ED.subId===c.id?' selected':'')+'>'+escHtml(c.name)+'</option>';}).join('')+'</select></div>' +
     '<div class="formrow"><label>'+T('點數','Points')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><select id="ed_kind" style="flex:1">'+AP_KINDS.map(function(k){return '<option value="'+k+'"'+(ED.kind===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select><span>×</span><input type="number" min="1" id="ed_qty" value="'+escAttr(String(ED.qty))+'" style="flex:1"></div><div class="hint">'+T('列表顯示為「課堂 × 10」。','Shown in the list as “Session × 10”.')+'</div></div>' +
     '<div class="formrow"><label>'+T('課程時間設定','Class time')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:360px"><input type="number" min="1" step="5" id="ed_dur" value="'+escAttr(String(ED.dur==null?'':ED.dur))+'" placeholder="'+T('例：180','e.g. 180')+'" style="flex:1"><span>'+T('分鐘／堂','min per session')+'</span></div><div class="hint">'+(ED.dur>0 ? T('每堂 '+(ED.dur/60)+' 小時（'+ED.dur+' 分鐘）。','Each session is '+(ED.dur/60)+' hour(s) ('+ED.dur+' min).') : T('設定每一堂課的上課時間長度。','Set the length of each session.'))+'</div></div>' +

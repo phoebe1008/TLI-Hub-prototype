@@ -660,7 +660,7 @@ Object.assign(TLI_I18N_DICT.ja,{
 "m08.backToList":"コース一覧に戻る",
 "m08.prevChapter":"‹ 前の講",
 "m08.nextChapter":"次の講 ›",
-"m08.chapterList":"章節リスト",
+"m08.chapterList":"単元リスト",
 "m08.tab.materials":"教材リソース",
 "m08.tab.log":"完了記録",
 "m08.tab.notes":"メモ",

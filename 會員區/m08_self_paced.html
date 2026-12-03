@@ -277,7 +277,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- ===== 列表視圖 ===== -->
     <div id="view-list">
       <p class="page-h" data-i18n="m08.title">自學課程</p>
-      <p class="page-sub" data-i18n="m08.sub">依自己的步調觀看章節影音、下載教材、追蹤完成進度。</p>
+      <p class="page-sub" data-i18n="m08.sub">依自己的步調觀看各單元影音、下載教材、追蹤完成進度。</p>
 
       <div class="section-title first" data-i18n="m08.myCourses">我的自學課程</div>
       <p class="small muted" style="margin:-6px 0 14px;" data-i18n="m08.providedByPlan">自學課程隨方案提供，由顧問依你的目標組合。</p>
@@ -352,7 +352,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       </div>
 
       <button class="chapter-toggle" id="chapterToggleBtn" onclick="toggleChapters()">
-        <span data-i18n="m08.chapterList">章節清單</span>
+        <span data-i18n="m08.chapterList">單元清單</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="card" id="chapterListCard">
@@ -523,7 +523,7 @@ function tItemTitle(t){
   if(t==='學習講義') return TLI_I18N.t(t,{en:'Study handout',ja:'学習プリント',de:'Lernhandout'});
   return t;
 }
-function tUnitNo(ci){ return TLI_I18N.t('第 {n} 章',{en:'Lesson {n}',ja:'第{n}章',de:'Lektion {n}'}).replace('{n}',ci+1); }
+function tUnitNo(ci){ return TLI_I18N.t('第 {n} 單元',{en:'Unit {n}',ja:'第{n}単元',de:'Einheit {n}'}).replace('{n}',ci+1); } /* 20261202 使用者指示：前台「章」統一改「單元」 */
 /* 自學課程所屬的方案（自學課程不單賣，是方案內含的權益，方案由顧問組合） */
 var PLANS = {
   'plan-e':      {name:'自學影音組合包', payer:'self'},
@@ -818,7 +818,7 @@ function refreshDetailView(){
   if(!state.courseId) return;
   var c = COURSES[state.courseId];
   document.getElementById('detailTitle').textContent = c.name;
-  var detailSubTpl = TLI_I18N.t('・{u} 章・{s} 節・已完成 {d}／{n} 個項目',{en:' · {u} lessons · {s} sections · {d} of {n} items completed',ja:'・{u}章・{s}節・{d}／{n}項目完了',de:' · {u} Lektionen · {s} Abschnitte · {d}/{n} Elemente abgeschlossen'});
+  var detailSubTpl = TLI_I18N.t('・{u} 個單元・{s} 節・已完成 {d}／{n} 個項目',{en:' · {u} units · {s} sections · {d} of {n} items completed',ja:'・{u}単元・{s}節・{d}／{n}項目完了',de:' · {u} Einheiten · {s} Abschnitte · {d}/{n} Elemente abgeschlossen'});
   document.getElementById('detailSub').textContent = tTopic(c.topic)+detailSubTpl.replace('{u}',c.outline.length).replace('{s}',c.sections.length).replace('{d}',doneItems(c)).replace('{n}',itemCount(c.sections));
   renderChapterList();
   renderMaterials();
@@ -940,7 +940,7 @@ function renderMaterials(){
       '</div>';
   }).join('');
   /* 課程層教材資源：不在章節學習路徑上，不計入學習進度（客戶規格 4.4 §2-5） */
-  wrap.innerHTML = '<p class="mat-note">'+TLI_I18N.t('整門課共用的教材，不計入學習進度；各節講義請見章節清單。',{en:'Course-wide materials. They do not count toward progress; section handouts are listed in the lesson outline.',ja:'コース共通の教材で、学習進捗には含まれません。各節のプリントは章節リストにあります。',de:'Kursweite Materialien; sie zählen nicht zum Fortschritt. Abschnitts-Handouts finden Sie in der Gliederung.'})+'</p>' + wrap.innerHTML;
+  wrap.innerHTML = '<p class="mat-note">'+TLI_I18N.t('整門課共用的教材，不計入學習進度；各節講義請見單元清單。',{en:'Course-wide materials. They do not count toward progress; section handouts are listed in the unit outline.',ja:'コース共通の教材で、学習進捗には含まれません。各節のプリントは単元リストにあります。',de:'Kursweite Materialien; sie zählen nicht zum Fortschritt. Abschnitts-Handouts finden Sie in der Gliederung.'})+'</p>' + wrap.innerHTML;
 }
 
 function renderLog(){
