@@ -265,6 +265,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
           <button type="button" class="btn btn-primary btn-sm" id="btnNew" data-en="Open a session">開設場次</button>
         </div>
         <p class="small muted" style="margin:-6px 0 10px;" data-en="30 minutes per session, 6 to 10 learners, led by a TLI center teacher. Time slots are in Taipei time.">每場 30 分鐘、6–10 人，TLI 中心教師帶領；時段為台北時間。</p>
+        <p class="small muted" style="margin:-4px 0 10px;" data-en="Only teachers whom a TLI administrator has enabled for opening sessions can open them here. Sessions can also be set up in advance by the curriculum team in the admin console.">只有 TLI 管理者設定為「可開設場次」的老師才能在這裡開設；場次也可以由教研先在後台排好（像先排課）。</p><!-- 20261214 BugSmash #28（Audrey Chang）：不是每位老師都能開場次，目前由教研後台開好；「可開設場次」的設定位置與規則待確認，見 docs/04 -->
         <div id="openWrap"></div>
       </div>
     </section>
@@ -287,7 +288,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3 id="chatFormTitle">建立 Mandarin Lounge 場次</h3>
-    <div class="sheet-sec"><div class="lbl" data-en="Time slot (Taipei time)">場次時段（台北時間）</div><div style="display:flex;gap:8px;"><select class="field-select" id="chatFormDay" aria-label="星期"></select><select class="field-select" id="chatFormTime" aria-label="時間"></select></div><div class="small muted hidden" id="chatFormSlotNote" style="margin-top:4px;" data-en="The time slot cannot be changed after the session is created. To change it, cancel and create a new session.">建立後不能改時段；要換時段請取消後重新建立。</div></div>
+    <div class="sheet-sec"><div class="lbl" data-en="Time slot (Taipei time)">場次時段（台北時間）</div><div style="display:flex;gap:8px;"><select class="field-select" id="chatFormDay" aria-label="星期"></select><select class="field-select" id="chatFormTime" aria-label="時間"></select></div><div id="chatFormExtraSlots" style="margin-top:8px;"></div><button type="button" class="btn btn-outline btn-sm hidden" id="chatFormAddSlot" style="margin-top:8px;" onclick="addExtraSlot()" data-en="+ Add another time slot (batch)">＋ 再加一個時段（批次開設）</button><div class="small muted hidden" id="chatFormSlotNote" style="margin-top:4px;" data-en="The time slot cannot be changed after the session is created. To change it, cancel and create a new session.">建立後不能改時段；要換時段請取消後重新建立。</div></div>
     <div class="sheet-sec">
       <div class="lbl" data-i18n="avail.field.topic">主題</div>
       <input type="text" class="field-input" id="chatFormTopic" placeholder="如：日常對話練習" data-i18n-placeholder="avail.ph.topicExample" maxlength="30">
@@ -322,11 +323,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="sheet-sec">
       <div class="lbl" data-i18n="avail.field.level">適合等級</div>
       <select class="field-select" id="chatFormLevel">
-        <option value="不限" data-i18n="avail.level.none">不限</option>
-        <option value="初階" data-i18n="avail.level.basic">初階</option>
-        <option value="中階" data-i18n="avail.level.intermediate">中階</option>
-        <option value="中高階" data-i18n="avail.level.upperInt">中高階</option>
-        <option value="高階" data-i18n="avail.level.advanced">高階</option>
+        <!-- 20261214 使用者指示：等級統一用課程管理「課程程度」（零基礎、CEFR A1–C2，同 _shared_masters.js courseLevels），另加「不限」 -->
+        <option value="any" data-i18n="avail.level.none">不限</option>
+        <option value="pre" data-en="Absolute beginner">零基礎</option>
+        <option value="A1">CEFR A1</option>
+        <option value="A2">CEFR A2</option>
+        <option value="B1">CEFR B1</option>
+        <option value="B2">CEFR B2</option>
+        <option value="C1">CEFR C1</option>
+        <option value="C2">CEFR C2</option>
       </select>
     </div>
     <div class="sheet-sec">
@@ -451,14 +456,14 @@ function chatDeptSummary(session){
 function orgDeptCollegeId(id){ var d = ORG_DEPARTMENTS.find(function(x){return x.id===id;}); return d ? d.collegeId : ''; }
 var chatSessions = {
   '2-6':{topic:'日常對話練習', audienceGroup:'direct', audienceTarget:null, registered:4, capacity:8, tool:'teams',
-    summary:'鎖定日常生活情境，透過簡單提問與情境模擬，讓學員練習開口說中文，適合累積基礎會話信心。', level:'初階',
+    summary:'鎖定日常生活情境，透過簡單提問與情境模擬，讓學員練習開口說中文，適合累積基礎會話信心。', level:'A1' /* 20261214 等級統一（示意，原「初階」） */,
     teacherIntro:CURRENT_TEACHER_INTRO_DEFAULT, points:['分享今天做了哪些事','描述你最喜歡的一餐','練習問路與指路對話'], prep:'請先複習教材第 1–2 課常用句型。', lang:'中文', introStatus:'已發佈',
     deptIds:['d2','d3']},
   '4-2':{topic:'職場情境會話', audienceGroup:'all', audienceTarget:null, registered:0, capacity:10, tool:'zoom',
-    summary:'模擬會議、面試等職場情境，訓練學員使用得體的中文表達。', level:'中高階',
+    summary:'模擬會議、面試等職場情境，訓練學員使用得體的中文表達。', level:'B2' /* 20261214 等級統一（示意，原「中高階」） */,
     teacherIntro:CURRENT_TEACHER_INTRO_DEFAULT, points:['自我介紹與工作背景說明','模擬一段簡短的會議發言',''], prep:'', lang:'中文', introStatus:'草稿'},
   '5-3':{topic:'旅遊實用會話', audienceGroup:'direct', audienceTarget:null, registered:3, capacity:6, tool:'zoom',
-    summary:'情境設定在機場、飯店、景點，練習旅行中最常用到的華語表達。', level:'初級',
+    summary:'情境設定在機場、飯店、景點，練習旅行中最常用到的華語表達。', level:'A2' /* 20261214 等級統一（示意，原「初級」） */,
     teacherIntro:CURRENT_TEACHER_INTRO_DEFAULT, points:['詢問交通與方向','在飯店辦理入住的對話','推薦一個你想去的景點'], prep:'', lang:'中文', introStatus:'已發佈',
     deptIds:['d4','d5']}
 };
@@ -560,7 +565,8 @@ function openChatForm(key){
   document.getElementById('chatFormSubmitBtn').textContent = session ? tt('儲存變更','Save Changes') : tt('建立場次','Create Session');
   document.getElementById('chatFormCancelBtn').classList.toggle('hidden', !session);
   document.getElementById('chatFormSummary').value = session ? (session.summary||'') : '';
-  document.getElementById('chatFormLevel').value = session ? (session.level||'不限') : '不限';
+  var _lv = session && session.level, _ok = ['any','pre','A1','A2','B1','B2','C1','C2']; /* 20261214：舊資料的「初階」等不在新選項內，顯示為不限 */
+  document.getElementById('chatFormLevel').value = _ok.indexOf(_lv) >= 0 ? _lv : 'any';
   document.getElementById('chatFormTeacherIntro').value = session ? (session.teacherIntro||CURRENT_TEACHER_INTRO_DEFAULT) : CURRENT_TEACHER_INTRO_DEFAULT;
   chatFormPoints = (session && session.points && session.points.length) ? session.points.slice() : ['','',''];
   while (chatFormPoints.length<3) chatFormPoints.push('');
@@ -609,6 +615,8 @@ function submitChatForm(){
   var slotKey = chatFormKey || (document.getElementById('chatFormDay').value+'-'+document.getElementById('chatFormTime').value);
   if(!chatFormKey && chatSessions[slotKey]){ showToast(tt('這個時段已有場次，請改選其他時段','This slot already has a session. Pick another slot')); return; }
   var existing = chatSessions[slotKey];
+  var batchKeys = [];
+  if(!chatFormKey){ extraSlots.forEach(function(s){ var k = s[0]+'-'+s[1]; if(k!==slotKey && batchKeys.indexOf(k)<0 && !chatSessions[k]) batchKeys.push(k); }); }
   var tool = document.getElementById('chatFormTool').value;
   var summary = document.getElementById('chatFormSummary').value.trim();
   var level = document.getElementById('chatFormLevel').value;
@@ -623,7 +631,8 @@ function submitChatForm(){
   var deptIds = (audienceGroup === 'institution') ? chatFormDeptIds.slice() : [];
   chatSessions[slotKey] = {topic:topic, audienceGroup:audienceGroup, audienceTarget:audienceTarget, capacity:capacity, tool:tool, registered: existing ? existing.registered : 0,
     summary:summary, level:level, teacherIntro:teacherIntro, points:points, prep:prep, homework:homework, homeworkUploads:homeworkUploads, lang:lang, introStatus:introStatus, deptIds:deptIds};
-  showToast(existing ? tt('已儲存場次變更','Session changes saved') : tt('已建立 Mandarin Lounge 場次','Group Mandarin Lounge session created'));
+  batchKeys.forEach(function(k){ chatSessions[k] = JSON.parse(JSON.stringify(chatSessions[slotKey])); chatSessions[k].registered = 0; });
+  showToast(existing ? tt('已儲存場次變更','Session changes saved') : (batchKeys.length ? tt('已建立 '+(batchKeys.length+1)+' 場 Mandarin Lounge 場次','Created '+(batchKeys.length+1)+' Mandarin Lounge sessions') : tt('已建立 Mandarin Lounge 場次','Group Mandarin Lounge session created')));
   renderAll();
   syncInstChatSessionsToLocalStorage();
   closeChatForm();
@@ -686,7 +695,21 @@ function syncInstChatSessionsToLocalStorage(){
 
 /* ===== 時段下拉 ===== */
 var DOW_TXT = {'一':'週一','二':'週二','三':'週三','四':'週四','五':'週五','六':'週六','日':'週日'};
+/* 20261214 使用者指示（BugSmash #30 Audrey Chang）：可一次開多個時段（批次）。內容（主題、工具、名額、面向…）共用，每個時段各建一場；
+   「週期」（每週重複）：目前一個時段＝每週固定一場，沒有日期欄位，是否要另設重複次數／起訖日待確認（docs/04） */
+var extraSlots = [];
+function renderExtraSlots(){
+  var wrap = document.getElementById('chatFormExtraSlots');
+  var dOpts = days.map(function(x,i){ return '<option value="'+i+'">'+tt(DOW_TXT[x], DOW_EN_MAP[x])+'</option>'; }).join('');
+  var tOpts = times.map(function(x,i){ return '<option value="'+i+'">'+x+'</option>'; }).join('');
+  wrap.innerHTML = extraSlots.map(function(s,idx){
+    return '<div style="display:flex;gap:8px;margin-top:6px;align-items:center;"><select class="field-select" onchange="extraSlots['+idx+'][0]=this.value" aria-label="星期">'+dOpts.replace('value="'+s[0]+'"','value="'+s[0]+'" selected')+'</select><select class="field-select" onchange="extraSlots['+idx+'][1]=this.value" aria-label="時間">'+tOpts.replace('value="'+s[1]+'"','value="'+s[1]+'" selected')+'</select><button type="button" class="btn btn-outline btn-sm" onclick="extraSlots.splice('+idx+',1);renderExtraSlots()" aria-label="移除">&times;</button></div>';
+  }).join('');
+}
+function addExtraSlot(){ extraSlots.push(['0','0']); renderExtraSlots(); }
 function fillSlotSelects(key){
+  extraSlots = []; renderExtraSlots();
+  document.getElementById('chatFormAddSlot').classList.toggle('hidden', !!key);
   var d = document.getElementById('chatFormDay'), t = document.getElementById('chatFormTime');
   d.innerHTML = days.map(function(x,i){ return '<option value="'+i+'">'+tt(DOW_TXT[x], DOW_EN_MAP[x])+'</option>'; }).join('');
   t.innerHTML = times.map(function(x,i){ return '<option value="'+i+'">'+x+'</option>'; }).join('');

@@ -18,6 +18,7 @@
     '.cr .hd-st{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--c-border)}.cr .hd-st .st-t{font-size:18px;font-weight:700;line-height:1.35}.cr .hd-st .st-s{font-size:12.5px;color:var(--c-muted);margin-top:2px}.cr .hd-st .st-loc{margin-top:0}.cr .hd-st .btn{min-width:200px}@media(max-width:520px){.cr .hd-st .btn{width:100%}}' + /* 20261203 上課狀態併入課程資訊卡 */
     '.cr .plan-topic{display:flex;margin-bottom:8px}.cr .plan-topic>b{flex:none}.cr .plan-topic>div{min-width:0;flex:1}.cr .tp-secs .um-sec{border-top:none;padding:4px 0 0;font-size:13px;font-weight:400}' + /* 20261203 主題 */
     '.cr .hd .hd-loc{display:flex;align-items:center;gap:5px;margin-top:2px}.cr .hd .hd-loc svg{width:14px;height:14px;flex:none;color:var(--cc)}' +
+    '.cr .blk .pj-file{border-top:none;padding:6px 0}' + /* 20261216 使用者指示：同一段（課前準備、上課教材等）裡的素材不用實線分隔，只留段與段之間的線 */
     '.cr .blk{border-top:1px solid var(--c-border);margin-top:14px;padding-top:12px}.cr .blk>h4{margin:0 0 4px;font-size:12.5px;color:var(--c-muted);font-weight:700}.cr .blk .um-sec{font-size:13.5px}' + /* 20261203 本堂內容（單欄） */
     '.cr .status{text-align:center}.cr .cd-num{font-size:26px;font-weight:700;margin:6px 0 4px}.cr .st-loc{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--cc-bg);color:var(--c-text);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700}.cr .st-loc svg{width:15px;height:15px;color:var(--cc)}' +
     '.cr .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 18px}@media(max-width:900px){.cr .cols{grid-template-columns:1fr}}' +
@@ -55,7 +56,9 @@
     var TOOL = PL.toolName(U.tool), PLACE = PL.partner().name + ' ' + S.room;
     main.classList.add('cr-wide'); /* m16 原本內容寬 640px；班級課兩欄版面放寬（同教師端 t16 1080px） */
     if (!document.getElementById('crCss')) { var st = document.createElement('style'); st.id = 'crCss'; st.textContent = CSS; document.head.appendChild(st); }
-    document.title = 'TLI Connect ' + T('會員區－進入教室', 'Member area – Classroom');
+    /* 20261211 使用者指示：實體課頁標題「進入教室」改「課堂資訊」（Lounge 教室頁不變） */
+    document.title = 'TLI Connect ' + T('會員區－課堂資訊', 'Member area – Class info');
+    var _tbt = document.querySelector('.topbar-title'); if (_tbt) { _tbt.removeAttribute('data-i18n'); _tbt.textContent = T('課堂資訊', 'Class info'); }
 
     /* 上課狀態（20261203 使用者指示：併入上方課程資訊卡、簡化，不重複出現地點等資訊；本堂線上才出現進入教室按鈕）
        左邊：狀態（距上課時間／上課中／已結束）＋一行說明；右邊：實體課＝實體教室位置，線上＝開啟教室按鈕（可進入時） */
@@ -67,7 +70,9 @@
       }
       if (STATE === 'ended') { return stL(T('本堂已結束', 'This session has ended'), T('可回顧本堂課綱與教材。', 'You can review this session\'s outline and materials.')); }
       if (S.mode === 'online') {
-        if (STATE === 'before') { return stL(T('距上課 ', 'Starts in ') + fmtWait(Math.max(16, MIN_TO)), T('本堂線上上課，開課前 15 分鐘開放進入教室', 'Online this time · opens 15 minutes before class')); }
+        /* 20261214 使用者指示：不倒數，只說能不能進；未開放時寫出開放時刻（開課前 15 分鐘，學員當地時間） */
+        if (STATE === 'before') { var od = new Date(utcOf(S.date, S.start) - 15 * 60000 + U.tzOffset * 3600000), oDate = od.getUTCFullYear() + '-' + pad(od.getUTCMonth() + 1) + '-' + pad(od.getUTCDate()), oHm = pad(od.getUTCHours()) + ':' + pad(od.getUTCMinutes());
+          return stL(T('尚未開放進入', 'Not open yet'), T('本堂線上上課，' + dLabel(oDate) + ' ' + oHm + ' 開放進入', 'Online this time · opens ' + dLabel(oDate) + ' ' + oHm)); }
         return stL('<span class="badge badge-ok">' + T('可進入', 'Ready to join') + '</span>', '') + '<button type="button" class="btn btn-primary" id="crEnter">' + T('開啟 ' + TOOL + ' 教室', 'Open ' + TOOL + ' classroom') + '</button>';
       }
       var loc = '<div class="st-loc">' + ICO_PIN + esc(T('實體教室：', 'Classroom: ') + PLACE) + '</div>';
@@ -83,7 +88,11 @@
     var SHOW_NEXT_TEST = false;
     function testHtml() {
       var tk = PL.classTestOf(S.n);
-      if (tk) { return '<div class="test-box"><span class="badge badge-test">' + T('本堂測驗', 'Test in this session') + '</span><b>' + esc(PL.classTestName(tk)) + '</b><span class="small muted">' + T('課程設定的測驗', 'Set by the course') + '</span></div>'; }
+      if (tk) { /* 20261215 使用者指示：期初／階段／期末測驗由老師開始或設定區間；學員到「線上測驗 › 階段考」作答 */
+        var tc = PL.classTestCtrl(U.classId, tk), ts = PL.classTestState(U.rid, tk) || { done: false }, to = tc.state === 'open';
+        var stx = ts.done ? T('已作答・' + ts.score + ' 分', 'Taken · ' + ts.score) : (to ? T('作答中・作答至 ' + PL.uqcFmt(tc.end).slice(5), 'Open until ' + PL.uqcFmt(tc.end).slice(5)) : (tc.state === 'sched' ? T(PL.uqcFmt(tc.start).slice(5) + ' 開放作答', 'Opens ' + PL.uqcFmt(tc.start).slice(5)) : (tc.state === 'closed' ? T('測驗已結束', 'Test closed') : T('老師開始後才能作答', 'Opens when the teacher starts it'))));
+        return '<div class="test-box"><span class="badge badge-test">' + T('本堂測驗', 'Test in this session') + '</span><b>' + esc(PL.classTestName(tk)) + '</b><span class="small muted">' + stx + '</span>' + /* 20261216 使用者指示：拿掉「課程設定的測驗」；按鈕依狀態——已作答「查看成績」、開放作答中「前往作答」，都到線上測驗 › 階段考 */
+          ((to || ts.done) ? '<a class="btn btn-outline btn-sm" style="margin-left:auto;" href="m11_quiz.html?tab=stage">' + (ts.done ? T('查看成績', 'View score') : T('前往作答', 'Take the test')) + '</a>' : '') + '</div>'; }
       if (!SHOW_NEXT_TEST) { return ''; } /* 20261203 使用者指示：「下一次測驗」（下一堂的資訊）不顯示；程式保留 */
       var nx = Object.keys(PL.CLASS_TESTS).map(function (k) { return { k: k, n: PL.CLASS_TESTS[k], d: PL.classTestDate(U.classId, k) }; }).filter(function (x) { return x.n > S.n && x.d; }).sort(function (a, b) { return a.n - b.n; })[0];
       return nx ? '<div class="test-next">' + T('下一次測驗：', 'Next test: ') + '<b>' + esc(PL.classTestName(nx.k)) + '</b>・' + T('第 ' + nx.n + ' 堂', 'session ' + nx.n) + '（' + slash(nx.d).slice(5) + '）</div>' : '';
@@ -91,24 +100,38 @@
     /* 有後台課綱的堂次（第 1、2 堂，a02 實體課 W01／W02）：週次・級別・主題、學習目標、各節 */
     function planMeta() {
       var p = PL.classPlan(S.n); if (!p) { return ''; }
-      return (p.goal ? '<div class="plan-goal"><b>' + T('核心目標：', 'Core goal: ') + '</b>' + TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal)) + '</div>' : ''); /* 20261203：各節標題改由「本堂內容」各節＋教材列出（PL.classUnitMatHtml all） */ /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題（週次 課次 主題），不再重複列 */
+      return (p.goal ? TLI_MASTERS.goalHtml('plan-goal', T('核心目標', 'Core goal'), TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal))) : ''); /* 20261214 使用者指示：核心目標統一「圖示＋文字」 */ /* 20261214 使用者指示：本頁核心目標補回文字標籤（其他頁維持靶心圖示）；原：「核心目標」文字改成靶心圖示（文字留在 title／aria-label，滑鼠移上去與讀屏看得到），學員課程頁、學員教室頁、教師教室頁一致 */ /* 20261203：各節標題改由「本堂內容」各節＋教材列出（PL.classUnitMatHtml all） */ /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題（週次 課次 主題），不再重複列 */
     }
     /* 單元測驗（20261126 使用者指示 W02、W03 先上；學員在教室頁線上作答 → m11 線上測驗頁）。作答狀況為示意（PL.unitQuizState） */
     function quizHtml() {
       var q = PL.classUnitQuiz(S.n); if (!q) { return ''; }
       var st = PL.unitQuizState(U.rid, S.n) || { done: false }, url = 'm11_quiz.html?type=course&course=' + encodeURIComponent(q.id), rt = q.retake !== false;
-      return '<div class="uq-box"><div class="uq-l"><span class="badge badge-uq">' + T('單元測驗', 'Unit test') + '</span><b>' + esc(q.name) + '</b><span class="small muted">' + (st.done ? (st.score < 60 ? T('未達標・', 'Below pass mark · ') : T('已完成・', 'Completed · ')) + (st.attempts > 1 ? T('最佳 ', 'best ') : '') + st.score + T(' 分', '') + (st.attempts > 1 ? T('・已作答 ' + st.attempts + ' 次', ' · ' + st.attempts + ' attempts') : '') : T('線上作答・尚未作答', 'Online · not taken yet')) + (rt ? T('・可重複刷題', ' · unlimited practice') : T('・只能作答一次', ' · one attempt')) + '</span></div>' +
-        '<div class="uq-btns"><a class="btn ' + (st.done ? 'btn-outline' : 'btn-primary') + ' btn-sm" href="' + url + (st.done ? '&view=result' : '') + '" data-quiz="' + esc(q.name) + '">' + (st.done ? T('查看結果', 'View result') : T('開始測驗', 'Start test')) + '</a>' +
-        (st.done && rt ? '<a class="btn btn-primary btn-sm" href="' + url + '&drill=1" data-quiz="' + esc(q.name) + '">' + T('重新測驗', 'Retake test') + '</a>' : '') + '</div></div>'; /* 20261126 使用者指示按鈕文字「重新測驗」；兩顆按鈕放一起 */
+      /* 20261215 使用者指示：老師在教室頁按「開始」後才能作答，按「立即結束」或到結束時間就關閉（已作答的仍可查看結果） */
+      var qc = PL.unitQuizCtrl(S.cid, S.n), qo = qc.state === 'open';
+      var qcTxt = qo ? '・' + PL.quizCdHtml(qc.end) /* 20261215 使用者指示：作答中改顯示倒數 */ : (qc.state === 'closed' ? T('・測驗已結束', ' · test closed') : (qc.state === 'sched' ? T('・' + PL.uqcFmt(qc.start).slice(5) + ' 開放作答', ' · opens ' + PL.uqcFmt(qc.start).slice(5)) : T('・老師開始後才能作答', ' · opens when the teacher starts it')));
+      return '<div class="uq-box" data-uq-box><div class="uq-l"><span class="badge badge-uq">' + T('單元測驗', 'Unit test') + '</span><b>' + esc(q.name) + '</b><span class="small muted">' + (st.done ? (st.score < 60 ? T('未達標・', 'Below pass mark · ') : T('已完成・', 'Completed · ')) + (st.attempts > 1 ? T('最佳 ', 'best ') : '') + st.score + T(' 分', '') + (st.attempts > 1 ? T('・已作答 ' + st.attempts + ' 次', ' · ' + st.attempts + ' attempts') : '') : T('線上作答・尚未作答', 'Online · not taken yet')) + (rt ? T('・可重複刷題', ' · unlimited practice') : T('・只能作答一次', ' · one attempt')) + qcTxt + '</span></div>' +
+        '<div class="uq-btns">' + (!st.done && !qo ? '<span class="btn btn-outline btn-sm" aria-disabled="true" style="opacity:.55;cursor:not-allowed;">' + (qc.state === 'closed' ? T('已結束', 'Closed') : T('尚未開放', 'Not open yet')) + '</span>' : '<a class="btn ' + (st.done ? 'btn-outline' : 'btn-primary') + ' btn-sm" href="' + url + (st.done ? '&view=result' : '') + '" data-quiz="' + esc(q.name) + '"' + (st.done ? '' : ' data-uq-go') + '>' + (st.done ? T('查看結果', 'View result') : T('開始測驗', 'Start test')) + '</a>') +
+        (st.done && rt && qo ? '<a class="btn btn-primary btn-sm" href="' + url + '&drill=1" data-quiz="' + esc(q.name) + '" data-uq-go>' + T('重新測驗', 'Retake test') + '</a>' : '') + '</div></div>'; /* 20261126 使用者指示按鈕文字「重新測驗」；兩顆按鈕放一起 */
+    }
+    /* 20261216 依 1215 會議：學期班與影音學習底層各自建立，前端用相同章節（第 n 堂＝W0n＝影音課程同一週次的節）串接，上完課可直接連回影音學習看補充影片。
+       影音課程（skuC05）每節記錄對應週次 wk；學員沒有這門影音課程、或該週沒有對應節時不顯示 */
+    function videoHtml() {
+      var hit = PL.classVid(S.n); /* 20261216：對應邏輯移到 PL.classVid，與我的課程「課程大綱」共用 */
+      if (!hit) { return ''; }
+      return PL.classVidRowHtml(T('影音學習・', 'Video learning · ') + T(hit.s.zh, hit.s.en), hit.href); /* 20261216 使用者指示（方案 A）：改成「補充教材」段的一列；原寫法見 .bak_20261216 */
     }
     /* 20261203 使用者指示：本堂課綱、課前準備、本堂教材併成一張「本堂內容」（單欄）：課綱（標題、核心目標、測驗）→ 課前準備 → 各節與該節教材（課前準備的教材另標）；課程教材（整門課共用）另一張卡 */
     function planHtml() {
-      var secs = PL.classUnitMatHtml(S, { all: true });
-      /* 20261203 使用者指示：核心目標放第一個；單元標題與各節合在一起為「主題」（各節底下列該節教材）；卡片下方說明不顯示 */
-      return '<div class="sec-t">' + T('本堂內容', 'This session') + '</div><div class="card c-cls">' +
-        planMeta() + '<div class="plan-goal plan-topic"><b>' + T('主題：', 'Topic: ') + '</b><div><div>' + esc(PL.classPlanTitle(S.n)) + '</div>' +
-        (secs ? '<div class="tp-secs" id="crUnit">' + secs + '</div>' : '') + '</div></div>' + quizHtml() + testHtml() +
-        '<div class="blk cr-prep-blk"><h4>' + T('課前準備', 'Before class') + '</h4><div id="crPrep"></div></div></div>';
+      /* 20261216 使用者指示（方案 A）：依時間分三段——課前準備 → 上課教材 → 測驗與補充，每個素材只列一次；節名稱只在「主題」列一次（大標是單元名稱，這裡列節名稱）。
+         原本各節底下列教材、課前準備另列一次、影音學習另一塊，見 .bak_20261216 */
+      var secs = PL.classSecNames(S.n), tq = quizHtml() + testHtml(), vd = videoHtml();
+      return '<div class="sec-t">' + T('本堂內容', 'This session') + '</div><div class="card c-cls">' + planMeta() +
+        (secs.length ? '<div class="plan-goal plan-topic"><b>' + T('主題：', 'Topic: ') + '</b><div>' + esc(secs.join('、')) + '</div></div>' : '') +
+        (PL.classPrepItems(S).length ? '<div class="blk cr-prep-blk"><h4>' + T('課前準備', 'Before class') + '</h4><div id="crPrep"></div></div>' : '') /* 20261214 使用者指示：沒有課前準備資料就不顯示這一塊 */ +
+        (PL.classLessonItems(S).length ? '<div class="blk cr-les-blk"><h4>' + T('上課教材', 'Class materials') + '</h4><div id="crLesson"></div></div>' : '') +
+        /* 20261216 使用者指示：測驗與補充教材分成兩段，沒有測驗就不顯示「測驗」段；沒有補充影片就不顯示「補充教材」段 */
+        (tq ? '<div class="blk cr-tq-blk"><h4>' + T('測驗', 'Tests') + '</h4>' + tq + '</div>' : '') +
+        (vd ? '<div class="blk cr-vid-blk"><h4>' + T('補充教材', 'Extra materials') + '</h4>' + vd + '</div>' : '') + '</div>';
     }
     /* 課程進度（20261126 使用者指示簡化）：每堂一行（堂次、日期、標記：本堂、已上、停課與補課日、線上、測驗）；點任一堂切換到該堂教室 */
     /* 20261130：課程進度每堂展開的測驗（同本堂課綱的單元測驗：開始測驗／查看結果，在教室頁滿版作答） */
@@ -168,21 +191,22 @@
       if (S.off) { badges.push('<span class="badge badge-danger">' + T('老師請假・停課', 'Teacher leave – cancelled') + '</span>'); }
       if (S.makeup) { badges.push('<span class="badge badge-warn">' + T('補課', 'Make-up') + '</span>'); }
       /* 20261203：「本堂線上」標籤與小標「班級課（本堂線上）」重複，移除 */
-      var h = '<div class="cr"><div style="margin-bottom:12px;"><a class="btn btn-outline btn-sm" href="' + (PL.qs('from') === 'list' ? 'm03_schedule.html?view=list&lf=cls' : 'm03_schedule.html?view=week&d=' + S.date) /* 20261203 使用者指示：從列表進來回列表 */ + '" style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M15 18l-6-6 6-6"/></svg>' + T('回學習行事曆', 'Back to Learning Calendar') + '</a></div>' +
-        '<div class="card hd c-cls"><div class="kind">' + (S.mode === 'online' ? T('班級課（本堂線上）', 'Class (online this time)') : T('班級課', 'Class')) /* 20261203 使用者指示：「實體課」改「班級課」，同學習行事曆 */ + '</div><h1>' + esc(COURSE_NAME()) + '</h1><div class="sub">' + esc(U.className) + '・' + T('第 ' + S.n + ' 堂／共 ' + N + ' 堂', 'Session ' + S.n + ' of ' + N) + '・' + dLabel(S.date) + ' ' + S.start + '–' + S.end + '</div>' + /* 20261203：資訊格移除後，日期時間併入副標 */
-        (!SHOW_ST ? '<div class="sub hd-loc">' + ICO_PIN + esc(PLACE) + '</div>' : '') + /* 20261203：實體課不顯示上課狀態後，實體教室位置改列在副標下方 */
+      var h = '<div class="cr"><div style="margin-bottom:12px;"><a class="btn btn-outline btn-sm" href="' + (PL.qs('from') === 'list' ? 'm03_schedule.html?view=list&lf=cls' : 'm03_schedule.html?view=week&d=' + S.date) /* 20261203 使用者指示：從列表進來回列表 */ + '" style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M15 18l-6-6 6-6"/></svg>' + T('回學習行事曆', 'Back to Learning Schedule') + '</a></div>' +
+        '<div class="card hd c-cls"><div class="kind">' + (S.mode === 'online' ? T('學期班（本堂線上）', 'Semester class (online this time)') : T('學期班', 'Semester class')) /* 20261215 使用者指示：「班級課」改稱「學期班」 */ /* 20261203 使用者指示：「實體課」改「班級課」，同學習行事曆 */ + '・' + esc(COURSE_NAME()) + '</div><h1>' + esc(String(PL.classPlanTitle(S.n)).replace(/^W\d+\s*/, '')) /* 20261214 使用者指示：大標改本堂主題、課名移到小標；W07 是週次，不顯示 */ + '</h1><div class="sub">' + esc(U.teacherName) + T(' 老師', '') + '</div>' + /* 20261214 使用者指示：比照 Lounge 頁簡化，副標只留班級老師（堂次、日期時間在行事曆已有） */
+        /* 20261214 使用者指示：地點也不顯示 */
         (badges.length ? '<div class="badges">' + badges.join('') + '</div>' : '') +
         (S.makeup ? '<div class="warn">' + T('本堂為 ' + dLabel(S.orig.date) + ' 第 ' + S.n + ' 堂的補課。', 'Make-up for session ' + S.n + ' on ' + dLabel(S.orig.date) + '.') + '</div>' : '') +
         (SHOW_ST ? '<div class="hd-st">' + statusHtml() + '</div>' : '') + '</div>' + /* 20261203 使用者指示：當地時間／台北時間／地點／班級老師資訊格移除；上課狀態併入這張卡 */
         (SHOW_ST ? '<div class="demo-state" id="crDemo">' + demoHtml() + '</div>' : '') +
         '<div class="cr-one">' + planHtml() + (SHOW_OUTLINE ? outlineHtml() : '') + prepHtml() + '</div></div>'; /* 20261203 使用者指示：改單欄（本堂內容 → 課程教材） */ /* 20261126：本堂課綱移到左欄 */
       main.innerHTML = h;
-      PL.materialsMount(document.getElementById('crPrep'), null, PL.classPrepItems(S), { bare: true, note: '', empty: T('本堂沒有課前準備資料。', 'No pre-class materials for this session.'), back: T('返回課前準備', 'Back to before class'), fullscreen: true }); goPrep(); /* 20261202：從學習行事曆列表「課前準備」進來時捲到課前準備 */ /* 20261130：讀後台勾選；電子書閱讀同課程教材用全螢幕 */
-      PL.classResMount(main.querySelector('.ol')); /* 20261130 */ PL.classUnitMatMount(document.getElementById('crUnit')); /* 20261203 */
-      PL.materialsMount(document.getElementById('crMat'), PL.CLASS_MAT_CID, [], { note: T('整門課共用的上課教材；電子書僅提供線上閱讀，其他教材可下載。', 'Course-wide class materials. E-books are read online only; other materials can be downloaded.'), fullscreen: true });
+      if (document.getElementById('crPrep')) { PL.materialsMount(document.getElementById('crPrep'), null, PL.classPrepItems(S), { bare: true, note: '', empty: T('本堂沒有課前準備資料。', 'No pre-class materials for this session.'), back: T('返回課前準備', 'Back to before class'), fullscreen: true }); goPrep(); } /* 20261202：從學習行事曆列表「課前準備」進來時捲到課前準備 */ /* 20261130：讀後台勾選；電子書閱讀同課程教材用全螢幕 */
+      PL.classResMount(main.querySelector('.ol')); /* 20261130 */ PL.classUnitMatMount(document.getElementById('crUnit')); /* 20261203 */ PL.materialsMount(document.getElementById('crLesson'), null, PL.classLessonItems(S), { bare: true, note: '', fullscreen: true }); /* 20261216 上課教材 */
+      PL.materialsMount(document.getElementById('crMat'), PL.CLASS_MAT_CID, [], { note: '' /* 20261214 使用者指示：拿掉說明句（每份教材已標示電子書／線上閱讀，按鈕分閱讀與下載） */, fullscreen: true });
       main.querySelectorAll('#crDemo [data-st]').forEach(function (btn) { btn.onclick = function () { STATE = btn.getAttribute('data-st'); try { var u = new URL(location.href); u.searchParams.set('state', STATE); history.replaceState(null, '', u); } catch (e) {} render(); }; });
       main.querySelectorAll('.ol [data-go]').forEach(function (li) { var go = function () { var id = li.getAttribute('data-go'); if (id === S.id) { return; } location.href = 'm16_classroom.html?type=class&sess=' + encodeURIComponent(id); }; li.onclick = go; li.onkeydown = function (e) { if (e.key === 'Enter') { go(); } }; });
       var ce = document.getElementById('crEnter'); if (ce) { ce.onclick = function () { toast(T('示意：正式版會開啟 ' + TOOL + ' 教室（學員進入方式待確認）', 'Sample: opens the ' + TOOL + ' classroom (how learners join is to be confirmed)')); }; }
+      PL.quizCdMount(); /* 20261215 單元測驗倒數 */
       main.querySelectorAll('[data-quiz]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); openQuiz(a.getAttribute('href'), a.getAttribute('data-quiz')); }; });
       var cur = main.querySelector('.ol li.cur'); if (cur) { var ol = cur.parentNode, p1 = cur.previousElementSibling, top = (p1 && p1.previousElementSibling) || p1 || cur; ol.scrollTop = Math.max(0, top.offsetTop - ol.offsetTop); }
       PL.xl(main);
@@ -210,7 +234,9 @@
     function TOOL() { return PL.toolName(info.tool); }
     function stL(t, sub) { return '<div><div class="st-t">' + t + '</div>' + (sub ? '<div class="st-s">' + sub + '</div>' : '') + '</div>'; }
     function statusHtml() { /* 20261203 使用者指示：上課狀態併入上方資訊卡、簡化；線上教室在可進入時出現按鈕 */
-      if (STATE === 'before') { return stL(T('距開課 ', 'Starts in ') + fmtWait(Math.max(16, MIN_TO)), T('開課前 15 分鐘開放進入教室', 'Opens 15 minutes before class')); }
+      /* 20261214 使用者指示：不倒數計時，只說能不能進；未開放時寫出開放的時刻（開課前 15 分鐘，學員當地時間） */
+      if (STATE === 'before') { var od = new Date(info.utc - 15 * 60000 + U.tzOffset * 3600000), oDate = od.getUTCFullYear() + '-' + pad(od.getUTCMonth() + 1) + '-' + pad(od.getUTCDate()), oHm = pad(od.getUTCHours()) + ':' + pad(od.getUTCMinutes());
+        return stL(T('尚未開放進入', 'Not open yet'), T(dLabel(oDate) + ' ' + oHm + ' 開放進入', 'Opens ' + dLabel(oDate) + ' ' + oHm)); }
       if (STATE === 'open') { return stL('<span class="badge badge-ok">' + T('可進入', 'Ready to join') + '</span>', '') + '<button type="button" class="btn btn-primary" id="lrEnter">' + T('開啟 ' + TOOL() + ' 教室', 'Open ' + TOOL() + ' classroom') + '</button>'; }
       return stL(T('本場已結束', 'This session has ended'), '') + '<a class="btn btn-outline" href="' + hooks.feedbackUrl + '">' + T('填寫課後回饋', 'Give class feedback') + '</a>';
     }
@@ -247,8 +273,9 @@
     function render() {
       var local = U.tzOffset !== 8;
       var h = '<div class="cr"><div style="margin-bottom:12px;"><a class="btn btn-outline btn-sm" href="' + hooks.back.href + '" style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M15 18l-6-6 6-6"/></svg>' + hooks.back.label + '</a></div>' +
-        '<div class="card hd c-lng"><div class="kind">' + T('Mandarin Lounge 團體場次', 'Mandarin Lounge group session') + '</div><h1>' + esc(topic()) + '</h1><div class="sub">' + T('30 分鐘・TLI 中心教師帶領口說練習', '30 min · speaking practice led by a TLI teacher') + '・' + (local ? dLabel(info.date) + ' ' + info.time + '–' + end30(info.time) : dLabel(info.tpDate) + ' ' + info.tpTime + '–' + end30(info.tpTime)) + '</div>' + /* 20261203：資訊格移除後，日期時間併入副標（學員當地時間） */
-        (info.badge ? '<div class="badges"><span class="badge badge-info">' + esc(info.badge) + '</span></div>' : '') +
+        '<div class="card hd c-lng"><div class="kind">' + T('Mandarin Lounge 團體場次', 'Mandarin Lounge group session') + '</div><h1>' + esc(topic()) + '</h1>' +
+        /* 20261214 使用者指示：以學生進教室的角度簡化——時間（行事曆已有）、30 分鐘說明、來源標籤、台北時間都拿掉，只留帶領老師；取消預約不放在這頁 */
+        '<div class="sub">' + esc(info.teacher) + T(' 老師', '') + '</div>' +
         '<div class="hd-st">' + statusHtml() + '</div></div>' + /* 20261203 使用者指示：時間／地點／帶領老師資訊格移除；上課狀態併入這張卡 */
         '<div class="demo-state" id="crDemo">' + demoHtml() + '</div>' +
         '<div class="cr-one">' + planHtml() + (SHOW_MINE ? mineHtml() : '') /* 20261203 使用者指示：教室只呈現該場需要的資訊，「我的 Mandarin Lounge 場次」移除（程式保留，SHOW_MINE 改 true 可恢復） */ + prepHtml() + '</div></div>'; /* 20261203 單欄 */

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="../assets/_phase_core.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLI Connect 會員區－班級空間</title>
+<style>
+:root{
+  --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
+  --c-bg:#F5F7FA;--c-border:#E4E7EC;--c-muted:#667085;--c-text:#101828;
+  --radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);--shadow-lg:0 8px 24px rgba(16,24,40,.16);
+  --topbar-h:52px;--bottomnav-h:64px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.55;font-size:15px;-webkit-tap-highlight-color:transparent;}
+a{color:inherit;text-decoration:none;}
+img,svg{display:block;}
+button{font-family:inherit;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.app{min-height:100vh;position:relative;}
+.topbar{position:sticky;top:0;z-index:60;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.topbar-logo-wrap{width:26px;height:22px;overflow:hidden;position:relative;flex:none;}
+.topbar-logo-wrap img{position:absolute;left:0;top:0;height:22px;width:auto;max-width:none;}
+.back-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--c-border);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--c-text);flex:none;cursor:pointer;}
+.back-btn svg{width:16px;height:16px;}
+.topbar-title{font-size:16.5px;font-weight:700;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;align-items:center;gap:6px;position:relative;}
+.mini-select{border:1px solid var(--c-border);border-radius:6px;padding:4px 6px;font-size:11.5px;background:#fff;color:var(--c-muted);font-family:inherit;max-width:96px;}
+.bell-btn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--c-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c-muted);}
+.bell-btn svg{width:16px;height:16px;}
+.bell-btn .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--c-accent);border:1.5px solid #fff;}
+.bell-panel{display:none;position:absolute;right:0;top:40px;width:264px;background:#fff;border:1px solid var(--c-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:6px 0;z-index:90;}
+.bell-panel.open{display:block;}
+.bell-panel h4{margin:0;padding:8px 14px 6px;font-size:12.5px;color:var(--c-muted);font-weight:700;}
+.bell-item{padding:9px 14px;font-size:12.5px;border-top:1px solid var(--c-border);display:flex;gap:8px;}
+.bell-item .b-dot{width:6px;height:6px;border-radius:50%;background:var(--c-accent);margin-top:5px;flex:none;}
+.bell-item p{margin:0;color:var(--c-text);}
+.bell-item span{color:var(--c-muted);font-size:11px;}
+.side-nav{display:none;}
+@media(min-width:1024px){
+  .side-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:310px;background:#fff;border-right:1px solid var(--c-border);padding:18px 12px;z-index:50;}
+  .side-brand{display:flex;align-items:center;padding:0 8px 18px;}
+  .side-brand a{display:flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap;}
+  .side-brand img{height:17px;width:auto;}
+  /* 20261112 TLI × CONNECT 聯名標示 */
+  .side-brand .cobrand-x{font-size:14px;font-weight:300;line-height:1;color:#98A2B3;}
+  .side-brand .cobrand-name{font-size:14px;font-weight:800;letter-spacing:.08em;line-height:1;color:var(--c-primary,#1B4E8C);}
+  .side-identity{padding:0 8px 14px;margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--c-text);border-bottom:1px solid var(--c-border);}
+  .side-link{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--c-muted);margin-bottom:2px;}
+  .side-link svg{width:19px;height:19px;flex:none;}
+  .side-link.active{background:#E6EEF8;color:var(--c-primary);}
+  .side-link:hover:not(.active){background:var(--c-bg);}
+  .app.has-side .topbar{margin-left:310px;}
+  .app.has-side .content{margin-left:310px;}
+}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--c-border);display:flex;height:var(--bottomnav-h);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(16,24,40,.06);}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--c-muted);font-weight:600;min-height:44px;}
+.bottom-nav a svg{width:22px;height:22px;}
+.bottom-nav a.active{color:var(--c-primary);}
+@media(min-width:1024px){.bottom-nav{display:none;}}
+.content{max-width:960px;margin:0 auto;padding:18px 16px calc(var(--bottomnav-h) + 24px);}
+@media(min-width:1024px){.content{padding:26px 32px 40px;}}
+.page-h{font-size:19px;font-weight:700;margin:2px 0 4px;}
+.page-sub{color:var(--c-muted);font-size:13px;margin:0 0 18px;}
+.section-title{font-size:15px;font-weight:700;margin:24px 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.section-title .note{font-size:11.5px;font-weight:400;color:var(--c-muted);}
+.section-title.first{margin-top:4px;}
+.card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;}
+.card + .card{margin-top:12px;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.stack{display:flex;flex-direction:column;gap:10px;}
+.muted{color:var(--c-muted);}
+.small{font-size:12px;}
+.divider{border:none;border-top:1px solid var(--c-border);margin:14px 0;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;min-height:44px;}
+.btn-primary{background:var(--c-primary);color:#fff;}
+.btn-primary:hover{background:var(--c-primary-dark);}
+.btn-accent{background:var(--c-accent);color:#fff;}
+.btn-accent:hover{background:var(--c-accent-dark);}
+.btn-outline{background:#fff;border:1px solid var(--c-border);color:var(--c-text);}
+.btn-outline:hover{background:var(--c-bg);}
+.btn-ghost{background:none;color:var(--c-muted);}
+.btn:disabled{background:var(--c-border)!important;color:#98A2B3!important;cursor:not-allowed;border-color:var(--c-border)!important;}
+.btn-sm{padding:7px 12px;font-size:12.5px;min-height:36px;}
+.btn-block{width:100%;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+.badge-info{background:#E6EEF8;color:var(--c-primary);}
+.badge-warn{background:#FCEBDC;color:var(--c-accent-dark);}
+.badge-ok{background:#E4F5F0;color:#0B6B52;}
+.badge-muted{background:var(--c-border);color:var(--c-muted);}
+.badge-full{background:#FBEAEA;color:#B42318;}
+.progress{height:8px;border-radius:6px;background:var(--c-border);overflow:hidden;}
+.progress > div{height:100%;background:var(--c-primary);border-radius:6px;}
+.progress.warn > div{background:var(--c-accent);}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--c-border);}
+.list-row:first-child{border-top:none;padding-top:0;}
+.list-row .icon-box{width:38px;height:38px;border-radius:9px;background:var(--c-bg);display:flex;align-items:center;justify-content:center;flex:none;color:var(--c-primary);}
+.list-row .icon-box svg{width:18px;height:18px;}
+.list-row .body{flex:1;min-width:0;}
+.list-row .body h4{margin:0;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.list-row .body p{margin:2px 0 0;font-size:12px;color:var(--c-muted);}
+.list-row .trail{flex:none;text-align:right;}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:13px;display:flex;gap:9px;align-items:flex-start;}
+.banner-success{background:#E4F5F0;color:#0B6B52;border:1px solid #BEE6D9;}
+.banner-warn{background:#FCEBDC;color:#9A4A0F;border:1px solid #F5CBA1;}
+.banner-info{background:#E6EEF8;color:var(--c-primary-dark);border:1px solid #C7DAF0;}
+.hidden{display:none!important;}
+.toast{position:fixed;left:50%;bottom:calc(var(--bottomnav-h) + 18px);transform:translateX(-50%);background:#101828;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:120;box-shadow:var(--shadow-lg);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;}
+.toast.hidden{display:none;}
+@media(min-width:1024px){.toast{bottom:24px;}}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.field label{font-size:13px;font-weight:700;}
+.field textarea{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:10px 11px;font-size:14px;font-family:inherit;color:var(--c-text);background:#fff;width:100%;resize:vertical;}
+.star-row{display:inline-flex;gap:2px;vertical-align:middle;}
+.star-static{color:var(--c-border);}
+.star-static svg,.star-static.on svg{width:13px;height:13px;display:block;}
+.star-static.on{color:var(--c-accent);}
+.star-static.on svg{fill:currentColor;}
+.star-pick{display:flex;gap:4px;margin:8px 0;}
+.star-pick button{background:none;border:none;color:var(--c-border);cursor:pointer;padding:0;line-height:1;}
+.star-pick button svg{width:22px;height:22px;display:block;}
+.star-pick button.on{color:var(--c-accent);}
+.star-pick button.on svg{fill:currentColor;}
+.empty-state{text-align:center;padding:28px 16px;color:var(--c-muted);}
+.empty-state h4{color:var(--c-text);font-size:14px;margin:0 0 4px;}
+.empty-state p{font-size:12.5px;margin:0;}
+.empty-state .e-icon{width:34px;height:34px;margin:0 auto 10px;color:var(--c-muted);}
+.demo-note{display:block;margin-top:4px;color:var(--c-muted);}
+.sheet-overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+.sheet-overlay.hidden{display:none;}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0));max-height:88vh;overflow-y:auto;animation:sheetUp .18s ease-out;}
+@keyframes sheetUp{from{transform:translateY(16px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+.sheet-handle{width:36px;height:4px;background:var(--c-border);border-radius:4px;margin:0 auto 14px;}
+.sheet h3{margin:0 0 4px;font-size:16px;}
+@media(min-width:640px){.sheet-overlay{align-items:center;}.sheet{border-radius:16px;}}
+.chip-row-inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.mini-chip{font-size:11px;font-weight:700;color:var(--c-primary);background:#E6EEF8;border-radius:20px;padding:1px 8px;}
+/* ---------- 篩選 chips ---------- */
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;margin-bottom:14px;}
+.chip-row::-webkit-scrollbar{height:0;}
+.chip{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--c-border);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;font-family:inherit;color:var(--c-muted);}
+.chip.selected{border-color:var(--c-primary);background:#E6EEF8;color:var(--c-primary);}
+/* ---------- 我的等級卡 ---------- */
+.cond-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--c-border);flex-wrap:wrap;}
+.cond-row:first-child{border-top:none;padding-top:0;}
+.cond-main{flex:1;min-width:180px;}
+.cond-title{font-size:13.5px;font-weight:700;}
+.cond-status{margin-top:2px;}
+/* ---------- 課堂回饋列 ---------- */
+.record-card{cursor:pointer;}
+.record-card.locate-highlight{outline:2px solid var(--c-primary);outline-offset:2px;}
+.record-card .rc-skills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.record-card .rc-comment{margin:8px 0 0;font-size:12.5px;color:var(--c-text);background:var(--c-bg);border-radius:var(--radius-sm);padding:8px 10px;}
+.record-card .rc-comment.muted-note{color:var(--c-muted);background:none;padding:0;}
+.record-card.no-record{cursor:default;}
+.unread-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c-accent);flex:none;}
+/* ---------- 回饋對話串 ---------- */
+.msg-bubble{border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--c-bg);}
+.msg-bubble.msg-student{background:#E6EEF8;margin-left:22px;}
+.msg-bubble.msg-teacher{margin-right:22px;}
+.msg-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;}
+.msg-head strong{font-size:12.5px;}
+.msg-head span{font-size:11px;color:var(--c-muted);white-space:nowrap;}
+.msg-text{margin:0;font-size:13px;white-space:pre-wrap;}
+.msg-rating{margin-top:6px;font-size:11.5px;color:var(--c-muted);display:flex;align-items:center;gap:4px;}
+.explore-link{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--c-primary);white-space:nowrap;padding:4px 2px;flex:none;}
+.explore-link svg{width:15px;height:15px;flex:none;}
+@media(max-width:639px){.explore-link-text{display:none;}}
+
+/* ---------- 次層切換（segment，跨頁導覽） ---------- */
+.nav-segment{display:flex;gap:4px;border-bottom:1px solid var(--c-border);margin:0 0 16px;overflow-x:auto;}
+.nav-segment-link{padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--c-muted);white-space:nowrap;border-bottom:2px solid transparent;flex:none;}
+.nav-segment-link.active{color:var(--c-primary);border-color:var(--c-primary);}
+.nav-segment-link:hover:not(.active){color:var(--c-text);}
+</style>
+<style>
+/* 20261209 學員端班級空間：看功課、繳交、看批改。使用者指示一階段 B；待確認議題見 docs/04 H 節 */
+.badge-ok{background:#E4F5F0;color:#0B6B52;}.badge-muted{background:var(--c-bg);color:var(--c-muted);border:1px solid var(--c-border);}
+.sp-meta{font-size:12.5px;color:var(--c-muted);line-height:1.7;}
+.hw-card{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:12px;background:#fff;cursor:pointer;}
+.hw-card + .hw-card{margin-top:8px;}.hw-card:hover{border-color:#B9CBE3;}
+.hw-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+.hw-title{font-weight:700;font-size:14.5px;}
+.demo-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#FFF6EE;border:1px dashed #E8792B;border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:12px;font-size:12.5px;color:#B35310;}
+.demo-bar select{border:1px solid var(--c-border);border-radius:6px;padding:5px 8px;font-family:inherit;font-size:12.5px;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.chip.on{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+.ptab{background:none;border:none;border-bottom:2px solid transparent;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--c-muted);cursor:pointer;font-family:inherit;}
+.ptab.active{color:var(--c-primary);border-bottom-color:var(--c-primary);}
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--c-border);margin:0 0 14px;overflow-x:auto;}
+.quote{background:var(--c-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:13.5px;margin:8px 0;white-space:pre-wrap;}
+.fb{background:#E6EEF8;border-radius:var(--radius-sm);padding:10px 12px;font-size:13.5px;margin:8px 0;}
+.fl{font-size:12px;font-weight:700;color:var(--c-muted);margin:12px 0 6px;display:block;}
+.fi{width:100%;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;font-family:inherit;}
+textarea.fi{min-height:96px;resize:vertical;}
+.chip-file{display:inline-flex;align-items:center;gap:4px;background:var(--c-bg);border:1px solid var(--c-border);border-radius:20px;padding:3px 10px;font-size:12px;margin:4px 6px 0 0;}
+.empty{text-align:center;color:var(--c-muted);font-size:13px;padding:26px 8px;}
+.btn-row{display:flex;gap:8px;margin-top:16px;}.btn-row .btn{flex:1;}
+</style>
+</head>
+<body>
+<div class="app has-side">
+  <nav class="side-nav" aria-label="主導覽" data-i18n-aria-label="member.nav.aria">
+    <div class="side-brand"><a href="../公開網站/p01_home.html" aria-label="TLI 官網" data-i18n-aria-label="member.logoAria"><img src="../assets/tli-logo.svg" alt="TLI"><span class="cobrand-x" aria-hidden="true">×</span><span class="cobrand-name">CONNECT</span></a></div>
+    <div class="side-identity">Emma Johnson｜<span data-i18n="member.role.student">學員</span></div>
+    <a class="side-link" href="m01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg><span data-i18n="member.nav.home">首頁</span></a>
+    <a class="side-link" href="m02_booking.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v6M9 17h6"/></svg><span data-i18n="member.nav.booking">預約與報名</span></a>
+    <a class="side-link" href="m03_schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="member.nav.schedule">課表</span></a>
+    <a class="side-link active" href="m22_class_space.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-en="Class Space">班級空間</span></a>
+    <a class="side-link" href="m08_self_paced.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span data-i18n="member.nav.learning">我的課程</span></a>
+    <a class="side-link" href="m18_learning_dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning Dashboard">學習儀表板</span></a>
+    <a class="side-link" href="m20_transcripts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span data-en="Transcripts">成績單</span></a>
+    <a class="side-link" href="m19_certificates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg><span data-en="Certificates">證書</span></a>
+    <a class="side-link" href="m04_course_detail.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg><span data-i18n="member.nav.myPlan">我的學習計劃</span></a>
+    <a class="side-link" href="m07_profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span data-i18n="member.nav.me">我的</span></a>
+    <a class="side-link" href="../公開網站/p01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="member.nav.backToSite">回官網</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="TLI 官網" data-i18n-aria-label="member.logoAria"><img src="../assets/tli-logo.svg" alt="TLI"></a>
+      <div class="topbar-title" data-en="Class Space">班級空間</div>
+    </div>
+    <div class="topbar-actions">
+      <a class="explore-link" href="../公開網站/p02_courses.html" aria-label="探索課程" title="探索課程" data-i18n-aria-label="member.explore" data-i18n-title="member.explore">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span class="explore-link-text" data-i18n="member.explore">探索課程</span>
+      </a>
+      <button class="bell-btn" onclick="toggleBell()" aria-label="通知" data-i18n-aria-label="member.notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="bell-panel" id="bellPanel">
+        <h4 data-i18n="member.notifications">通知</h4>
+        <div class="bell-item"><span class="b-dot"></span><div><p>老師派了新功課</p><span>今天 09:20</span></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <p class="page-h" data-en="Class Space">班級空間</p>
+    <p class="page-sub" data-en="Homework and exams from your teacher, for each class you are in.">老師在你所屬班級派的功課與考試。</p>
+
+    <div class="demo-bar"><b>示意</b><label for="stuSel">切換學生：</label><select id="stuSel" onchange="switchStu(this.value)"></select><span id="tbcStu"></span></div>
+    <div class="chips" id="clsChips"></div>
+    <div class="ptabs"><button type="button" class="ptab active" id="pt_hw" onclick="setTab('hw')">功課</button><button type="button" class="ptab" id="pt_exam" onclick="setTab('exam')">考試</button></div>
+    <div id="body"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="m01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg><span data-i18n="member.nav.home">首頁</span></a>
+    <a href="m02_booking.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v6M9 17h6"/></svg><span data-i18n="member.nav.booking">預約與報名</span></a>
+    <a href="m03_schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="member.nav.schedule">課表</span></a>
+    <a href="m22_class_space.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-en="Class">班級</span></a>
+    <a href="m08_self_paced.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span data-i18n="member.nav.learning">我的課程</span></a>
+    <a href="m07_profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span data-i18n="member.nav.me">我的</span></a>
+  </nav>
+</div>
+
+<div class="sheet-overlay hidden" id="sheetOv" onclick="if(event.target===this) closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast hidden" id="toast">已完成</div>
+
+<script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_i18n_dict.js"></script>
+<script src="../assets/_i18n_dict_member.js"></script>
+<script src="_project_learning.js"></script>
+<script src="../assets/_i18n.js"></script>
+<script src="../assets/_class_space.js"></script>
+<script>
+var CS = TLI_CS, tt = CS.T, esc = CS.esc;
+function $(i){ return document.getElementById(i); }
+function toggleBell(){ var b=$('bellPanel'); if(b) b.classList.toggle('open'); }
+var toastTimer=null;
+function showToast(msg){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.add('hidden');},2600); }
+function closeSheet(){ $('sheetOv').classList.add('hidden'); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
+
+var Q = new URLSearchParams(location.search);
+var stu = Q.get('stu') || Q.get('sid') || 'pr12', cid = null, tab = 'hw';
+/* 示意用：已開通的專案合作學生（未開通者不能登入，不列） */
+var DEMO = []; CS.CLASSES.forEach(function(c){ c.members.forEach(function(m){ if((TLI_PL.rosterById(m)||{}).status==='已啟用') DEMO.push(m); }); });
+
+function init(){
+  $('stuSel').innerHTML = DEMO.map(function(s){ return '<option value="'+s+'"'+(s===stu?' selected':'')+'>'+esc(CS.name(s))+'</option>'; }).join('');
+  $('tbcStu').innerHTML = CS.tbc('H3');
+  var si = document.querySelector('.side-identity'); if(si) si.innerHTML = esc(CS.name(stu))+'｜<span>'+tt('學員','Student')+'</span>';
+  var cl = CS.classesOfStudent(stu); cid = cl.length ? cl[0].id : null;
+  render();
+}
+function switchStu(s){ stu = s; var cl = CS.classesOfStudent(stu); cid = cl.length ? cl[0].id : null; var si = document.querySelector('.side-identity'); if(si) si.innerHTML = esc(CS.name(stu))+'｜<span>'+tt('學員','Student')+'</span>'; render(); }
+function setCls(id){ cid = id; render(); }
+function setTab(t){ tab = t; render(); }
+function myHw(){ return CS.hwOf(cid).filter(function(h){ return h.to.indexOf(stu)>=0; }); }
+function stOf(h){ return CS.subGet(h.id, stu) || {st:'none'}; }
+
+function render(){
+  var cl = CS.classesOfStudent(stu);
+  $('clsChips').innerHTML = cl.map(function(c){ return '<button type="button" class="chip'+(c.id===cid?' on':'')+'" onclick="setCls(\''+c.id+'\')">'+esc(c.name)+'</button>'; }).join('');
+  $('pt_hw').className = 'ptab'+(tab==='hw'?' active':''); $('pt_exam').className = 'ptab'+(tab==='exam'?' active':'');
+  if(!cid){ $('body').innerHTML = '<div class="card empty">'+tt('你還沒有加入任何班級。','You are not in any class yet.')+'</div>'; return; }
+  var c = CS.classById(cid), h = '';
+  if(c.type==='project') h += '<div class="demo-bar" style="border-style:solid;">'+tt('專案班是否提供派功課與批改，尚待確認。','Whether project classes get homework and grading is not decided.')+' '+CS.tbc('H2')+'</div>';
+  if(tab==='hw'){
+    var list = myHw(), order = {returned:0, none:1, submitted:2, graded:3};
+    list.sort(function(a,b){ var d = order[stOf(a).st]-order[stOf(b).st]; return d || (a.due<b.due?-1:1); });
+    h += list.length ? list.map(function(x){ var s = stOf(x), over = x.due < CS.TODAY && (s.st==='none'||s.st==='returned');
+      return '<div class="hw-card" onclick="openHw(\''+x.id+'\')"><div class="hw-top"><div><div class="hw-title">'+esc(x.title)+'</div><div class="sp-meta">'+tt('期限 ','Due ')+CS.md(x.due)+(over?' <span class="badge badge-muted">'+tt('已過期限','Past due')+'</span>':'')+'</div></div>'+
+        '<span class="badge '+(s.st==='none'?'badge-warn':s.st==='returned'?'badge-warn':s.st==='submitted'?'badge-info':'badge-ok')+'">'+(s.st==='none'?tt('待繳交','To do'):s.st==='returned'?tt('老師要你重交','Please redo'):s.st==='submitted'?tt('已繳交，等老師批改','Submitted'):tt('已批改','Graded')+' '+s.score+tt(' 分',' pts'))+'</span></div></div>'; }).join('')
+      : '<div class="card empty">'+tt('老師還沒有派功課。','No homework yet.')+'</div>';
+  } else {
+    var ex = CS.examOf(cid).filter(function(e){ return e.to.indexOf(stu)>=0; });
+    h += '<div class="demo-bar" style="border-style:solid;">'+tt('考試的作答仍在「線上測驗」。','Take exams in Online Quizzes.')+' '+CS.tbc('H6')+'</div>';
+    h += ex.length ? ex.map(function(e){ return '<div class="hw-card" style="cursor:default;"><div class="hw-top"><div><div class="hw-title">'+esc(e.title)+'</div><div class="sp-meta">'+(e.src==='stage'?tt('階段考（非強制參加）','Stage exam (optional)'):tt('線上測驗','Online quiz'))+'・'+tt('期限 ','Due ')+CS.md(e.due)+'</div></div><a class="btn btn-outline btn-sm" href="m11_quiz.html">'+tt('前往作答','Go')+'</a></div></div>'; }).join('')
+      : '<div class="card empty">'+tt('老師還沒有派考試。','No exams yet.')+'</div>';
+  }
+  $('body').innerHTML = h;
+}
+
+var tmpFiles = [];
+function openHw(hid){
+  var x = CS.hwById(hid), s = stOf(x), canEdit = (s.st==='none'||s.st==='returned');
+  tmpFiles = [];
+  var up = x.up.length ? x.up.map(function(u){return u==='audio'?tt('音檔','Audio'):tt('圖檔','Image');}).join('、') : tt('不需上傳，用文字回覆即可','No upload, reply in text');
+  var h = '<div class="sheet-handle"></div><h3>'+esc(x.title)+'</h3><div class="sp-meta">'+tt('期限 ','Due ')+CS.md(x.due)+'・'+tt('可上傳：','Upload: ')+up+'</div>'+(x.desc?'<div class="quote">'+esc(x.desc)+'</div>':'');
+  if(s.st==='returned') h += '<div class="fb"><b>'+tt('老師退回：','Returned: ')+'</b>'+esc(s.comment||'')+'</div>';
+  if(s.st==='graded') h += '<div class="fb"><b>'+tt('分數 ','Score ')+s.score+'</b><br>'+esc(s.comment||'')+'</div>';
+  if(s.st==='submitted' || s.st==='graded'){
+    h += '<span class="fl">'+tt('你繳交的內容','Your submission')+'（'+esc(s.at||'')+'）</span>'+(s.text?'<div class="quote">'+esc(s.text)+'</div>':'')+(s.files&&s.files.length?'<div>'+s.files.map(function(f){return '<span class="chip-file">'+esc(f)+'</span>';}).join('')+'</div>':'');
+    h += '<div class="btn-row"><button type="button" class="btn btn-outline" onclick="closeSheet()">'+tt('關閉','Close')+'</button></div>';
+  }
+  if(canEdit){
+    h += '<span class="fl">'+tt('文字回覆','Text reply')+'</span><textarea class="fi" id="mText" placeholder="'+tt('寫下你的作業內容','Write your answer')+'"></textarea>';
+    if(x.up.length){
+      h += '<span class="fl">'+tt('上傳檔案','Upload')+' '+CS.tbc('H7')+'</span><div id="mFiles"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">'+
+        '<label class="btn btn-outline btn-sm" style="cursor:pointer;">'+tt('選擇檔案','Choose file')+'<input type="file" style="display:none;" accept="'+(x.up.indexOf('audio')>=0?'audio/*,':'')+(x.up.indexOf('image')>=0?'image/*':'')+'" onchange="pickFile(this)"></label>'+
+        (x.up.indexOf('audio')>=0?'<button type="button" class="btn btn-outline btn-sm" onclick="fakeRec()">'+tt('錄音（示意）','Record (demo)')+'</button>':'')+'</div>';
+    }
+    h += '<div class="btn-row"><button type="button" class="btn btn-outline" onclick="closeSheet()">'+tt('取消','Cancel')+'</button><button type="button" class="btn btn-primary" onclick="doSubmit(\''+hid+'\')">'+(s.st==='returned'?tt('重新繳交','Resubmit'):tt('繳交','Submit'))+'</button></div>';
+  }
+  $('sheet').innerHTML = h; $('sheetOv').classList.remove('hidden');
+}
+function showFiles(){ var m = $('mFiles'); if(m) m.innerHTML = tmpFiles.map(function(f){ return '<span class="chip-file">'+esc(f)+'</span>'; }).join(''); }
+function pickFile(inp){ for(var k=0;k<inp.files.length;k++) tmpFiles.push(inp.files[k].name); showFiles(); }
+function fakeRec(){ tmpFiles.push('錄音_'+(tmpFiles.length+1)+'.m4a'); showFiles(); }
+function doSubmit(hid){
+  var x = CS.hwById(hid), txt = $('mText').value.trim();
+  if(!txt && !tmpFiles.length){ showToast(tt('請寫文字回覆或上傳檔案','Add a text reply or a file')); return; }
+  CS.submit(hid, stu, {text:txt, files:tmpFiles.slice()});
+  closeSheet(); showToast(tt('已繳交，老師會收到提示','Submitted — your teacher is notified')+'（'+tt('站內提示','in-app')+'）'); render();
+}
+init();
+</script>
+<script src="../assets/_phase_map.js"></script>
+<script src="../assets/_phase_switch.js"></script>
+</body>
+</html>

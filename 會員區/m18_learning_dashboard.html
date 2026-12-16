@@ -129,7 +129,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .progress>div{height:100%;background:var(--c-primary);border-radius:6px;}
 .progress.ok>div{background:var(--c-secondary);}
 .progress.warn>div{background:var(--c-accent);}
-.two-col{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start;}
+.two-col{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;}
 @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
 .two-col .card+.card{margin-top:0;}
 .card h3.ct{margin:0 0 12px;font-size:15px;}
@@ -197,8 +197,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .lock-box{display:flex;gap:10px;align-items:flex-start;background:var(--c-bg);border-radius:8px;padding:14px;font-size:13px;color:var(--c-muted);}
 .lock-box svg{flex:none;margin-top:2px;}
 .pr-h{font-size:15px;margin:16px 0 8px;}
+/* 20261215 使用者指示：專案合作學員儀表板改為總結（完課進度＋接下來／Lounge＋教師評語）；細節版面保留給列印 */
+.sum-card{margin-bottom:12px;}
+.sum-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.sum-hd h3{margin:0;font-size:15.5px;}.sum-hd span{font-size:12px;color:var(--c-muted);}
+.cp-row{padding:12px 0;border-top:1px solid #F2F4F7;}.cp-row:first-of-type{border-top:none;}
+.cp-l{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;}
+.cp-k{font-weight:700;display:flex;align-items:center;gap:7px;}.cp-k i.ic{display:inline-flex;align-items:center;justify-content:center;}.cp-k i{font-style:normal;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#EEF2F6;color:#344054;font-size:11.5px;font-weight:700;}
+.cp-v{font-weight:700;white-space:nowrap;}.cp-v small{font-size:12.5px;color:var(--c-muted);font-weight:500;}
+.cp-bar{position:relative;margin:8px 0 6px;}.cp-tgt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--c-accent);border-radius:1px;}
+.cp-n{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--c-muted);}.cp-n a{color:var(--c-primary);font-weight:700;text-decoration:none;white-space:nowrap;}
+.qk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.qk a{position:relative;display:block;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;padding:9px 11px;font-size:12px;color:var(--c-muted);text-decoration:none;min-width:0;}
+.qk a:hover{border-color:var(--c-primary);}.qk a::after{content:"›";position:absolute;right:10px;top:8px;color:var(--c-primary);font-weight:700;}
+.qk .qv{display:block;color:var(--c-text);font-size:16px;font-weight:700;margin:2px 0 1px;}.qk .qv small{font-size:11.5px;color:var(--c-muted);font-weight:500;margin-left:2px;}
+.qk-b .qv{font-size:20px;margin:4px 0 0;}.qk-b .qv small{font-size:12.5px;margin-left:0;}.qk-b .qv .na{font-size:14px;color:var(--c-muted);}.qk-b{margin-top:4px;}.qk-b .cp-k{color:var(--c-text);font-size:14px;}.qk-b .qv{margin-top:8px!important;}.qk-b .cp-bar{margin:6px 0 6px;}.qk-b .progress{height:6px;}
+.qk .qs{display:block;}.qk .qs.o{color:#B54708;font-weight:700;}.qk em{display:block;font-style:normal;font-size:11px;color:#98A2B3;}
+.sum-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.sum-two .card{padding:14px 16px;margin:0!important;}.sum-two .sl{font-size:12px;color:var(--c-muted);font-weight:700;}
+.sum-two .sv{font-size:15px;font-weight:700;margin:4px 0 8px;}.sum-two .sv.big{font-size:24px;}.sum-two .sv small{font-size:12.5px;color:var(--c-muted);font-weight:500;margin-left:3px;}
+.sum-two .sc{font-size:12px;color:var(--c-muted);margin:-4px 0 8px;}.sum-two a.lk{color:var(--c-primary);font-weight:700;font-size:12.5px;text-decoration:none;}
+.sum-demo{display:flex;justify-content:flex-end;margin:-4px 0 10px;font-size:12px;color:var(--c-muted);}
+/* 20261215 使用者指示：A／B／C 字母改成小圖示（出席＝日曆打勾、影片＝播放、測驗＝試卷打勾，同 Lounge 對話框） */
+/* 20261215：出席與學習三項水平排列 */
+.cp-cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;}
+.cp-cols .cp-row{border-top:none;border-left:1px solid #EAECF0;padding:4px 18px 2px;display:flex;flex-direction:column;}
+.cp-cols .cp-row:first-child{border-left:none;padding-left:0;}.cp-cols .cp-row:last-child{padding-right:0;}
+.cp-cols .cp-l{flex-direction:column;align-items:flex-start;gap:6px;}.cp-cols .cp-v{font-size:22px;}.cp-cols .cp-v small{font-size:13px;}
+.cp-cols .cp-n{margin-top:auto;}
+@media (max-width:760px){.cp-cols{grid-template-columns:1fr;}.cp-cols .cp-row{border-left:none;border-top:1px solid #F2F4F7;padding:12px 0;}.cp-cols .cp-row:first-child{border-top:none;}.cp-cols .cp-l{flex-direction:row;align-items:center;}.cp-cols .cp-v{font-size:14px;}.cp-cols .cp-v small{font-size:12.5px;}}
+@media (max-width:560px){.sum-two{grid-template-columns:1fr;}.qk{gap:6px;}.qk a{padding:8px 9px;}.qk-b{grid-template-columns:1fr;}.qk-b a{padding:10px 12px;}}
+/* 20261216 學員看完整學習報告（儀表板內切換成報告頁，左側選單保留） */
+body.rpt-mode main.content > :not(#rptView){display:none!important;}
+.ct-row{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px;}
+.card .ct-row h3.ct{margin:0;}
+.rpt-go{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.rpt-go .btn[disabled]{opacity:.5;cursor:not-allowed;}
+.rv-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;}
+.rv-back{font-size:13px;font-weight:700;color:var(--c-primary);}
+.rv-head{margin-bottom:14px;}
+@media (max-width:560px){.rpt-go{width:100%;}.rpt-go .btn{width:100%;justify-content:center;}}
 .print-only{display:none;}
 @media print{
+  .rv-top{display:none!important;}
+  .rpv .sec,.rpv .ov{box-shadow:none;break-inside:avoid;}
   .tab-pane.off{display:block!important;}
   .dash-tabs,.demo-sw{display:none!important;}
   .out-grid{grid-template-columns:1fr 1fr;}
@@ -261,6 +303,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     </div>
 
     <!-- 學習成果（上）：狀態、出席與完課、測驗成績。列印固定版面：出席與完課 → 測驗成績 → 影音課程進度 → Mandarin Lounge → 教師評語（使用者 2026-11-25 選「分頁＋列印固定版面」） -->
+    <!-- 20261215 使用者指示：專案合作學員螢幕上只看總結（sumPane＋教師評語 outBottom）；outTop／progPane 螢幕隱藏、列印照舊輸出完整固定版面 -->
+    <div class="no-print hidden" id="sumPane"></div>
     <div class="tab-pane" data-pane="out" id="outTop"></div>
 
     <div class="tab-pane" data-pane="prog" id="progPane">
@@ -280,18 +324,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
         </div>
         <div id="unitList"></div>
       </div>
-      <div>
-        <div class="card" id="loungeCard"></div>
-        <div class="card" style="margin-top:12px;">
-          <h3 class="ct" data-en="Recent activity">最近學習</h3>
-          <div id="recentList"></div>
-        </div>
-      </div>
+      <!-- 20261214 BugSmash #110／#111（Carol「整項刪除」）：右欄「最近學習」與「Mandarin Lounge」卡整塊移除；Lounge 本週剩餘仍在上方 KPI。#32 一併解決 -->
     </div>
     </div>
 
     <!-- 學習成果（下）：教師評語與下一階段建議（期末報告發布後才顯示；20261130 起老師送出即發布，無須 TLI 審核） -->
     <div class="tab-pane" data-pane="out" id="outBottom"></div>
+
+    <!-- 20261216 使用者指示：學生儀表板加按鈕看自己的學習報告，畫面同教師端該學生的個人報告（內容由 _report_view.js 產生，與 t14 同一份） -->
+    <div class="hidden" id="rptView"></div>
 
     <div class="sheet-overlay hidden" id="cancelOverlay" onclick="if(event.target===this)closeCancel()">
       <div class="sheet">
@@ -324,6 +365,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script src="../assets/_i18n_dict_de.js"></script>
 <script src="_project_learning.js"></script>
 <script src="_learning_report.js"></script>
+<script src="_report_view.js"></script>
 <script src="../assets/_i18n.js"></script>
 <script>
 var PL = TLI_PL, T = PL.T, U = PL.me();
@@ -343,6 +385,8 @@ var P = PL.progress(U.rid, SEL), LG = PL.lounge(U.rid, U.perWeek);
 var PROJ = U.mode==='project';
 var TAB = PROJ && PL.qs('tab')==='out' ? 'out' : 'prog';
 var DEMO = PROJ && PL.qs('demo')==='final';
+var VIEW = PROJ && PL.qs('view')==='report' ? 'report' : ''; /* 20261216 完整學習報告頁（只有報告發布後才進得去） */
+var RV = window.TLI_RPTV;
 var RPT = window.TLI_RPT;
 var NEXT = null;
 
@@ -360,9 +404,12 @@ function render(){
   $('courseSel').innerHTML = PL.COURSES.map(function(c){ return '<option value="'+c.id+'"'+(c.id===SEL?' selected':'')+'>'+PL.esc(PL.courseName(c.id))+'</option>'; }).join('');
   $('continueBtn').setAttribute('href','m08_self_paced.html?course='+encodeURIComponent(SEL));
   /* 抬頭 */
+  $('dashSub').classList.toggle('hidden', PROJ); /* 20261215 使用者指示：專案合作學員拿掉副標 */
+  $('btnCsv').classList.toggle('hidden', PROJ); /* 20261215 使用者指示：拿掉下載報告（CSV），只留列印／PDF */
+  $('btnPrint').className = 'btn btn-sm '+(PROJ ? 'btn-outline' : 'btn-primary');
   $('dashSub').textContent = U.mode==='project'
     ? T('依你的班級統計，資料每次學習後更新。','Based on your class. Updated after every study session.')
-    : T('你的自學課程與會話練習概況。','Your self-paced course and speaking practice at a glance.');
+    : T('你的影音課程與會話練習概況。','Your video course and speaking practice at a glance.');
   var ctx = [];
   ctx.push('<span>'+T('學員：','Student: ')+'<b>'+PL.esc(U.name)+'</b></span>');
   if(U.mode==='project'){
@@ -371,6 +418,7 @@ function render(){
     ctx.push('<span>'+T('班級老師：','Class teacher: ')+'<b>'+PL.esc(U.teacherName)+'</b></span>');
   }
   ctx.push('<span>'+T('課程：','Course: ')+'<b>'+PL.esc(PL.courseName(SEL))+'</b></span>');
+  if(PROJ){ var c0 = PL.classById(U.classId); ctx = ['<span>'+T('班級 ','Class ')+'<b>'+PL.esc(U.className)+'</b></span>', '<span>'+T('老師 ','Teacher ')+'<b>'+PL.esc(U.teacherName)+'</b></span>'].concat(c0 ? ['<span>'+slash(c0.from)+' – '+slash(c0.to)+'</span>'] : []); } /* 20261215 使用者指示：只留班級、老師、上課期間 */
   $('ctxLine').innerHTML = ctx.join('');
   $('printHead').innerHTML = '<b>TLI Connect '+T('學習報告','Learning Report')+'</b>　'+PL.esc(U.name)+'　'+T('資料截止 ','Data as of ')+slash(DEMO ? RPT.DEMO_TODAY : PL.today);
   $('prHProg').textContent = PROJ ? T('影音課程與 Mandarin Lounge','Video course & Mandarin Lounge') : '';
@@ -380,7 +428,7 @@ function render(){
   var lgPct = LG.quota ? Math.round(LG.used/LG.quota*100) : 0;
   $('kpiGrid').innerHTML =
     '<div class="kpi"><div class="k-label">'+T('自學完成率','Course completion')+'</div><div class="k-val">'+P.pct+'<small>%</small></div><div class="progress'+barCls(P.pct)+'"><div style="width:'+P.pct+'%"></div></div></div>'+
-    '<div class="kpi"><div class="k-label">'+T('最後學習','Last study')+'</div><div class="k-val">'+(P.last ? PL.mdLabel(P.last.date)+'<small> '+P.last.time+'</small>' : '—')+'</div><div class="k-sub">'+(P.last ? '' : T('尚無學習紀錄','No study yet'))+'</div></div>'+
+    '<div class="kpi"><div class="k-label">'+T('最後學習時間','Last study time')+'</div><div class="k-val">'+(P.last ? PL.mdLabel(P.last.date)+'<small> '+P.last.time+'</small>' : '—')+'</div><div class="k-sub">'+(P.last ? '' : T('尚無學習紀錄','No study yet'))+'</div></div>'+
     '<div class="kpi"><div class="k-label">'+T('已完成項目','Items completed')+'</div><div class="k-val">'+P.done+'<small>／'+P.total+'</small></div><div class="k-sub">'+T('共 '+P.chapters.length+' 個單元・'+nSec()+' 節',{en:P.chapters.length+' units · '+nSec()+' sections',ja:'全'+P.chapters.length+'単元・'+nSec()+'節'})+'</div></div>'+
     '<div class="kpi"><div class="k-label">'+T('Mandarin Lounge 本週剩餘','Mandarin Lounge left this week')+'</div><div class="k-val">'+LG.remaining+'<small>／'+LG.quota+' '+T('次','sessions')+'</small></div><div class="progress'+(LG.remaining===0?' warn':' ok')+'"><div style="width:'+lgPct+'%"></div></div></div>';
 
@@ -388,31 +436,16 @@ function render(){
   /* 點章可展開各節完成數；預設展開進行中的章 */
   $('unitList').innerHTML = P.units.map(function(u,i){
     var open = OPEN[u.id]!=null ? OPEN[u.id] : (u.done>0 && u.pct<100);
-    var secs = u.sections.map(function(sx){ var fin = sx.done>=sx.total; return '<div class="u-sec"><span>'+sx.no+'　'+PL.esc(T(sx.zh,sx.en))+'</span><span class="'+(fin?'ok':'')+'">'+(fin?T('已完成','Done'):sx.done+'／'+sx.total)+'</span></div>'; }).join('');
-    return '<div class="unit-row'+(open?' open':'')+'"><div class="unit-top tog" onclick="toggleCh(\''+u.id+'\',this)"><span class="u-n"><span class="u-car">▸</span>'+PL.chapterLabel(i)+'　'+PL.esc(T(u.zh,u.en))+'</span>'+statusBadge(u)+'</div>'+
+    var secs = u.sections.map(function(sx){ var fin = sx.done>=sx.total; return '<div class="u-sec"><span>'+PL.esc(T(sx.zh,sx.en))+'</span><span class="'+(fin?'ok':'')+'">'+(fin?T('已完成','Done'):sx.done+'／'+sx.total)+'</span></div>'; }).join('');
+    return '<div class="unit-row'+(open?' open':'')+'"><div class="unit-top tog" onclick="toggleCh(\''+u.id+'\',this)"><span class="u-n"><span class="u-car">▸</span>'+PL.esc(T(u.zh,u.en))+'</span>' /* 20261216 方案 A：直接顯示章名 */+statusBadge(u)+'</div>'+
       '<div class="progress'+chBarCls(u.pct)+'"><div style="width:'+u.pct+'%"></div></div>'+
       '<div class="unit-meta"><span>'+T('已完成 ','Done ')+u.done+'／'+u.total+T(' 個項目・'+u.sections.length+' 節',{en:' items · '+u.sections.length+' sections',ja:' 項目・'+u.sections.length+'節'})+'</span><span>'+u.pct+'%</span></div><div class="u-secs">'+secs+'</div></div>';
   }).join('');
 
-  /* 最近學習 */
-  $('recentList').innerHTML = P.recent.length ? P.recent.map(function(r){
-    return '<div class="list-row"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg></div>'+
-      '<div class="body"><h4>'+r.sec+'　'+PL.esc(T(r.secZh,r.secEn))+'・'+PL.typeName(r.type)+'</h4><p>'+PL.mdLabel(r.date)+' '+PL.wd(r.date)+'</p></div></div>';
-  }).join('') : '<div class="empty-box">'+T('還沒有學習紀錄。','No study activity yet.')+'</div>';
-
-  /* Lounge */
-  var h = '<h3 class="ct">Mandarin Lounge</h3>'+
-    '<div class="flex-between" style="margin-bottom:6px;"><span class="small muted">'+T('本週已預約／額度','Booked this week / quota')+'</span><b>'+LG.used+'／'+LG.quota+'</b></div>'+
-    '<div class="progress'+(LG.remaining===0?' warn':' ok')+'"><div style="width:'+lgPct+'%"></div></div>'+
-    '<div class="small muted" style="margin-top:8px;">'+T('累計參加／預約 ','Total joined or booked ')+LG.term+T(' 場',' sessions')+'</div>';
-  if(LG.remaining===0){ h += '<div class="banner banner-warn" style="margin:12px 0 0;">'+T('本週額度已用完，下週才能再預約。','Your weekly quota is used up. You can book again next week.')+'</div>'; }
-  if(NEXT){
-    h += '<div class="lg-next"><b>'+T('下一場','Next session')+'</b>'+PL.mdLabel(NEXT.date)+' '+PL.wd(NEXT.date)+' '+NEXT.time+'・'+typeLbl(NEXT.type)+'・'+PL.toolName(NEXT.tool)+'<br>'+PL.esc(NEXT.teacher)+(NEXT.topic?'・'+PL.esc(T(NEXT.topic,NEXT.topicEn)):'')+'</div>';
-  }
-  h += '<div class="lg-actions"><a class="btn btn-primary btn-sm" href="m14_chat_booking.html">'+T('預約 Lounge','Book Lounge')+'</a>'+
-       (NEXT && PL.cancellable(NEXT) ? '<button type="button" class="btn btn-outline btn-sm" onclick="openCancel()">'+T('取消這場','Cancel this session')+'</button>' : '')+'</div>';
-  $('loungeCard').innerHTML = h;
+  /* 20261214 #110／#111：「最近學習」「Mandarin Lounge」卡已移除 */
+  renderSum();
   renderOut();
+  renderRpt();
 }
 /* ================= 學習成果（20261125，專案合作學員） =================
    使用者 2026-11-25 指示：學生儀表板新增資訊，來源參考教師端「學習報告（個人）」；學生可看：出席與完課、測驗成績、教師評語＋下一階段建議
@@ -423,13 +456,15 @@ function slash(d){ return String(d).replace(/-/g,'/'); }
 function pct(x){ return x==null ? '—' : (Math.round(x*10)/10)+'%'; }
 function hrsTxt(x){ return (Math.round(x*10)/10)+''; }
 function renderTabs(){
-  $('dashTabs').classList.toggle('hidden', !PROJ);
+  /* 20261215 使用者指示：拿掉「學習進度／學習成果」分頁，專案合作學員螢幕上顯示 sumPane＋outBottom，其餘面板只在列印時出現（.tab-pane.off 列印仍顯示） */
+  $('dashTabs').classList.add('hidden'); $('sumPane').classList.toggle('hidden', !PROJ);
+  if(PROJ){ document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.toggle('off', p.id!=='outBottom'); }); return; }
   document.querySelectorAll('.dash-tab').forEach(function(b){ var on = b.getAttribute('data-tab')===TAB; b.classList.toggle('active', on); b.setAttribute('aria-selected', on?'true':'false'); });
   document.querySelectorAll('.tab-pane').forEach(function(p){ var k = p.getAttribute('data-pane'); p.classList.toggle('off', PROJ ? k!==TAB : k!=='prog'); });
 }
 function syncUrl(){
   var q = []; if(PL.qs('sid')) q.push('sid='+encodeURIComponent(PL.qs('sid'))); if(PL.qs('course')) q.push('course='+encodeURIComponent(PL.qs('course')));
-  if(TAB==='out') q.push('tab=out'); if(DEMO) q.push('demo=final');
+  if(TAB==='out') q.push('tab=out'); if(DEMO) q.push('demo=final'); if(VIEW) q.push('view=report');
   history.replaceState(null, '', location.pathname+(q.length?'?'+q.join('&'):''));
 }
 document.querySelectorAll('.dash-tab').forEach(function(b){ b.addEventListener('click', function(){ TAB = b.getAttribute('data-tab'); syncUrl(); renderTabs(); }); });
@@ -465,17 +500,81 @@ function critBox(d){
     RPT.CRIT.filter(function(c){ return c.show; }).map(function(c){ var ok = d ? c.ok(d) : null;
       return '<div class="crit-row"><span class="ck '+(d?(ok?'ck-ok':'ck-no'):'')+'">'+(d?(ok?'✓':'✗'):c.k)+'</span><span>'+(d?c.k+'. ':'')+PL.esc(T(c.zh,c.en))+(c.inc?'':' <span class="badge badge-muted">'+T('僅顯示，不納入完課','Shown only')+'</span>')+'</span></div>'; }).join('')+'</div>';
 }
+/* ================= 總結（20261215 使用者指示，專案合作學員） =================
+   完課進度依完課標準 A 出席／B 影片／C 測驗（RPT.CRIT，課程設定 show＝false 的項目不顯示；需求分析 L262）。
+   C 測驗：上半是計入完課的（單元考平均、期初與期末階段考），下面三格是單元考／課次考／階段考的平均與份數，連到線上測驗對應頁籤。
+   期初、期末屬於階段考（使用者 2026-12-14 口述）：階段考＝期初、階段測驗 1、2、期末（RPT.TEST_KEYS）。
+   單元考、課次考的資料同線上測驗頁（PL.classUnitQuiz／unitQuizState，名稱含「課次」者為課次考）；課次考不計入完課是推論（完課標準 C 只寫單元測驗與期初、期末），待確認。
+   影片完成率＝學員所有影音課程已完成項目 ÷ 項目總數（推論，待確認是否只算影片）。報告發布後（原型示範）出席、影片、單元考改用報告數字。 */
+var NEED_ATT = 54, NEED_VID = 90, NEED_QZ = 70; /* 同 RPT.CRIT 完課標準 A／B／C 的門檻（示意） */
+function avgOf(a){ return a.length ? Math.round(a.reduce(function(s,x){ return s+x; },0)/a.length) : null; }
+function quizStats(){
+  var r = {unit:{n:0,done:0,sc:[]}, quiz:{n:0,done:0,sc:[]}};
+  for(var n=1; n<=(PL.CLASS_N||20); n++){
+    var q = PL.classUnitQuiz(n); if(!q) continue;
+    var k = /課次/.test(q.name) ? 'quiz' : 'unit', st = PL.unitQuizState(U.rid, n) || {done:false};
+    r[k].n++; if(st.done){ r[k].done++; r[k].sc.push(st.score); }
+  }
+  r.unit.avg = avgOf(r.unit.sc); r.quiz.avg = avgOf(r.quiz.sc);
+  return r;
+}
+function cpBar(p, tgt){ p = Math.max(0, Math.min(100, p||0)); return '<div class="cp-bar"><div class="progress'+(tgt!=null && p>=tgt ? ' ok' : '')+'"><div style="width:'+p+'%"></div></div>'+(tgt!=null && tgt<100 ? '<span class="cp-tgt" style="left:'+tgt+'%" title="'+T('達標線','Target')+'"></span>' : '')+'</div>'; }
+function renderSum(){
+  if(!PROJ){ $('sumPane').innerHTML = ''; return; }
+  var O = outData(), d = O.pub, crit = {}; RPT.CRIT.forEach(function(c){ crit[c.k] = c; });
+  var rows = '';
+  /* A 出席 */
+  if(crit.A && crit.A.show){
+    var hrs = d ? d.att : (O.att ? O.att.hrs : null), A = O.att;
+    rows += '<div class="cp-row"><div class="cp-l"><span class="cp-k"><i class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></i>'+T('出席時數','Attendance')+'</span><span class="cp-v">'+(hrs==null?'—':hrsTxt(hrs))+' <small>／ '+NEED_ATT+' '+T('小時','h')+'</small></span></div>'+
+      cpBar(hrs==null ? 0 : Math.round(hrs/NEED_ATT*100), null)+
+      '<div class="cp-n"><span>'+(d ? T('出席率 ','Attendance rate ')+pct(RPT.attRate(d))
+        : (A ? T('已上 '+A.held+'／'+A.total+' 堂・出席率 '+pct(A.rate)+'・請假 '+A.c.L+'・缺席 '+A.c.A, 'Held '+A.held+'/'+A.total+' · Rate '+pct(A.rate)+' · Leave '+A.c.L+' · Absent '+A.c.A) : ''))+'</span></div></div>';
+  }
+  /* B 影片 */
+  if(crit.B && crit.B.show){
+    var vd = 0, vt = 0, vl = null; PL.COURSES.forEach(function(C){ var Pc = PL.progress(U.rid, C.id); vd += Pc.done; vt += Pc.total; if(Pc.last && (!vl || (Pc.last.date+' '+Pc.last.time) > (vl.date+' '+vl.time))) vl = Pc.last; });
+    /* 20261215 使用者指示（BugSmash #31「改為最後學習時間」）：影音學習這一列加「最後學習」時間（所有影音課程中最近一次）；標題「影片完成率」改「影音學習完成率」 */
+    var vp = d && d.vid!=null ? d.vid : (vt ? Math.round(vd/vt*100) : 0);
+    rows += '<div class="cp-row"><div class="cp-l"><span class="cp-k"><i class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></i>'+T('影音學習完成率','Video learning completion')+'</span><span class="cp-v">'+vp+'% <small>／ '+NEED_VID+'%</small></span></div>'+
+      cpBar(vp, NEED_VID)+'<div class="cp-n"><span>'+[d ? '' : T('已完成 '+vd+'／'+vt+' 個項目','Done '+vd+'/'+vt+' items'), vl ? T('最後學習 ','Last studied ')+PL.mdLabel(vl.date)+' '+vl.time : ''].filter(Boolean).join('・')+'</span><a href="m08_self_paced.html">'+T('影音學習 ›','Video learning ›')+'</a></div></div>';
+  }
+  /* 20261215 使用者指示：Mandarin Lounge 併到出席、影片同一張卡（不計入完課，完課標準只有 A／B／C） */
+  rows += '<div class="cp-row"><div class="cp-l"><span class="cp-k"><i class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></i>'+'Mandarin Lounge</span><span class="cp-v">'+LG.remaining+' <small>／ '+LG.quota+' '+T('次','sessions')+'</small></span></div>'+cpBar(LG.quota ? Math.round(LG.remaining/LG.quota*100) : 0, null)+
+    '<div class="cp-n"><span>'+T('本週剩餘・不計入完課','Left this week · not counted for completion')+'</span><a href="m14_chat_booking.html">'+T('去預約 ›','Book a session ›')+'</a></div></div>';
+  var rowsC = '';
+  /* C 測驗 */
+  if(crit.C && crit.C.show){
+    var Q = quizStats(), ua = d && d.quiz!=null ? d.quiz : Q.unit.avg;
+    var sk = RPT.TEST_KEYS, taken = sk.filter(function(k){ return O.tests[k]!=null; }), nx = sk.filter(function(k){ return O.tdate[k] > O.now; })[0];
+    var sa = avgOf(taken.map(function(k){ return O.tests[k]; }));
+    /* 20261215 使用者指示：拿掉上方「單元考平均」整條進度與期初、期末說明，改成三種考試各自一條平均分數進度條（橘線＝達標門檻）。
+       門檻：單元考 70＝完課標準 C；課次考 60、階段考 70＝線上測驗頁的達標門檻（m11 示範設定）。沒有成績時寫「尚無成績」。 */
+    function qkCell(tab, zh, en, avg, tgt, cnt){ return '<a href="m11_quiz.html?tab='+tab+'"><span class="cp-k"><i class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 13l2 2 4-4"/></svg></i>'+T(zh+'平均',en+' avg')+'</span><span class="qv">'+(avg==null ? '<span class="na">'+T('尚無成績','No score yet')+'</span>' : avg)+' <small>／ '+tgt+' '+T('分','pts')+'</small></span>'+cpBar(avg, tgt) /* 20261215 使用者指示：達標門檻寫在／右邊，同上方出席與學習 */+'<span class="qs">'+cnt+'</span></a>'; }
+    var uc = d && d.qc!=null ? [d.qc, d.qcT] : [Q.unit.done, Q.unit.n];
+    rowsC += '<div class="qk qk-b">'+
+      qkCell('unit','單元考','Unit tests', ua, NEED_QZ, T('已考 '+uc[0]+'／'+uc[1]+' 份','Taken '+uc[0]+'/'+uc[1]))+
+      qkCell('quiz','課次考','Lesson tests', Q.quiz.avg, 60, T('已考 '+Q.quiz.done+'／'+Q.quiz.n+' 份','Taken '+Q.quiz.done+'/'+Q.quiz.n))+
+      qkCell('stage','階段考','Stage exams', sa, 70, T('已考 '+taken.length+'／'+sk.length+' 份','Taken '+taken.length+'/'+sk.length))+
+      '</div>';
+  }
+  var h = '<div class="sum-demo">'+'<span class="demo-sw">'+T('原型示範：','Prototype demo: ')+'<span class="seg"><button type="button" data-demo="0" class="'+(DEMO?'':'on')+'">'+T('報告發布前（03/15）','Before report (03/15)')+'</button><button type="button" data-demo="1" class="'+(DEMO?'on':'')+'">'+T('報告發布後（06/08）','After report (06/08)')+'</button></span></span></div>';
+  /* 20261215 使用者指示：拿掉「接下來」；出席、影片、Lounge 一張卡，測驗一張卡（A／B／C 為完課標準） */
+  h += '<div class="card sum-card"><div class="sum-hd"><h3>'+T('出席與學習','Attendance & study')+'</h3><span>'+(d ? (RPT.done(d) ? T('期末判定：已完課','Final result: completed') : T('期末判定：未完課','Final result: not completed')) : T('灰色小字表示，依課程設定的完課標準','Grey figures show the completion criteria set for the course') /* 20261215 使用者指示改文字 */)+'</span></div><div class="cp-cols">'+rows+'</div></div>'; /* 20261215 使用者指示：出席與學習三項改水平排列（手機直排） */
+  if(rowsC) h += '<div class="card sum-card"><div class="sum-hd"><h3>'+T('測驗','Tests')+'</h3></div>'+rowsC+'</div>';
+  $('sumPane').innerHTML = h;
+}
 function lockIco(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>'; }
 
 function renderOut(){
   if(!PROJ){ $('outTop').innerHTML = ''; $('outBottom').innerHTML = ''; return; }
   var O = outData(), c = O.c, d = O.pub, cur = O.cur;
   /* 抬頭：班級課程資訊＋原型示範切換 */
-  var h = '<div class="out-head"><span>'+T('班級課程：','Class course: ')+'<b>'+PL.esc(RPT.COURSE_NAME())+'</b>・'+slash(c.from)+' – '+slash(c.to)+'・'+T('應上 '+RPT.HOURS+' 小時','Scheduled '+RPT.HOURS+' h')+'・'+T('課程目標參照 CEFR ','Target CEFR ')+RPT.TARGET+'</span>'+
+  var h = '<div class="out-head"><span>'+T('學期班：','Semester class: ') /* 20261215 使用者指示：「班級課程」改稱「學期班」 */+'<b>'+PL.esc(RPT.COURSE_NAME())+'</b>・'+slash(c.from)+' – '+slash(c.to)+'・'+T('應上 '+RPT.HOURS+' 小時','Scheduled '+RPT.HOURS+' h')+'・'+T('課程目標參照 CEFR ','Target CEFR ')+RPT.TARGET+'</span>'+
     '<span class="demo-sw no-print">'+T('原型示範：','Prototype demo: ')+'<span class="seg"><button type="button" data-demo="0" class="'+(DEMO?'':'on')+'">'+T('報告發布前（03/15）','Before report (03/15)')+'</button><button type="button" data-demo="1" class="'+(DEMO?'on':'')+'">'+T('報告發布後（06/08）','After report (06/08)')+'</button></span></span></div>';
   if(d){
     h += '<div class="banner banner-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div>'+
-      T('期末學習成果報告已發布（v'+d.ver+'・'+slash(d.updated)+'）。以下出席、測驗與評語以發布的報告為準。','Your end-of-term report has been published (v'+d.ver+' · '+slash(d.updated)+'). Figures below follow the published report.')+'</div></div>';
+      T('期末學習成果報告已於 '+slash(d.pubAt||d.updated)+' 發布（v'+d.ver+'）。以下出席、測驗與評語以發布的報告為準。','Your end-of-term report was published on '+slash(d.pubAt||d.updated)+' (v'+d.ver+'). Figures below follow the published report.')+'</div></div>';
   } else {
     h += '<div class="banner banner-info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div>'+
       (DEMO ? T('你的期末學習成果報告老師還在填寫中，發布後會顯示教師評語與下一階段建議。','Your teacher is still preparing your end-of-term report. Teacher comments will appear once it is published.')
@@ -488,8 +587,9 @@ function renderOut(){
       '<div>'+T('出席率','Attendance')+'<b>'+pct(RPT.attRate(d))+'</b></div><div>'+T('完課狀態','Completion')+'<b>'+(RPT.done(d)?'<span class="badge badge-ok">'+T('完成','Completed')+'</span>':'<span class="badge badge-danger">'+T('未完成','Not completed')+'</span>')+'</b></div></div>'+critBox(d);
   } else if(O.att){
     var A = O.att, need = 54, gp = Math.min(100, Math.round(A.hrs/need*100));
-    a1 += '<div class="kv4"><div>'+T('已上堂數','Sessions held')+'<b>'+A.held+'<small>／'+A.total+' '+T('堂','')+'</small></b></div><div>'+T('出席時數','Attended')+'<b>'+hrsTxt(A.hrs)+'<small>／'+hrsTxt(A.sched)+' '+T('小時','h')+'</small></b></div>'+
-      '<div>'+T('出席率','Attendance')+'<b>'+pct(A.rate)+'</b></div><div>'+T('請假／缺席','Leave / absent')+'<b>'+A.c.L+'<small>／</small>'+A.c.A+'<small>'+T('次','')+'</small></b></div></div>'+
+    a1 += '<div class="kv4"><div>'+T('已上課堂數','Sessions held')+'<b>'+A.held+'<small>／'+A.total+' '+T('堂','')+'</small></b></div><div>'+T('出席時數','Attended')+'<b>'+hrsTxt(A.hrs)+'<small>／'+hrsTxt(A.sched)+' '+T('小時','h')+'</small></b></div>'+
+      /* 20261214 使用者指示（BugSmash #33）：由上到下依因果排列：已上課堂數 → 出席時數 → 請假 → 出席率 */
+      '<div>'+T('請假／缺席','Leave / absent')+'<b>'+A.c.L+'<small>／</small>'+A.c.A+'<small>'+T('次','')+'</small></b></div><div>'+T('出席率','Attendance')+'<b>'+pct(A.rate)+'</b></div></div>'+
       '<div class="goal"><div class="flex-between"><span>'+T('完課標準 A：出席 '+need+' 小時','Criterion A: '+need+' hours attended')+'</span><b style="color:var(--c-text)">'+hrsTxt(A.hrs)+'／'+need+'</b></div><div class="progress'+(gp>=100?' ok':'')+'"><div style="width:'+gp+'%"></div></div></div>'+critBox(null);
   }
   a1 += '<p class="o-note">'+T('出席率＝出席 ÷ 已點名堂數；實體課出席與線上自主學習（影音課程）分開統計。','Attendance = present ÷ sessions with roll call. In-class attendance and online self-study are counted separately.')+(d?'':T('出席依老師點名（示意資料）。',' Based on the teacher\'s roll call (sample data).'))+'</p></div>';
@@ -504,19 +604,41 @@ function renderOut(){
     '<p class="o-note">'+T('測驗日期為示意。課程目標參照 CEFR '+RPT.TARGET+'，不代表已取得正式認證；課程內測驗與語言檢定（TOCFL 等）分開呈現，不直接換算。','Test dates are samples. The course targets CEFR '+RPT.TARGET+'; this is not a formal certification. Course tests and standardized exams (e.g. TOCFL) are reported separately.')+'</p></div>';
   $('outTop').innerHTML = h + '<div class="out-grid">'+a1+a2+'</div>';
   /* 3 教師評語與下一階段建議 */
-  var b = '<div class="card"><h3 class="ct">'+T('教師評語與下一階段建議','Teacher comments & next step')+'</h3>';
+  /* 20261216 使用者指示：評語卡片右上加「查看完整學習報告」；報告發布前顯示但不能按，並提示發布後可查看 */
+  var b = '<div class="card"><div class="ct-row"><h3 class="ct">'+T('教師評語與下一階段建議','Teacher comments & next step')+'</h3>'+
+    '<div class="rpt-go no-print">'+(d ? '' : '<span class="small muted">'+T('老師發布期末報告後可查看','Available after your teacher publishes the end-of-term report')+'</span>')+
+    '<button type="button" class="btn btn-sm '+(d ? 'btn-primary' : 'btn-outline')+'" id="btnRpt"'+(d ? '' : ' disabled aria-disabled="true"')+'>'+T('查看完整學習報告','View full learning report')+'</button></div></div>';
   if(d){
+    /* 20261216 使用者指示：學員端也顯示老師發布報告的日期（螢幕上看得到，不只列印版） */
+    b += '<div class="small muted" style="margin:-6px 0 12px;">'+T(U.teacherName+' 老師・'+slash(d.pubAt||d.updated)+' 發布', 'Published by '+U.teacherName+' on '+slash(d.pubAt||d.updated))+'</div>';
     var str = d.str.map(function(i){ return '<span class="tag">'+PL.esc(T(RPT.STR_P[i][0],RPT.STR_P[i][1]))+'</span>'; }).concat(d.strOther?['<span class="tag">'+PL.esc(d.strOther)+'</span>']:[]).join('');
     var imp = d.imp.map(function(i){ return '<span class="tag imp">'+PL.esc(T(RPT.IMP_P[i][0],RPT.IMP_P[i][1]))+'</span>'; }).concat(d.impOther?['<span class="tag imp">'+PL.esc(d.impOther)+'</span>']:[]).join('');
     b += '<div class="out-grid" style="margin:0;"><div><div class="sub-h first">'+T('學習優勢','Strengths')+'</div><div class="tag-list">'+(str||'<span class="muted small">—</span>')+'</div>'+(d.note?'<div class="cm-txt">'+PL.esc(d.note)+'</div>':'')+'</div>'+
       '<div><div class="sub-h first">'+T('改善方向','Areas to improve')+'</div><div class="tag-list">'+(imp||'<span class="muted small">—</span>')+'</div>'+(d.advice?'<div class="cm-txt"><b>'+T('具體學習建議：','Suggestion: ')+'</b>'+PL.esc(d.advice)+'</div>':'')+'</div></div>'+
       '<div class="sub-h">'+T('下一階段學習建議','Next step')+'</div><div class="cm-txt" style="margin-top:0;">'+(d.next?'<b>'+T('建議課程：','Suggested course: ')+'</b>'+PL.esc(d.next):'<span class="muted">—</span>')+'</div>'+
-      '<p class="o-note">'+T('填報：'+U.teacherName+' 老師。下一階段建議為系統建議經老師確認，不作正式能力證明。','Prepared by '+U.teacherName+'. The next-step suggestion is confirmed by the teacher and is not a formal certificate.')+'</p>';
+      '<p class="o-note">'+T('下一階段建議為系統建議經老師確認，不作正式能力證明。','The next-step suggestion is confirmed by the teacher and is not a formal certificate.')+'</p>';
   } else {
     b += '<div class="lock-box">'+lockIco()+'<div>'+T('老師送出期末學習成果報告後，這裡會顯示老師的評語（學習優勢、改善方向、具體建議）與下一階段建議課程。','After your teacher submits your end-of-term report, your teacher\'s comments (strengths, areas to improve, suggestions) and the suggested next course will appear here.')+'</div></div>';
   }
   $('outBottom').innerHTML = b + '</div>';
+  if(d) $('btnRpt').onclick = function(){ VIEW = 'report'; syncUrl(); render(); window.scrollTo(0,0); };
   document.querySelectorAll('.demo-sw button').forEach(function(x){ x.onclick = function(){ DEMO = x.getAttribute('data-demo')==='1'; syncUrl(); render(); }; });
+}
+/* 完整學習報告（20261216）：內容同教師端 t14 個人報告（總覽＋01–10、圖表、教師評語、填報人、發布日期），
+   不含教師專用部分（報告狀態標籤、鎖定說明、報告模板顯示設定、個人報告列表）。只顯示已發布的報告。 */
+function renderRpt(){
+  var O = PROJ ? outData() : null, d = O && O.pub, on = VIEW==='report' && !!d;
+  document.body.classList.toggle('rpt-mode', on); $('rptView').classList.toggle('hidden', !on);
+  if(!on){ $('rptView').innerHTML = ''; return; }
+  RV.css();
+  var r = PL.rosterById(U.rid) || {name:U.name};
+  $('rptView').innerHTML = '<div class="rv-top"><a href="#" class="rv-back" id="rvBack">‹ '+T('返回學習儀表板','Back to dashboard')+'</a>'+
+    '<button type="button" class="btn btn-outline btn-sm" id="rvPdf"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/></svg>'+T('下載 PDF','Download PDF')+'</button></div>'+
+    '<div class="rv-head"><div class="page-h">'+T('個別學員學習成果報告','Student learning progress report')+'</div>'+
+    '<div class="ctx-line"><span><b>'+PL.esc(r.name)+'</b></span><span>'+T(U.teacherName+' 老師・'+slash(d.pubAt||d.updated)+' 發布','Published by '+U.teacherName+' on '+slash(d.pubAt||d.updated))+'</span></div></div>'+
+    '<div class="rpv">'+RV.body(d, r, O.c, {teacher:false, teacherName:U.teacherName})+'</div>';
+  $('rvBack').onclick = function(e){ e.preventDefault(); VIEW = ''; syncUrl(); render(); window.scrollTo(0,0); };
+  $('rvPdf').onclick = function(){ document.querySelectorAll('#rptView details.skill').forEach(function(x){ x.open = true; }); var t0 = document.title; document.title = r.name+'_'+T('個別學員學習成果報告','Student learning report'); window.print(); document.title = t0; };
 }
 function openCancel(){ if(!NEXT) return; $('cancelDetail').textContent = PL.mdLabel(NEXT.date)+' '+NEXT.time+'・'+typeLbl(NEXT.type)+'　'+T('取消後當週額度會退回。','Your quota is returned after cancelling.'); $('cancelOverlay').classList.remove('hidden'); }
 function closeCancel(){ $('cancelOverlay').classList.add('hidden'); }
@@ -530,10 +652,10 @@ $('btnCsv').addEventListener('click', function(){
     [T('自學完成率','Completion'),P.pct+'%'],[T('已完成項目','Items done'),P.done+'/'+P.total],
     [T('Mandarin Lounge 本週已用','Lounge used this week'),LG.used+'/'+LG.quota],[T('Mandarin Lounge 累計場次','Lounge total'),LG.term],[],
     [T('單元','Unit'),T('已完成項目','Done'),T('項目數','Items'),T('完成率','Rate')]);
-  P.units.forEach(function(u,i){ rows.push([PL.chapterLabel(i)+' '+T(u.zh,u.en),u.done,u.total,u.pct+'%']); });
+  P.units.forEach(function(u,i){ rows.push([T(u.zh,u.en),u.done,u.total,u.pct+'%']); });
   if(PROJ){ var O = outData(); rows.push([]);
-    if(O.pub){ rows.push([T('出席時數','Attended hours'),O.pub.att+'/'+RPT.HOURS],[T('出席率','Attendance'),pct(RPT.attRate(O.pub))],[T('完課狀態','Completion'),RPT.done(O.pub)?T('完成','Completed'):T('未完成','Not completed')]); }
-    else if(O.att){ rows.push([T('已上堂數','Sessions held'),O.att.held+'/'+O.att.total],[T('出席時數','Attended hours'),O.att.hrs+'/'+O.att.sched],[T('出席率','Attendance'),pct(O.att.rate)],[T('請假／缺席','Leave / absent'),O.att.c.L+'/'+O.att.c.A]); }
+    if(O.pub){ rows.push([T('報告發布日期','Report published'),slash(O.pub.pubAt||O.pub.updated)],[T('出席時數','Attended hours'),O.pub.att+'/'+RPT.HOURS],[T('出席率','Attendance'),pct(RPT.attRate(O.pub))],[T('完課狀態','Completion'),RPT.done(O.pub)?T('完成','Completed'):T('未完成','Not completed')]); }
+    else if(O.att){ rows.push([T('已上課堂數','Sessions held'),O.att.held+'/'+O.att.total],[T('出席時數','Attended hours'),O.att.hrs+'/'+O.att.sched],[T('請假／缺席','Leave / absent'),O.att.c.L+'/'+O.att.c.A],[T('出席率','Attendance'),pct(O.att.rate)]); }
     rows.push([],[T('測驗','Test'),T('成績','Score'),T('日期','Date')]);
     RPT.TEST_KEYS.forEach(function(k){ var v = O.tests[k]; rows.push([RPT.testName(k), v==null ? (O.tdate[k]>O.now ? T('尚未施測','Upcoming') : T('未施測','Not taken')) : v+'/100', slash(O.tdate[k])]); });
     if(O.pub){ var d = O.pub; rows.push([],[T('學習優勢','Strengths'),d.str.map(function(i){ return T(RPT.STR_P[i][0],RPT.STR_P[i][1]); }).concat(d.strOther?[d.strOther]:[]).join('、')],

@@ -5,7 +5,8 @@
   function toast(m){ var t=$('toast'); if(!t) return; t.textContent=m; t.classList.remove('hidden'); clearTimeout(g._tt); g._tt=setTimeout(function(){ t.classList.add('hidden'); },2400); }
   function quota(){ return PL.quotaCfg().perWeek; }
   function classStatus(c){ return PL.today < c.from ? 'pending' : (PL.today > c.to ? 'done' : 'ongoing'); }
-  function statusLbl(s){ return s==='ongoing' ? T('上課中','Ongoing') : (s==='pending' ? T('尚未開課','Not started') : T('已結束','Ended')); }
+  /* 20261214 使用者指示（BugSmash #86）：「上課中」「尚未開課」統一改「進行中」「尚未開始」，適用不同學習模式的合作班級 */
+  function statusLbl(s){ return s==='ongoing' ? T('進行中','Ongoing') : (s==='pending' ? T('尚未開始','Not started') : T('已結束','Ended')); }
   function myClasses(){ return ME.classes; }
   /* cid：自學課程 id（20261111 多門課程時由 t09 課程下拉傳入；未傳＝第一門課，t08／t10 沿用） */
   function rows(classIds, cid){
@@ -18,8 +19,10 @@
     });
     return out;
   }
-  function stLbl(s){ return s==='已啟用' ? T('已開通','Active') : (s==='已寄開通信' ? T('已寄開通信','Invite sent') : T('未寄送','Not sent')); }
-  function stBadge(s){ return s==='已啟用' ? 'badge-ok' : (s==='已寄開通信' ? 'badge-info' : 'badge-muted'); }
+  /* 20261216 使用者指示：開通狀態顯示改為 尚未開通／已寄開通信／已過期／連結已作廢／已開通（同 docs/12 6.1；資料值不變）。r＝名單資料，用來判斷連結是否過期 */
+  function stExpired(s, r){ return s==='已寄開通信' && r && r.expiresAt && r.expiresAt < PL.today; }
+  function stLbl(s, r){ return s==='已啟用' ? T('已開通','Activated') : (stExpired(s, r) ? T('已過期','Expired') : (s==='已寄開通信' ? T('已寄開通信','Invite sent') : (s==='連結已作廢' ? T('連結已作廢','Link revoked') : T('尚未開通','Not activated')))); }
+  function stBadge(s, r){ return s==='已啟用' ? 'badge-ok' : (stExpired(s, r) || s==='連結已作廢' ? 'badge-warn' : (s==='已寄開通信' ? 'badge-info' : 'badge-muted')); }
   function lastTxt(p){ return p.last ? PL.mdLabel(p.last.date)+' '+p.last.time : '－'; }
   function flagBadge(f){ return f==='behind' ? '<span class="badge badge-warn">'+T('需關心','Needs follow-up')+'</span>' : (f==='inactive' ? '<span class="badge badge-muted">'+T('尚未開通','Not activated')+'</span>' : ''); }
   function bar(p){ return '<div class="skill-bar-track"><div class="skill-bar-fill'+(p<25?' warn':'')+'" style="width:'+p+'%"></div></div>'; }
@@ -34,13 +37,13 @@
       PL.COURSES.map(function(x){ return '<option value="'+x.id+'"'+(x.id===cid?' selected':'')+'>'+PL.esc(PL.courseName(x.id))+'</option>'; }).join('')+'</select></div>' : '';
     var hist = PL.seedHistory(rid).concat(PL.myBookings(rid).filter(function(b){ return b.status==='booked'; }));
     var h = '<button type="button" class="dw-x" onclick="TC.closeDrawer()" aria-label="'+T('關閉','Close')+'">×</button>' +
-      '<div class="flex-between" style="align-items:flex-start;padding-right:36px;"><div><h3 style="margin:0;font-size:17px;">'+PL.esc(r.name)+'</h3><div class="small muted">'+PL.esc(r.email)+'</div><div class="small muted">'+PL.esc(c.name)+'</div></div><span class="badge '+stBadge(r.status)+'">'+stLbl(r.status)+'</span></div>'+
+      '<div class="flex-between" style="align-items:flex-start;padding-right:36px;"><div><h3 style="margin:0;font-size:17px;">'+PL.esc(r.name)+'</h3><div class="small muted">'+PL.esc(r.email)+'</div><div class="small muted">'+PL.esc(c.name)+'</div></div><span class="badge '+stBadge(r.status, r)+'">'+stLbl(r.status, r)+'</span></div>'+
       crsSel+
-      '<div class="kgrid"><div><span>'+T('完成率','Completion')+'</span><b>'+p.pct+'%</b></div><div><span>'+T('最後學習','Last study')+'</span><b>'+lastTxt(p)+'</b></div><div><span>'+T('Lounge 本週','Lounge this week')+'</span><b>'+lg.used+'／'+lg.quota+'</b></div></div>'+
+      '<div class="kgrid"><div><span>'+T('影音課程完成率','Video-course completion')+'</span><b>'+p.pct+'%</b></div><div><span>'+T('最後學習','Last study')+'</span><b>'+lastTxt(p)+'</b></div><div><span>'+T('Lounge 本週','Lounge this week')+'</span><b>'+lg.used+'／'+lg.quota+'</b></div></div>'+
       '<h4 class="dh">'+T('各章進度','Progress by lesson')+(crsSel ? '' : '<span class="small muted" style="font-weight:400">｜'+PL.esc(PL.courseName(p.cid))+'</span>')+'</h4>'+
-      p.units.map(function(u,i){ return '<div class="urow"><span>'+PL.chapterLabel(i)+' '+PL.esc(T(u.zh,u.en))+'</span><span class="small muted">'+u.done+'／'+u.total+T(' 項',' items')+'</span></div>'+bar(u.pct); }).join('')+
+      p.units.map(function(u,i){ return '<div class="urow"><span>'+PL.esc(T(u.zh,u.en))+'</span><span class="small muted">'+u.done+'／'+u.total+T(' 項',' items')+'</span></div>'+bar(u.pct); }).join('')+
       '<h4 class="dh">'+T('最近學習','Recent activity')+'</h4>'+
-      (p.recent.length ? p.recent.map(function(x){ return '<div class="recent-row"><span class="rr-date">'+PL.mdLabel(x.date)+'</span><span class="rr-unit">'+x.sec+' '+PL.esc(T(x.secZh,x.secEn))+'・'+PL.typeName(x.type)+'</span></div>'; }).join('') : '<div class="small muted">'+T('尚無學習紀錄。','No study activity yet.')+'</div>')+
+      (p.recent.length ? p.recent.map(function(x){ return '<div class="recent-row"><span class="rr-date">'+PL.mdLabel(x.date)+'</span><span class="rr-unit">'+PL.esc(T(x.secZh,x.secEn))+'・'+PL.typeName(x.type)+'</span></div>'; }).join('') : '<div class="small muted">'+T('尚無學習紀錄。','No study activity yet.')+'</div>')+
       '<h4 class="dh">Mandarin Lounge（'+T('累計 ','total ')+lg.term+T(' 場',' sessions')+'）</h4>'+
       (hist.length ? hist.map(function(b){ return '<div class="recent-row"><span class="rr-date">'+PL.mdLabel(b.date)+'</span><span class="rr-unit">'+(b.type==='group'?T('團體','Group'):T('一對一','1-on-1'))+'・'+PL.esc(b.teacher)+'</span><span class="rr-attend">'+(b.status==='done'?T('已完成','Done'):T('已預約','Booked'))+'</span></div>'; }).join('') : '<div class="small muted">'+T('本月尚未使用。','Not used this month.')+'</div>')+
       '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" id="dwClose">'+T('關閉','Close')+'</button></div>'; /* 20261130 使用者指示：移除「匯出個人報告」，個人報告改用「學習報告 › 個人報告」（t14） */
@@ -50,8 +53,8 @@
   }
   function closeDrawer(){ $('drawerOv').classList.add('hidden'); }
   function exportRows(list, name){
-    var rr = [[T('班級','Class'),T('姓名','Name'),'Email',T('帳號狀態','Account'),T('完成率','Completion'),T('已完成項目','Items done'),T('最後學習','Last study'),T('Lounge 本週已用','Lounge used this week'),T('Lounge 額度','Quota'),T('Lounge 累計','Lounge total')]];
-    list.forEach(function(x){ rr.push([x.cls.name,x.r.name,x.r.email,stLbl(x.r.status),x.p.pct+'%',x.p.done+'/'+x.p.total,lastTxt(x.p),x.lg.used,x.lg.quota,x.lg.term]); });
+    var rr = [[T('班級','Class'),T('姓名','Name'),'Email',T('帳號狀態','Account'),T('影音課程完成率','Video-course completion'),T('已完成項目','Items done'),T('最後學習','Last study'),T('Lounge 本週已用','Lounge used this week'),T('Lounge 額度','Quota'),T('Lounge 累計','Lounge total')]];
+    list.forEach(function(x){ rr.push([x.cls.name,x.r.name,x.r.email,stLbl(x.r.status, x.r),x.p.pct+'%',x.p.done+'/'+x.p.total,lastTxt(x.p),x.lg.used,x.lg.quota,x.lg.term]); });
     PL.download(name+'_'+PL.today+'.csv', PL.csv(rr)); toast(T('報告已下載','Report downloaded'));
   }
   function sortRows(a, key){
@@ -59,10 +62,11 @@
     return a.sort(k[key]||k.name);
   }
   /* 學生列（t08 / t10 共用）：點整列開抽屜 */
-  function rowHtml(x, showClass){
+  /* 20261215 使用者同意（BugSmash #84）：t10 學員名單不放完成率（完成率只在 t09），noPct=true 時不輸出該欄 */
+  function rowHtml(x, showClass, noPct){
     return '<div class="srow" onclick="TC.openStudent(\''+x.r.id+'\')"><div class="s-name"><b>'+PL.esc(x.r.name)+'</b> '+flagBadge(x.flag)+'<div class="small muted">'+(showClass?PL.esc(x.cls.name)+'・':'')+PL.esc(x.r.email)+'</div></div>'+
-      '<div class="s-st"><span class="badge '+stBadge(x.r.status)+'">'+stLbl(x.r.status)+'</span></div>'+
-      '<div class="s-pct"><span class="lab">'+T('完成率','Completion')+'</span><b>'+x.p.pct+'%</b>'+bar(x.p.pct)+'</div>'+
+      '<div class="s-st"><span class="badge '+stBadge(x.r.status, x.r)+'">'+stLbl(x.r.status, x.r)+'</span></div>'+
+      (noPct ? '' : '<div class="s-pct"><span class="lab">'+T('影音課程完成率','Video-course completion')+'</span><b>'+x.p.pct+'%</b>'+bar(x.p.pct)+'</div>')+
       '<div class="s-last"><span class="lab">'+T('最後學習','Last study')+'</span><b>'+lastTxt(x.p)+'</b></div>'+
       '<div class="s-lg"><span class="lab">Lounge</span><b>'+x.lg.used+'／'+x.lg.quota+'</b></div></div>';
   }

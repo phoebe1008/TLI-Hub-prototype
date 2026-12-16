@@ -43,7 +43,7 @@ font-size:14px;font-family:inherit;color:var(--g900);background:#fff;}
 input:focus,select:focus{outline:2px solid #BFD3EC;border-color:var(--navy);}
 input[readonly]{background:var(--g50);color:var(--g500);}
 .phone{display:flex;gap:8px;max-width:420px;}
-.phone select{width:120px;flex-shrink:0;}
+.phone select,.phone #phoneCode{width:120px;flex-shrink:0;}
 .phone input{flex:1;min-width:0;}
 .chip{display:inline-block;background:#E7EEF8;color:var(--navy);border-radius:10px;padding:3px 10px;font-size:12.5px;font-weight:600;margin-top:6px;}
 .hint{font-size:12px;color:var(--g500);line-height:1.6;margin-top:5px;}
@@ -92,9 +92,9 @@ overflow:hidden;cursor:pointer;background:#fff;color:#C5CBD4;font-size:40px;}
         <div class="hint" data-i18n="a00p.roleHint">角色由「帳號管理」指派，無法在此修改。</div></div></div>
       <div class="fr"><label data-i18n="a00p.phone">電話</label>
         <div class="phone">
-          <select id="phoneCode" aria-label="區碼">
-            <option value="">—</option><option>+886</option><option>+86</option><option>+852</option><option>+1</option><option>+81</option><option>+60</option><option>+84</option><option>+82</option>
-          </select>
+          <!-- 20261214 使用者指示（BugSmash #8）：區碼不再鎖死在下拉選單，可挑常用區碼，也可直接輸入其他國碼（例 +65） -->
+          <input type="text" id="phoneCode" list="phoneCodeList" aria-label="區碼" placeholder="+886" inputmode="tel" maxlength="5">
+          <datalist id="phoneCodeList"><option value="+886"><option value="+86"><option value="+852"><option value="+1"><option value="+81"><option value="+60"><option value="+84"><option value="+82"><option value="+65"><option value="+61"><option value="+44"></datalist>
           <input type="text" id="phone"></div></div>
       <div class="fr"><label for="email" data-i18n="a00p.email">信箱</label>
         <div><input type="text" id="email"></div></div>
@@ -179,7 +179,8 @@ Object.assign(TLI_I18N_DICT.en, {
   function roleLabel(){ $('roleChip').textContent = t(data.role, ROLE_EN[data.role]); }
 
   var campuses = (window.TLI_MASTERS && TLI_MASTERS.campuses || []).filter(function(c){ return c.enabled; });
-  $('campus').innerHTML = campuses.map(function(c){ return '<option value="'+c.name+'">'+c.name+'</option>'; }).join('');
+  /* 20261214 使用者指示（BugSmash #9）：所屬分校加「總部」選項（總部人員不屬於任何校區） */
+  $('campus').innerHTML = ['<option value="總部">'+(window.TLI_I18N ? TLI_I18N.t('總部','Headquarters') : '總部')+'</option>'].concat(campuses.map(function(c){ return '<option value="'+c.name+'">'+c.name+'</option>'; })).join('');
 
   ['loginId','name','studentName','phoneCode','phone','email','wechat','line','whatsapp','campus'].forEach(function(id){ $(id).value = data[id]; });
   roleLabel();

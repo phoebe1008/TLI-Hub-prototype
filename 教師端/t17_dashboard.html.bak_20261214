@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="../assets/_phase_core.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLI Hub 教師端－儀表板</title>
+<style>
+:root{
+  --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
+  --c-bg:#F5F7FA;--c-border:#E4E7EC;--c-muted:#667085;--c-text:#101828;
+  --radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);--shadow-lg:0 8px 24px rgba(16,24,40,.16);
+  --topbar-h:52px;--bottomnav-h:64px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.55;font-size:15px;-webkit-tap-highlight-color:transparent;}
+a{color:inherit;text-decoration:none;}
+img,svg{display:block;}
+button{font-family:inherit;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.app{min-height:100vh;position:relative;}
+.topbar{position:sticky;top:0;z-index:60;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.topbar-logo-wrap{width:26px;height:22px;overflow:hidden;position:relative;flex:none;}
+.topbar-logo-wrap img{position:absolute;left:0;top:0;height:22px;width:auto;max-width:none;}
+.topbar-title{font-size:16.5px;font-weight:700;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;align-items:center;gap:6px;position:relative;}
+.bell-btn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--c-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c-muted);}
+.bell-btn svg{width:16px;height:16px;}
+.bell-btn .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--c-accent);border:1.5px solid #fff;}
+.bell-panel{display:none;position:absolute;right:0;top:40px;width:264px;background:#fff;border:1px solid var(--c-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:6px 0;z-index:90;}
+.bell-panel.open{display:block;}
+.bell-panel h4{margin:0;padding:8px 14px 6px;font-size:12.5px;color:var(--c-muted);font-weight:700;}
+.bell-item{padding:9px 14px;font-size:12.5px;border-top:1px solid var(--c-border);display:flex;gap:8px;}
+.bell-item .b-dot{width:6px;height:6px;border-radius:50%;background:var(--c-accent);margin-top:5px;flex:none;}
+.bell-item p{margin:0;color:var(--c-text);}
+.bell-item span{color:var(--c-muted);font-size:11px;}
+.side-nav{display:none;}
+@media(min-width:1024px){
+  .side-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:310px;background:#fff;border-right:1px solid var(--c-border);padding:18px 12px;z-index:50;}
+  .side-role{padding:0 10px 14px;margin-bottom:10px;border-bottom:1px solid var(--c-border);}
+.side-role strong{display:block;font-size:14px;color:var(--c-primary);font-weight:700;}
+.side-role span{display:block;font-size:12px;color:var(--c-muted);margin-top:2px;}
+.side-brand{display:flex;align-items:center;padding:0 8px 18px;}
+  .side-brand img{height:28px;width:auto;}
+  .side-link{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--c-muted);margin-bottom:2px;}
+  .side-link svg{width:19px;height:19px;flex:none;}
+  .side-link.active{background:#E6EEF8;color:var(--c-primary);}
+  .side-link:hover:not(.active){background:var(--c-bg);}
+  .app.has-side .topbar{margin-left:310px;}
+  .app.has-side .content{margin-left:310px;}
+}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--c-border);display:flex;height:var(--bottomnav-h);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(16,24,40,.06);}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--c-muted);font-weight:600;min-height:44px;}
+.bottom-nav a svg{width:22px;height:22px;}
+.bottom-nav a.active{color:var(--c-primary);}
+@media(min-width:1024px){.bottom-nav{display:none;}}
+.content{max-width:960px;margin:0 auto;padding:18px 16px calc(var(--bottomnav-h) + 24px);}
+@media(min-width:1024px){.content{padding:26px 32px 40px;}}
+.page-sub{color:var(--c-muted);font-size:13px;margin:0 0 18px;}
+.card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;}
+.card + .card{margin-top:12px;}
+.muted{color:var(--c-muted);}
+.small{font-size:12px;}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.7;}
+.banner-info{background:#E6EEF8;color:var(--c-primary-dark);border:1px solid #C7DAF0;}
+.banner-info b{color:var(--c-primary);}
+.banner-info ul{margin:6px 0 0 18px;padding:0;}
+.top-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;}
+.repeat-toggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+.switch{position:relative;width:42px;height:24px;flex:none;}
+.switch input{opacity:0;width:0;height:0;}
+.switch .track{position:absolute;inset:0;background:var(--c-border);border-radius:20px;transition:.15s;cursor:pointer;}
+.switch .track::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+.switch input:checked + .track{background:var(--c-secondary);}
+.switch input:checked + .track::after{transform:translateX(18px);}
+/* ---------- 時段格（教師端專用，沿用共用色票／圓角） ---------- */
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--c-muted);margin-bottom:14px;flex-wrap:wrap;}
+.legend span{display:inline-flex;align-items:center;gap:5px;}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid var(--c-border);}
+.legend .open{background:rgba(15,155,121,.25);border-color:var(--c-secondary);}
+.legend .closed{background:#fff;}
+.legend .locked{background:var(--c-primary);border-color:var(--c-primary);}
+.legend .flexmark{background:#7C3AED;border-color:#7C3AED;}
+.legend .chatmark{background:#BE185D;border-color:#BE185D;}
+.grid-wrap{overflow-x:auto;}
+.avail-grid{display:grid;grid-template-columns:74px repeat(7,1fr);gap:4px;min-width:680px;}
+.gcell{font-size:11px;color:var(--c-muted);display:flex;align-items:center;justify-content:center;padding:6px 2px;text-align:center;}
+.gcell.dowhead{font-weight:700;color:var(--c-text);}
+.slot-cell{height:34px;border-radius:var(--radius-sm);border:1px solid var(--c-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#98A2B3;position:relative;}
+.slot-cell.open{background:rgba(15,155,121,.22);border-color:var(--c-secondary);color:#0B6B52;}
+.slot-cell.locked{background:var(--c-primary);border-color:var(--c-primary);color:#fff;cursor:pointer;}
+.slot-cell.flexmark::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#7C3AED;}
+.slot-cell.chatmark::before{content:"";position:absolute;bottom:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#BE185D;}
+.slot-cell.repeatuntil{border-style:dashed;}
+.gcell.rowlabel{cursor:pointer;border-radius:6px;padding:4px 2px;flex-direction:column;line-height:1.3;}
+.gcell.rowlabel:hover{background:var(--c-bg);color:var(--c-primary);font-weight:700;}
+.toast{position:fixed;left:50%;bottom:calc(var(--bottomnav-h) + 18px);transform:translateX(-50%);background:#101828;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:120;box-shadow:var(--shadow-lg);white-space:nowrap;}
+.toast.hidden{display:none;}
+@media(min-width:1024px){.toast{bottom:24px;}}
+/* ---------- B2B 雙時區刻度／海外學員可約區間（v2 新增） ---------- */
+.demo-tag{font-size:10.5px;color:#98A2B3;font-weight:400;}
+.plant-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.plant-row .pr-label{font-size:12px;color:var(--c-muted);font-weight:700;}
+.plant-select{border:1px solid var(--c-border);border-radius:6px;padding:7px 9px;font-size:12.5px;background:#fff;color:var(--c-text);font-family:inherit;}
+.rt-taipei{font-weight:700;color:var(--c-text);}
+.rt-local{font-size:9px;color:var(--c-muted);margin-top:1px;white-space:normal;word-break:break-word;line-height:1.25;}
+.rt-local .cross-day{color:var(--c-accent-dark);font-weight:700;display:block;}
+.legend .overseas-swatch{background:#fff;position:relative;overflow:hidden;}
+.legend .overseas-swatch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(124,58,237,.35) 0 3px,transparent 3px 6px);}
+.slot-cell.overseas-hl{position:relative;}
+.slot-cell.overseas-hl::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,rgba(124,58,237,.22) 0 3px,transparent 3px 6px);pointer-events:none;}
+/* ---------- 按鈕（補齊：原檔缺 .btn 定義，儲存鍵原本無樣式） ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;min-height:44px;}
+.btn-primary{background:var(--c-primary);color:#fff;}
+.btn-primary:hover{background:var(--c-primary-dark);}
+.btn-outline{background:#fff;border:1px solid var(--c-border);color:var(--c-text);}
+.btn-outline:hover{background:var(--c-bg);}
+.btn-danger{background:#fff;border:1px solid #F5B0A6;color:#B42318;}
+.btn-danger:hover{background:#FBE5E1;}
+.btn:disabled{background:var(--c-border)!important;color:#98A2B3!important;cursor:not-allowed;border-color:var(--c-border)!important;}
+.btn-block{width:100%;}
+/* ---------- 階段考：建立／編輯小表單（v2 新增） ---------- */
+.hidden{display:none!important;}
+.sheet-overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+.sheet-overlay.hidden{display:none;}
+.sheet{background:#fff;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0));max-height:86vh;overflow-y:auto;animation:sheetUp .18s ease-out;}
+@keyframes sheetUp{from{transform:translateY(16px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+.sheet-handle{width:36px;height:4px;background:var(--c-border);border-radius:4px;margin:0 auto 14px;}
+.sheet h3{margin:0 0 4px;font-size:16px;}
+@media(min-width:640px){.sheet-overlay{align-items:center;}.sheet{border-radius:16px;}}
+.sheet-sec{margin-bottom:14px;}
+.sheet-sec .lbl{font-size:12px;font-weight:700;color:var(--c-muted);margin-bottom:6px;}
+.field-input,.field-select{width:100%;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;font-family:inherit;color:var(--c-text);background:#fff;}
+.field-static{font-size:13px;color:var(--c-muted);background:var(--c-bg);border-radius:var(--radius-sm);padding:9px 12px;}
+.stack{display:flex;flex-direction:column;gap:10px;}
+/* ---------- 階段考列表（v2 新增） ---------- */
+.session-card{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:12px;}
+.session-card + .session-card{margin-top:8px;}
+.session-card .s-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+.session-card .s-title{font-weight:700;font-size:14px;}
+.session-card .s-meta{font-size:12px;color:var(--c-muted);margin-top:4px;line-height:1.7;}
+.session-card .s-actions{display:flex;gap:8px;margin-top:10px;}
+.session-card .s-actions button{flex:1;}
+.session-empty{font-size:13px;color:var(--c-muted);padding:6px 0;}
+/* ---------- 面向權益群組徽章（20260910f 新增） ---------- */
+.aud-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;background:var(--c-bg);color:var(--c-muted);border:1px solid var(--c-border);}
+.aud-badge.all{background:#E4F5F0;color:#0B6B52;border-color:#BFE6D8;}
+.aud-badge.ent{background:#E6EEF8;color:var(--c-primary);border-color:#C7DAF0;}
+.aud-badge.inst{background:#FCEBDC;color:var(--c-accent-dark);border-color:#F3D3B0;}
+/* ---------- 介紹狀態小標籤（20260910j 新增：草稿／已發佈） ---------- */
+.status-chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;margin-left:6px;}
+.status-chip.draft{background:var(--c-bg);color:var(--c-muted);border:1px solid var(--c-border);}
+.status-chip.published{background:#E4F5F0;color:#0B6B52;border:1px solid #BFE6D8;}
+/* ---------- 頁內次層分頁籤（segment，底線式） ---------- */
+.page-tabs{display:flex;gap:4px;border-bottom:1px solid var(--c-border);margin:0 0 16px;overflow-x:auto;}
+.page-tab{padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--c-muted);border-bottom:2px solid transparent;white-space:nowrap;}
+.page-tab.active{color:var(--c-primary);border-color:var(--c-primary);}
+/* ---------- t11 專用：場次清單、抽屜 ---------- */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.filter-row .field-input{flex:1 1 200px;min-width:0;}
+.filter-row .field-select{flex:0 1 150px;width:auto;}
+.list-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.list-tbl th{text-align:left;font-size:12px;color:var(--c-muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--c-border);white-space:nowrap;}
+.list-tbl td{padding:10px;border-bottom:1px solid var(--c-border);vertical-align:middle;}
+.list-tbl tr:last-child td{border-bottom:none;}
+.list-tbl .tt{font-weight:700;}
+.list-tbl .num{white-space:nowrap;}
+.list-tbl .acts{white-space:nowrap;text-align:right;}
+.btn-sm{padding:6px 12px;min-height:34px;font-size:12.5px;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.badge-ok{background:#E4F5F0;color:#0B6B52;}
+.badge-warn{background:#FCEBDC;color:var(--c-accent-dark);}
+.badge-muted{background:var(--c-bg);color:var(--c-muted);border:1px solid var(--c-border);}
+.more-wrap{text-align:center;margin-top:12px;}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.head-row h2{margin:0;font-size:15px;}
+.page-tab{background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit;}
+.page-tab.active{border-bottom-color:var(--c-primary);}
+.drawer-ov{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:flex;justify-content:flex-end;}
+.drawer-ov.hidden{display:none;}
+.drawer{background:#fff;width:100%;max-width:400px;height:100%;overflow-y:auto;padding:18px;box-shadow:var(--shadow-lg);animation:drIn .18s ease-out;}
+@keyframes drIn{from{transform:translateX(24px);opacity:.6;}to{transform:none;opacity:1;}}
+.drawer h3{margin:0 0 4px;font-size:16px;}
+.rost{margin:0 0 14px;padding:0;list-style:none;font-size:13.5px;}
+.rost li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--c-border);}
+@media(max-width:767px){
+  .list-tbl thead{display:none;}
+  .list-tbl,.list-tbl tbody,.list-tbl tr,.list-tbl td{display:block;width:100%;}
+  .list-tbl tr{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px;}
+  .list-tbl td{border:none;padding:2px 0;}
+  .list-tbl td[data-l]::before{content:attr(data-l)"：";color:var(--c-muted);font-size:12px;}
+  .list-tbl .acts{text-align:left;margin-top:8px;display:flex;gap:8px;}
+  .list-tbl .acts .btn{flex:1;}
+}
+/* ---------- t12 階段考專用 ---------- */
+.seg{display:flex;gap:16px;flex-wrap:wrap;}
+.seg label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:767px){.form-grid{grid-template-columns:1fr;}}
+.form-grid .full{grid-column:1/-1;}
+.fl{font-size:12px;font-weight:700;color:var(--c-muted);margin-bottom:6px;display:block;}
+.fl .req{color:#B42318;margin-left:2px;}
+.hint{font-size:12px;color:var(--c-muted);margin-top:6px;line-height:1.6;}
+.note-bar{background:#EAF2FB;border:1px solid #C7DAF0;color:var(--c-primary-dark);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px;}
+.q-card{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:12px;background:#fff;}
+.q-card + .q-card{margin-top:10px;}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.q-head b{font-size:13.5px;}
+.q-head .q-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.q-card textarea.field-input{min-height:64px;resize:vertical;}
+.opt-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.opt-row input[type=radio]{flex:none;}
+.opt-row .field-input{flex:1;min-width:0;}
+.status-chip{margin-left:0;}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.pager .pg-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.pager .pg{min-width:36px;padding:6px 10px;border:1px solid var(--c-border);border-radius:var(--radius-sm);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--c-muted);min-height:34px;}
+.pager .pg.active{background:var(--c-primary);border-color:var(--c-primary);color:#fff;}
+.pager .pg:disabled{opacity:.45;cursor:not-allowed;}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--c-border);font-size:13.5px;}
+.kv span:first-child{color:var(--c-muted);flex:none;}
+.kv span:last-child{text-align:right;}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.tbl-empty{text-align:center;padding:30px 12px;color:var(--c-muted);font-size:13px;}
+.row-click{cursor:pointer;}
+.row-click:hover td{background:#FAFBFC;}
+.set-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.set-bar .field-select{flex:1 1 220px;width:auto;min-width:0;}
+.total-line{font-size:13px;color:var(--c-muted);margin:12px 0;}
+</style>
+<style>
+/* 20261209 教師儀表板：使用者指示一階段 B；指標為暫定（H14），時效規則待確認（H9） */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:767px){.kpis{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;}
+.kpi:hover{border-color:#B9CBE3;}
+.kpi span{font-size:12.5px;color:var(--c-muted);font-weight:700;}
+.kpi b{font-size:28px;line-height:1.2;}
+.kpi small{font-size:12px;color:var(--c-muted);}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr;}}
+.dash-grid .card + .card{margin-top:0;}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--c-border);font-size:13.5px;}
+.it:last-child{border-bottom:none;}
+.it .sub{font-size:12px;color:var(--c-muted);}
+.badge-info{background:#E6EEF8;color:var(--c-primary);}
+.empty{text-align:center;color:var(--c-muted);font-size:13px;padding:18px 8px;}
+</style>
+</head>
+<body>
+<div class="app has-side">
+  <nav class="side-nav" aria-label="主導覽">
+    <div class="side-brand"><a href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a></div>
+    <div class="side-role"><strong></strong><span></span></div>
+    <a class="side-link active" href="t17_dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span data-en="Dashboard">儀表板</span></a>
+    <a class="side-link" href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
+    <a class="side-link" href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning progress">學生學習進度</span></a>
+    <a class="side-link" href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a class="side-link" href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Teaching calendar">教學行事曆</span></a>
+    <a class="side-link" href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Learning reports">學習報告</span></a>
+        <a class="side-link" href="../公開網站/p01_home.html" style="margin-top:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="nav_t.backToWebsite">回官網</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-left"><a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="回官網" data-i18n-aria-label="nav_t.backToWebsite"><img src="../assets/tli-logo.svg" alt="TLI"></a><div class="topbar-title" data-en="Dashboard">儀表板</div></div>
+    <div class="topbar-actions">
+      <button class="bell-btn" onclick="toggleBell()" aria-label="通知" data-i18n-aria-label="common.notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="dot" id="bellDot"></span>
+      </button>
+      <div class="bell-panel" id="bellPanel">
+        <h4 data-i18n="common.notifications">通知</h4>
+        <div id="bellItems"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <p class="page-sub"><span data-en="What needs your attention this week.">這週要處理的事。</span> <span id="tbcDash"></span></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="dash-grid">
+      <div class="card"><div class="head-row"><h2 data-en="Sessions this week">本週課堂</h2><span id="tbcRec"></span></div><div id="recList"></div></div>
+      <div class="card"><div class="head-row"><h2 data-en="Homework to grade">待批改功課</h2></div><div id="gradeList"></div></div>
+      <div class="card"><div class="head-row"><h2 data-en="Upcoming sessions to prepare">待備課的課堂</h2><span id="tbcPrep"></span></div><div id="prepList"></div></div>
+      <div class="card"><div class="head-row"><h2 data-en="My classes">我的班級</h2></div><div id="spList"></div></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="t08_my_classes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg><span data-i18n="myclasses.nav.myClasses">我的班級</span></a>
+    <a  href="t09_lesson_log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning progress">學生學習進度</span></a>
+    <a  href="t10_my_students.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span data-i18n="myclasses.nav.myStudents">我的學員</span></a>
+    <a href="t15_teaching_calendar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Calendar">行事曆</span></a>
+    <a href="t14_learning_report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="17" x2="8" y2="14"/><line x1="12" y1="17" x2="12" y2="11"/><line x1="16" y1="17" x2="16" y2="13"/></svg><span data-en="Reports">學習報告</span></a>
+  </nav>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_i18n_dict.js"></script>
+<script src="../assets/_i18n_dict_teacher.js"></script>
+<script src="../會員區/_project_learning.js"></script>
+<script src="../assets/_i18n.js"></script>
+<script src="_teacher_common.js"></script>
+<script src="../assets/_class_space.js"></script>
+<script>
+var CS = TLI_CS, tt = CS.T, esc = CS.esc, PL = TC.PL;
+TC.init();
+function $(i){ return document.getElementById(i); }
+function toggleBell(){ $('bellPanel').classList.toggle('open'); }
+document.addEventListener('click',function(e){ if(!e.target.closest('.bell-btn')&&!e.target.closest('.bell-panel')) $('bellPanel').classList.remove('open'); });
+
+function weekSessions(c){
+  var end = PL.classSessions ? null : null, out = [];
+  PL.classSessions(c.id).forEach(function(s){ if(!s.off && s.date >= CS.TODAY && s.date <= '2027-03-21') out.push(s); });
+  return out;
+}
+function render(){
+  var mine = CS.myClasses(), ids = mine.map(function(c){ return c.id; });
+  $('tbcDash').innerHTML = CS.tbc('H14');
+  var pg = CS.pendingGradeOf(ids), up = CS.unprepared(ids), wk = [];
+  mine.forEach(function(c){ weekSessions(c).forEach(function(s){ wk.push({c:c, s:s}); }); });
+  wk.sort(function(a,b){ return (a.s.date+a.s.start) < (b.s.date+b.s.start) ? -1 : 1; });
+  var stuN = 0; mine.forEach(function(c){ stuN += c.members.length; });
+  $('kpis').innerHTML =
+    '<a class="kpi" href="t15_teaching_calendar.html"><span>'+tt('本週課堂','This week')+'</span><b>'+wk.length+'</b><small>'+(wk[0]?esc(CS.md(wk[0].s.date)+' '+wk[0].s.start+' '+wk[0].c.name):tt('本週沒有課','No sessions'))+'</small></a>'+
+    '<a class="kpi" href="t08_my_classes.html"><span>'+tt('待批改功課','To grade')+'</span><b>'+pg+'</b><small>'+tt('學生已繳交，等你批改','Submitted by students')+'</small></a>'+
+    '<a class="kpi" href="t08_my_classes.html"><span>'+tt('待備課堂數','To prepare')+'</span><b>'+up+'</b><small>'+tt('接下來的課堂','Upcoming sessions')+'</small></a>'+
+    '<a class="kpi" href="t08_my_classes.html"><span>'+tt('學生人數','Students')+'</span><b>'+stuN+'</b><small>'+mine.length+tt(' 個班級',' classes')+'</small></a>';
+  $('tbcRec').innerHTML = CS.tbc('H9','隨堂記錄時效');
+  $('recList').innerHTML = wk.length ? wk.map(function(x){
+    return '<div class="it"><div><b>'+esc(x.c.name)+'</b><div class="sub">'+CS.md(x.s.date)+' '+x.s.start+'–'+x.s.end+(x.s.mode==='onsite'?'・'+esc(x.s.room):'・'+tt('線上','Online'))+'</div></div><a class="btn btn-outline btn-sm" href="t15_teaching_calendar.html">'+tt('點名／記錄','Roll call')+'</a></div>'; }).join('') : '<div class="empty">'+tt('本週沒有課','No sessions this week')+'</div>';
+  $('tbcPrep').innerHTML = CS.tbc('H10');
+
+  var gl = [];
+  CS.load().hw.forEach(function(h){ if(ids.indexOf(h.cid)<0) return; var n = CS.subOf(h.id).filter(function(s){return s.st==='submitted';}).length; if(n) gl.push({h:h,n:n}); });
+  $('gradeList').innerHTML = gl.length ? gl.map(function(x){ var c = CS.classById(x.h.cid);
+    return '<div class="it"><div><b>'+esc(x.h.title)+'</b><div class="sub">'+esc(c.name)+'・'+tt('待批改 ','To grade ')+x.n+'</div></div><a class="btn btn-outline btn-sm" href="t08_my_classes.html?class='+c.id+'&tab=hw">'+tt('去批改','Grade')+'</a></div>'; }).join('') : '<div class="empty">'+tt('沒有待批改的功課','Nothing to grade')+'</div>';
+
+  var pl = [];
+  mine.forEach(function(c){ c.sessions.forEach(function(d){ var p = CS.load().prep[c.id+'|'+d]; if(!p||!p.note) pl.push({c:c,d:d}); }); });
+  pl.sort(function(a,b){ return a.d<b.d?-1:1; });
+  $('prepList').innerHTML = pl.length ? pl.slice(0,5).map(function(x){
+    return '<div class="it"><div><b>'+esc(x.c.name)+'</b><div class="sub">'+CS.md(x.d)+'</div></div><a class="btn btn-outline btn-sm" href="t08_my_classes.html?class='+x.c.id+'&tab=prep">'+tt('去備課','Prepare')+'</a></div>'; }).join('') : '<div class="empty">'+tt('接下來的課堂都備課了','All prepared')+'</div>';
+
+  $('spList').innerHTML = mine.map(function(c){ var n = CS.pendingGrade(c.id);
+    return '<div class="it"><div><b>'+esc(c.name)+'</b><div class="sub">'+c.members.length+tt(' 位學生',' students')+'・'+esc(c.when)+'</div></div><a class="btn btn-outline btn-sm" href="t08_my_classes.html?class='+c.id+'">'+tt('進入','Open')+(n?' <span class="badge badge-warn">'+n+'</span>':'')+'</a></div>'; }).join('');
+}
+render();
+</script>
+<script src="../assets/_phase_map.js"></script>
+<script src="../assets/_phase_switch.js"></script>
+<script src="../assets/_idle_logout.js"></script>
+</body>
+</html>

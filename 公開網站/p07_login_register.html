@@ -248,7 +248,8 @@ main{max-width:1120px;margin:0 auto;padding:44px 20px 60px;display:flex;justify-
   <div class="auth-wrap">
     <div class="next-banner hidden" id="timeoutBanner" role="status"></div>
     <div class="next-banner hidden" id="nextBanner"></div>
-    <div class="role-switch" id="roleSwitch">
+    <!-- 20261214 使用者指示：上方「我是學員／我是老師」切換先隱藏（預設學員；老師登入入口之後再決定，對應 BugSmash #36 角色登入方式） -->
+    <div class="role-switch" id="roleSwitch" style="display:none;">
       <button type="button" class="role-pill active" data-role="student" onclick="setRole('student')" data-i18n="p07_role_student">我是學員</button>
       <button type="button" class="role-pill" data-role="teacher" onclick="setRole('teacher')" data-i18n="p07_role_teacher">我是老師</button>
     </div>
@@ -282,7 +283,7 @@ main{max-width:1120px;margin:0 auto;padding:44px 20px 60px;display:flex;justify-
               <input type="password" id="loginPw" autocomplete="current-password" placeholder="請輸入密碼" data-i18n-placeholder="p07_ph_password">
               <div class="field-error" id="err_loginPw"></div>
             </div>
-            <div class="helper-link" id="emailHelper"><a href="#" onclick="showToast(tliDict().p07_toast_forgot_password); return false;" data-i18n="p07_forgot_password">忘記密碼？</a></div>
+            <div class="helper-link" id="emailHelper"><a href="#" id="forgotEmailLink" onclick="return forgotEmailClick();" data-i18n="p07_forgot_password">忘記密碼？</a></div>
             <!-- 20261111 使用者要求：Email 與密碼同時顯示、按鈕只留「登入」（拿掉 @ 圖示與「繼續」兩段式） -->
             <button type="submit" class="btn btn-primary btn-block" id="emailBtn"><span id="emailBtnText" data-en="Sign in">登入</span></button>
           </form>
@@ -1178,6 +1179,14 @@ function goDest(a){
 }
 /* 20261111 改為單步登入：Email＋密碼同時填，按「登入」一次驗證（使用者要求）。
    查帳號順序：會員帳號主檔 → 專案合作名單（名單上的學員不在主檔，開通後每次都在這裡登入）。 */
+/* 20261214 使用者指示（BugSmash #12）：未填 Email（或格式不對）不能按「忘記密碼」，不寄重設信，改在 Email 欄位提示；填了才顯示可按 */
+function forgotEmailClick(){
+  var v=lgId('loginEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ lgErr('err_loginEmail',T(v?'請輸入正確的 Email 格式':'請先填寫 Email，再按「忘記密碼」',{en:v?'Please enter a valid email address':'Enter your email first, then select Forgot password'})); return false; }
+  lgErr('err_loginEmail','');
+  showToast(tliDict().p07_toast_forgot_password);
+  return false;
+}
 function emailSubmit(e){
   if(e&&e.preventDefault) e.preventDefault();
   var v=lgId('loginEmail').value.trim(), pw=lgId('loginPw').value, ok=true;

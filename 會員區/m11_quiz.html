@@ -155,6 +155,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .option-row .opt-mark svg{width:12px;height:12px;}
 .opt-mark.circle{border-radius:50%;}
 .opt-mark.square{border-radius:4px;}
+/* 20261216 使用者指示：填空改成符合客戶《TLI Connect 練習測驗系統 教學需求規格書_1A階段考題及功能》Q-02「填空選擇」與 C4 拖曳：拖曳詞卡到空格、一題多格、含干擾詞卡、可逐格給分；除拖曳外也可「點選詞卡 → 點選空格」，手機觸控可拖曳 */
+.fc-slot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:34px;margin:2px 4px;padding:2px 10px;border:2px dashed #98A2B3;border-radius:8px;background:#fff;color:var(--c-text);font-weight:700;vertical-align:middle;cursor:pointer;transition:border-color .15s,background .15s}
+.fc-slot.ready{border-color:var(--c-primary);background:#EEF4FF}.fc-slot.filled{border-style:solid;border-color:var(--c-primary);background:#EEF4FF}.fc-slot.over{border-color:var(--c-primary);background:#DCE7FB}
+.fc-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.fc-card{border:1px solid var(--c-border);border-radius:8px;background:#fff;padding:8px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--c-text);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.fc-card:hover{border-color:var(--c-primary)}.fc-card.sel{border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary) inset;background:#EEF4FF}.fc-card.used{opacity:.35;cursor:default;border-style:dashed}
+.fc-hint{font-size:12.5px;color:var(--c-muted);margin:0 0 4px}.fc-ghost{position:fixed;z-index:3000;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(16,24,40,.18);opacity:.95}
 .fill-input{width:100%;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:11px 12px;font-size:14px;font-family:inherit;}
 .fill-input:focus{border-color:var(--c-primary);}
 .listen-box{background:var(--c-bg);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;margin-bottom:14px;}
@@ -195,6 +201,7 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
 .badge-ww{background:#FCEBDC;color:#9A4A0F;}
 
 /* ---------- 次層切換（segment，跨頁導覽） ---------- */
+.pt-cnt{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--c-accent,#E8772E);color:#fff;font-size:11.5px;font-weight:700;text-align:center;vertical-align:1px;}.pt-cnt:empty{display:none;}
 .list-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
 .list-tools input,.list-tools select{border:1px solid var(--c-border);border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--c-text);min-height:40px;}
 .list-tools input{flex:1;min-width:160px;}
@@ -251,7 +258,7 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
 
   <main class="content">
     <nav class="nav-segment" data-i18n-aria-label="m11.subnavAria" aria-label="次選單">
-      <a class="nav-segment-link" href="m08_self_paced.html" data-i18n="m11.seg.selfpaced">自學課程</a>
+      <a class="nav-segment-link" href="m08_self_paced.html" data-i18n="m11.seg.selfpaced">影音課程</a>
       <a class="nav-segment-link active" href="m11_quiz.html" data-i18n="m11.title">線上測驗</a>
       <a class="nav-segment-link" href="m17_feedback.html" data-i18n="m11.seg.feedback">課堂回饋</a>
     </nav>
@@ -260,20 +267,21 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
     <!-- ===== 狀態 A：測驗列表（課程評量） ===== -->
     <div id="view-list">
       <p class="page-h" data-i18n="m11.title">線上測驗</p>
-      <p class="page-sub" data-i18n="m11.subtitle">完成課程指定的評量，分數會同步到學習紀錄。</p>
+      <!-- 20261214 使用者指示：拿掉副標「完成課程指定的評量，分數會同步到學習紀錄。」；頁籤顯示待完成數量；拿掉排序、卡片的考試種類標籤與「尚未作答」 -->
       <div class="tabs" id="pageTabs" role="tablist">
-        <button class="tab-btn active" role="tab" data-pt="unit" onclick="setPageTab('unit')" data-i18n="m11.pt.unit">隨堂考／單元考</button>
-        <button class="tab-btn" role="tab" data-pt="stage" onclick="setPageTab('stage')" data-i18n="m11.pt.stage">階段考</button>
+        <!-- 20261214 使用者指示：課次考、單元考分開頁籤，單元考在前 -->
+        <button class="tab-btn active" role="tab" data-pt="unit" onclick="setPageTab('unit')"><span data-i18n="m11.pt.unit">單元考</span><span class="pt-cnt" id="ptCnt-unit"></span></button>
+        <button class="tab-btn" role="tab" data-pt="quiz" onclick="setPageTab('quiz')"><span data-i18n="m11.pt.quiz">課次考</span><span class="pt-cnt" id="ptCnt-quiz"></span></button>
+        <button class="tab-btn" role="tab" data-pt="stage" onclick="setPageTab('stage')"><span data-i18n="m11.pt.stage">階段考</span><span class="pt-cnt" id="ptCnt-stage"></span></button>
         <button class="tab-btn" role="tab" data-pt="placement" onclick="setPageTab('placement')" data-i18n="m11.pt.placement">程度測驗紀錄</button>
       </div>
 
       <!-- ---- 課程評量 ---- -->
       <div class="tab-panel active" id="pagepanel-unit">
         <div class="list-tools">
+          <!-- 20261215 使用者指示（BugSmash #107）：依課程篩選考試（單元考、課次考、階段考共用同一個選擇） -->
+          <select id="unitCrs" onchange="setCrsFilter(this.value)" aria-label="課程"></select>
           <input type="search" id="unitSearch" placeholder="搜尋測驗或課程名稱" data-i18n-placeholder="m11.unit.searchPh" oninput="renderCourseList()" aria-label="搜尋測驗" data-i18n-aria-label="m11.unit.searchAria">
-          <select id="unitSort" onchange="renderCourseList()" aria-label="排序" data-i18n-aria-label="m11.sortAria">
-            <option value="due" data-i18n="m11.sort.due">依期限排序</option><option value="score" data-i18n="m11.sort.score">依成績高到低</option><option value="name" data-i18n="m11.sort.name">依名稱排序</option>
-          </select>
         </div>
         <div class="tabs" id="courseSubTabs">
           <button class="tab-btn active" onclick="setListTab('pending',this)" data-i18n="m11.tab.pending">待完成</button>
@@ -282,8 +290,8 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
         <div class="tab-panel active" id="tabpanel-pending">
           <div class="stack" id="pendingList"></div>
           <div class="empty-state hidden" id="pendingEmpty">
-            <h4 data-i18n="m11.emptyPending.title">目前沒有待完成的課程評量</h4>
-            <p data-i18n="m11.emptyPending.desc">有新的課程評量指派時會出現在這裡。</p>
+            <h4 id="pendingEmptyT">目前沒有待完成的單元考</h4>
+            <p id="pendingEmptyD">有新的單元考指派時會出現在這裡。</p>
           </div>
           <div class="hidden" id="pendingMoreWrap" style="text-align:center;margin-top:10px;">
             <button class="btn btn-outline btn-sm" id="pendingMoreBtn" onclick="showMorePending()"></button>
@@ -292,8 +300,8 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
         <div class="tab-panel" id="tabpanel-done">
           <div class="stack" id="doneList"></div>
           <div class="empty-state hidden" id="doneEmpty">
-            <h4 data-i18n="m11.emptyDone.title">目前還沒有已完成的課程評量</h4>
-            <p data-i18n="m11.emptyDone.desc">完成評量後會出現在這裡。</p>
+            <h4 id="doneEmptyT">目前還沒有已完成的單元考</h4>
+            <p id="doneEmptyD">考完後會出現在這裡。</p>
           </div>
           <div class="hidden" id="doneMoreWrap" style="text-align:center;margin-top:10px;">
             <button class="btn btn-outline btn-sm" id="doneMoreBtn" onclick="showMoreDone()"></button>
@@ -302,15 +310,14 @@ html.qfs .side-nav,html.qfs .topbar,html.qfs .bottom-nav,html.qfs .ph-sw,html.qf
       </div>
       <!-- ---- 階段考 ---- -->
       <div class="tab-panel" id="pagepanel-stage">
-        <div class="banner banner-info"><div data-i18n="m11.stage.banner">階段考非強制，未參加也會留下紀錄。每完成 12 課會核發一張證書，與是否參加或通過階段考無關；有參加的話，成績會列在成績單。證書可在「證書」查看與下載。</div></div>
+        <!-- 20261214 使用者指示：拿掉階段考說明（階段考非強制、每 12 課核發證書…） -->
         <div class="list-tools">
+          <select id="stageCrs" onchange="setCrsFilter(this.value)" aria-label="課程"></select><!-- 20261215 BugSmash #107 -->
           <input type="search" id="stageSearch" placeholder="搜尋考試或課程名稱" data-i18n-placeholder="m11.stage.searchPh" oninput="renderStageList()" aria-label="搜尋考試" data-i18n-aria-label="m11.stage.searchAria">
-          <select id="stageStatus" onchange="renderStageList()" aria-label="狀態" data-i18n-aria-label="m11.stage.statusAria">
-            <option value="" data-i18n="m11.stage.allStatus">全部狀態</option><option value="pending" data-i18n="m11.st.assigned">已指派待作答</option><option value="done" data-i18n="m11.st.done">已作答</option><option value="absent" data-i18n="m11.st.absent">未參加</option>
-          </select>
+          <!-- 20261214 使用者指示：拿掉狀態篩選（全部狀態／已指派待作答／已作答／未參加） -->
         </div>
         <div class="stack" id="stageList"></div>
-        <div class="empty-state hidden" id="stageEmpty"><h4 data-i18n="m11.stage.emptyT">沒有符合條件的考試</h4><p data-i18n="m11.stage.emptyD">調整搜尋或篩選條件再試一次。</p></div>
+        <div class="empty-state hidden" id="stageEmpty"><h4 id="stageEmptyT">目前沒有階段考</h4><p id="stageEmptyD">有新的階段考指派時會出現在這裡。</p></div>
       </div>
 
       <!-- ---- 程度測驗紀錄 ---- -->
@@ -456,8 +463,8 @@ var ICON_QUIZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
    20260929 新增 source／wordwallUrl：課程評量同時支援平台自建（維持原本作答介面）與 Wordwall
    （改顯示嵌入畫面，平台無法取得個人作答明細，只記錄是否開啟過）。 ================= */
 var COURSE_ASSESSMENTS = {
-  q1:{id:'q1', status:'pending', title:'開會用語評量', course:'商務華語情境 16 講・L05 商務會議開場', level:'Lv.6', required:true, due:'2026-09-05', source:'wordwall', wordwallUrl:'https://wordwall.net/tc/resource/78412356/meeting-vocab'},
-  q2:{id:'q2', status:'pending', title:'語調練習隨堂評量', course:'發音基礎 20 講・L12 語調練習', level:'Lv.5', required:false, due:'2026-08-30'},
+  q1:{id:'q1', shuffleOptions:true /* 20261216 示意：選項順序設為隨機排序 */, status:'pending', title:'開會用語評量', course:'商務華語情境 16 講・L05 商務會議開場', level:'Lv.6', required:true, due:'2026-09-05', source:'wordwall', wordwallUrl:'https://wordwall.net/tc/resource/78412356/meeting-vocab'},
+  q2:{id:'q2', status:'pending', title:'語調練習課次考', course:'發音基礎 20 講・L12 語調練習', level:'Lv.5', required:false, due:'2026-08-30'},
   q3:{id:'q3', status:'pending', title:'期中複習評量', course:'中文一對一－會話進階', level:'Lv.6', required:true, due:'2026-09-10'},
   q5:{id:'q5', status:'pending', title:'緊急狀況求助評量', course:'旅遊華語會話 12 講・L06', level:'Lv.5', required:false, due:'2026-09-20'},
   q6:{id:'q6', status:'pending', title:'期末情境評量', course:'商務書信寫作 8 講・期末', level:'Lv.6', required:true, due:'2026-09-25'},
@@ -480,8 +487,8 @@ var QUESTIONS = [
   {type:'single',skill:'讀',text:'「開會」最貼近的英文翻譯是？',options:['have a meeting','have a party','have dinner','take a class'],answer:0,explain:'「開會」指召開會議，對應 have a meeting。'},
   {type:'multi',skill:'說',text:'以下哪些是商務會議常用開場白？（可複選）',options:['我們開始吧','大家好，謝謝撥冗出席','你吃飽了嗎','今天議程如下'],answer:[0,1,3],explain:'「你吃飽了嗎」屬日常寒暄，非正式會議開場用語。'},
   {type:'multi',skill:'寫',text:'以下哪些屬於正式書信用語？（可複選）',options:['敬啟者','掰掰','謹此','晚點聊'],answer:[0,2],explain:'「掰掰」「晚點聊」屬口語，不適用於正式書信。'},
-  {type:'fill',skill:'寫',text:'請填入正確的量詞：兩___書',answer:['本'],explain:'書籍的量詞為「本」，如一本書、兩本書。'},
-  {type:'fill',skill:'寫',text:'請完成句子：我今天要「＿＿」會議紀錄。',answer:['整理'],explain:'「整理會議紀錄」為常見商務用語搭配。'},
+  {type:'fill',skill:'寫',text:'請填入正確的量詞：兩___書',cards:['張','本','隻'],answer:['本'],explain:'書籍的量詞為「本」，如一本書、兩本書。'},
+  {type:'fill',skill:'寫',text:'請完成句子：我今天要「＿＿」會議紀錄。',cards:['參加','整理','討論'],answer:['整理'], /* 20261216 使用者指示：填空改成符合客戶《TLI Connect 練習測驗系統 教學需求規格書_1A階段考題及功能》Q-02「填空選擇」與 C4 拖曳：拖曳詞卡到空格、一題多格、含干擾詞卡、可逐格給分；除拖曳外也可「點選詞卡 → 點選空格」，手機觸控可拖曳；cards＝詞卡（含干擾詞卡，干擾詞卡為示意），answer＝第 n 格的正確詞卡，perBlank＝逐格給分（後台 a22 每題設定） */explain:'「整理會議紀錄」為常見商務用語搭配。'},
   {type:'listening',skill:'聽',text:'請聽對話，選出正確答案：對話中提到的會議時間是？',options:['上午九點','下午兩點','晚上七點','中午十二點'],answer:1,explain:'對話中提及「我們下午兩點在三樓會議室見」。'},
   {type:'listening',skill:'聽',text:'請聽對話，選出正確答案：說話者建議在哪裡用餐？',options:['公司樓下','會議室','餐廳','飯店'],answer:2,explain:'對話結尾提到「會議後我們去附近的餐廳吃飯吧」。'},
   {type:'single',skill:'說',text:'「麻煩您」這句話主要用來表達什麼？',options:['命令','請求','拒絕','道謝'],answer:1,explain:'「麻煩您」是禮貌性請求他人協助的用語。'}
@@ -503,6 +510,7 @@ Object.keys(STAGE_EXAMS).forEach(function(k){ COURSE_ASSESSMENTS[k]=STAGE_EXAMS[
 var BASE_QUESTIONS = QUESTIONS;
 (function(){
   if(!window.TLI_PL || TLI_PL.me().mode!=='project') return;
+  TLI_PL.quizCdMount(); /* 20261215 單元考倒數 */
   var u = TLI_PL.me(), QB = TLI_MASTERS.onsiteQuizQuestions || {};
   /* 20261126：「線上測驗」獨立成選單後，專案合作學員只列自己班級的測驗；原本的示範測驗（一般學員的一對一、商務華語等課程）不顯示 */
   Object.keys(COURSE_ASSESSMENTS).forEach(function(k){ delete COURSE_ASSESSMENTS[k]; });
@@ -510,15 +518,32 @@ var BASE_QUESTIONS = QUESTIONS;
   /* 20261130 使用者指示：教室頁改接實體課「職場與生活華語（一）」，單元測驗改讀該課程第 n 單元掛的測驗（TLI_PL.classUnitQuiz） */
   for(var n = 1; n <= (TLI_PL.CLASS_N || 20); n++){
     var q = TLI_PL.classUnitQuiz(n), p = TLI_PL.classPlan(n); if(!q || COURSE_ASSESSMENTS[q.id]) continue; var st = TLI_PL.unitQuizState(u.rid, n) || {done:false};
+    /* 20261215 使用者指示：單元測驗由老師在教室頁開始／結束。沒作答且未開放（未開始或已結束）的不列；不在作答期間不能重新測驗；期限＝老師設定的結束時間 */
+    var qc = TLI_PL.unitQuizCtrl(u.classId, n), qo = qc.state==='open'; if(!st.done && !qo) continue;
     var qs = (QB[q.id] || []).map(function(x){ return {type:'single', skill:'讀', text:x.text+'\n'+x.pinyin, options:x.options, answer:x.answer, explain:x.en}; });
     COURSE_ASSESSMENTS[q.id] = {id:q.id, status: st.done ? (st.score >= 60 ? 'passed' : 'failed') : 'pending', /* 未達門檻列為未及格 */ title:q.name, course:u.className+'・第 '+n+' 堂', level:p ? p.lv : '', required:false, timeLimit:5, /* 同 a22 測驗管理設定（限時 5 分鐘） */
-      onsite:true, n:n, retake: q.retake !== false, spent: st.done ? st.spent : null, attempts: st.done ? (st.attempts || 1) : 0, doneDate: st.done ? st.date : undefined, score: st.done ? st.score : undefined, due: st.date ? TLI_PL.addDays(st.date, 7) : '', questions: qs.length ? qs : null};
+      onsite:true, shuffleOptions: !!q.shuffleOptions /* 20261216 選項順序，同 a22 設定 */, n:n, ctrl:qc.state, cdEnd: qo ? qc.end : '', retake: q.retake !== false && qo, spent: st.done ? st.spent : null, attempts: st.done ? (st.attempts || 1) : 0, doneDate: st.done ? st.date : undefined, score: st.done ? st.score : undefined, due: qo ? TLI_PL.uqcFmt(qc.end) : (st.date ? TLI_PL.addDays(st.date, 7) : ''), questions: qs.length ? qs : null};
   }
+  /* 20261215 使用者指示：期初／階段／期末測驗也由老師在教室頁開始或設定區間，學員在本頁「階段考」分頁線上作答。
+     沒作答且不在開放期間的不列；期限＝老師設定的結束時間。題目資料尚未提供，先用示範題；達標門檻 60 分沿用單元測驗預設（待確認）；只有開放期間可再次報考 */
+  Object.keys(TLI_PL.CLASS_TESTS).forEach(function(k){
+    var n = TLI_PL.CLASS_TESTS[k], c = TLI_PL.classTestCtrl(u.classId, k), co = c.state==='open', st = TLI_PL.classTestState(u.rid, k) || {done:false}, p = TLI_PL.classPlan(n), id = 'ct_'+k;
+    if(!st.done && !co) return;
+    COURSE_ASSESSMENTS[id] = {id:id, kind:'stage', src:'course', range:'', status: st.done ? (st.score >= 60 ? 'passed' : 'failed') : 'pending', title:TLI_PL.classTestName(k), course:u.className+'・第 '+n+' 堂', level:p ? p.lv : '', required:false, passScore:60, cert:false,
+      onsite:true, n:n, ctrl:c.state, due: co ? TLI_PL.uqcFmt(c.end) : '', doneDate: st.done ? st.date : undefined, score: st.done ? st.score : undefined, attempts: st.done ? (st.attempts || 1) : 0, spent: st.done ? st.spent : null};
+  });
+  /* 20261216 使用者指示：影音課程補一份單元測驗範例（L0 禮貌問候，qz_u1）。學生自己作答、不用老師開始，隨時可考、可重複作答（保留最佳一次）；60 分及格、限時 5 分鐘同 a22 設定；題目尚未提供，沿用示範題 */
+  (TLI_PL.vodQuizzes ? TLI_PL.vodQuizzes(u.rid) : []).forEach(function(q){
+    COURSE_ASSESSMENTS[q.id] = {id:q.id, status: q.done ? (q.passed ? 'passed' : 'failed') : 'pending', title:q.zh, course:q.course+'・'+q.chapter, level:'', required:false, timeLimit:q.timeLimit, passScore:q.passScore,
+      vod:true, retake:true, spent:q.spent, attempts:q.attempts, doneDate: q.done ? q.date : undefined, score: q.done ? q.score : undefined, due:'', questions:null};
+  });
 })();
-/* 隨堂考／單元考：依名稱歸類，達標門檻預設 60 分，期中複習類為 70 分 */
+/* 20261214 BugSmash #108／#109（使用者指示）：一階段 A 只有課次考、單元考、階段考三種，沒有隨堂考；原「隨堂考」一律改稱課次考，隨堂考與課次考不是同一種考試。
+   課次考／單元考：依名稱歸類，達標門檻預設 60 分，期中複習類為 70 分 */
 /* 20261126 嵌入模式（?embed=1）：教室頁「開始測驗」用滿版視窗開啟本頁作答（使用者指示，避免上課測驗到一半跳到「線上測驗」頁）。
    隱藏選單、上方列、分頁與返回鈕；「回列表」改為通知教室頁關閉視窗；開始作答、交卷都通知教室頁。 */
 var EMBED = new URLSearchParams(location.search).get('embed')==='1';
+var EMBED_VOD = new URLSearchParams(location.search).get('from')==='vod'; /* 20261216：從影音學習開啟（影音課程單元測驗） */
 if(EMBED){ document.documentElement.classList.add('qfs','qfs-embed'); } /* 20261130：隱藏規則改寫在 <style> 的 html.qfs（與線上測驗頁滿版共用） */
 function embedPost(m){ if(EMBED && window.parent!==window){ try{ m.tliQuiz=1; window.parent.postMessage(m,'*'); }catch(e){} } }
 /* 20261130 使用者指示：線上測驗頁的作答畫面改成滿版，與教室頁測驗共用同一個版面。開始作答、查看結果時切成滿版；按「關閉」、Esc 或「回列表」恢復。
@@ -528,7 +553,7 @@ function qfsOn(name){ qfsName=name||''; document.documentElement.classList.add('
 function qfsOff(){ if(!EMBED) document.documentElement.classList.remove('qfs'); }
 function renderQfsHd(){ var T=TLI_I18N.t, t=document.getElementById('qfsTitle'); if(!t) return;
   t.textContent = qfsName ? NM(qfsName) : '';
-  document.getElementById('qfsSub').textContent = EMBED ? T('交卷或關閉後會回到教室頁',{en:'You will return to the classroom after submitting or closing',ja:'提出または閉じると教室ページに戻ります'}) : T('交卷或關閉後會回到測驗列表',{en:'You will return to the quiz list after submitting or closing',ja:'提出または閉じるとテスト一覧に戻ります'});
+  document.getElementById('qfsSub').textContent = EMBED ? (EMBED_VOD ? T('交卷或關閉後會回到影音學習',{en:'You will return to Video Learning after submitting or closing',ja:'提出または閉じると動画学習に戻ります'}) : T('交卷或關閉後會回到教室頁',{en:'You will return to the classroom after submitting or closing',ja:'提出または閉じると教室ページに戻ります'})) : T('交卷或關閉後會回到測驗列表',{en:'You will return to the quiz list after submitting or closing',ja:'提出または閉じるとテスト一覧に戻ります'});
   document.getElementById('qfsClose').textContent = '✕ ' + T('關閉',{en:'Close',ja:'閉じる'}); }
 function qfsClose(){
   var answering = !!(aState && aState.timerId && !document.getElementById('view-answer').classList.contains('hidden'));
@@ -537,13 +562,13 @@ function qfsClose(){
 document.addEventListener('keydown', function(e){ if(e.key!=='Escape' || !document.documentElement.classList.contains('qfs')) return; if(document.querySelector('.sheet-overlay:not(.hidden)')) return; qfsClose(); }, true);
 Object.keys(COURSE_ASSESSMENTS).forEach(function(k){
   var a=COURSE_ASSESSMENTS[k]; if(a.kind) return;
-  a.kind = /隨堂/.test(a.title) ? 'quiz' : 'unit';
+  a.kind = /課次/.test(a.title) ? 'quiz' : 'unit';
   a.passScore = /期中|期末/.test(a.title) ? 70 : 60;
   a.attempts = a.attempts || (a.status==='passed' ? 1+(k.charCodeAt(1)%3) : (a.status==='failed'?1:0));
 });
 function isStageKind(a){ return a.kind==='stage'; }
-var KIND_LABEL_ZH={quiz:'隨堂考',unit:'單元考',stage:'階段考'};
-var KIND_LABEL_EN={quiz:'Quiz',unit:'Unit test',stage:'Stage exam'};
+var KIND_LABEL_ZH={quiz:'課次考',unit:'單元考',stage:'階段考'};
+var KIND_LABEL_EN={quiz:'Lesson test',unit:'Unit test',stage:'Stage exam'};
 var KIND_LABEL={}; Object.keys(KIND_LABEL_ZH).forEach(function(k){ Object.defineProperty(KIND_LABEL,k,{get:function(){ return TLI_I18N.t(KIND_LABEL_ZH[k],KIND_LABEL_EN[k]); }}); });
 /* 課程／評量名稱英文對照（示範資料名稱；英文模式用，查不到就維持原文） */
 var NAME_EN_LIST=[
@@ -554,7 +579,7 @@ var NAME_EN_LIST=[
  ['成語與慣用語 12 講','Idioms and Expressions (12 lectures)'],['職場面試會話 10 講','Job Interview Conversation (10 lectures)'],
  ['中華文化與歷史 8 講','Chinese Culture and History (8 lectures)'],
  ['L05 商務會議開場','L05 Opening a Business Meeting'],['L12 語調練習','L12 Intonation Practice'],['L05 兒化音','L05 Erhua Sounds'],
- ['語調練習隨堂評量','Intonation Practice Quick Quiz'],['緊急狀況求助評量','Asking for Help in Emergencies Quiz'],['商務會議開場評量','Business Meeting Opening Quiz'],
+ ['語調練習課次考','Intonation Practice Lesson Test'],['緊急狀況求助評量','Asking for Help in Emergencies Quiz'],['商務會議開場評量','Business Meeting Opening Quiz'],
  ['開會用語評量','Meeting Vocabulary Quiz'],['期中複習評量','Midterm Review Quiz'],['期末情境評量','Final Scenario Quiz'],['兒化音評量','Erhua Sounds Quiz'],
  ['第一階複習評量','Stage 1 Review Quiz'],['總複習評量','Comprehensive Review Quiz'],['入門單元評量','Intro Unit Quiz'],['單元評量','Unit Quiz'],['期末評量','Final Quiz'],
  ['企業華語客製課程','Corporate Chinese Custom Course'],['第 1–12 課','Lessons 1–12'],['第 13–24 課','Lessons 13–24'],['第 25–36 課','Lessons 25–36'],['階段考','Stage Exam'],['（一）',' (1)'],['（二）',' (2)'],['期末','Final']
@@ -568,11 +593,23 @@ function saveCerts(a){ try{localStorage.setItem(CERT_KEY,JSON.stringify(a));}cat
 var aState = null; /* 作答狀態：{mode:'level'|'course', refId, idx, answers, flags, secLeft, timerId} */
 var QUIZ_PAGE_SIZE=6, pendingShown=QUIZ_PAGE_SIZE, doneShown=QUIZ_PAGE_SIZE;
 
+/* 20261214 使用者指示：課次考、單元考分開頁籤（單元考在前），兩個頁籤共用同一組列表，依 courseKind 篩選 */
+var courseKind='unit';
+/* 20261215 使用者指示（BugSmash #107）：依課程篩選考試。班級課的測驗（onsite）用課程名稱（同學習行事曆的課程下拉），其他取「・」前的課程名稱 */
+var crsFilter='';
+function crsOf(a){ return (a.onsite && window.TLI_PL && TLI_PL.classCourseName) ? TLI_PL.classCourseName() : String(a.course||'').split('・')[0]; }
+function renderCrsSel(){ var TT=TLI_I18N.t, names=[]; Object.keys(COURSE_ASSESSMENTS).forEach(function(k){ var n=crsOf(COURSE_ASSESSMENTS[k]); if(n && names.indexOf(n)<0) names.push(n); });
+  if(crsFilter && names.indexOf(crsFilter)<0) crsFilter='';
+  var ea=function(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
+  var h='<option value="">'+TT('課程：全部','Course: All')+'</option>'+names.map(function(n){ return '<option value="'+ea(n)+'">'+TT('課程：','Course: ')+ea(typeof NM==='function'?NM(n):n)+'</option>'; }).join('');
+  ['unitCrs','stageCrs'].forEach(function(id){ var s=document.getElementById(id); if(s){ s.innerHTML=h; s.value=crsFilter; } }); }
+function setCrsFilter(v){ crsFilter=v; pendingShown=QUIZ_PAGE_SIZE; doneShown=QUIZ_PAGE_SIZE; renderCourseList(); renderStageList(); }
 function renderCourseList(){
+  renderCrsSel();
   var qv=(document.getElementById('unitSearch')||{value:''}).value.trim().toLowerCase();
   var sortBy=(document.getElementById('unitSort')||{value:'due'}).value;
   var all=Object.keys(COURSE_ASSESSMENTS).map(function(k){return COURSE_ASSESSMENTS[k];}).filter(function(a){
-    return !isStageKind(a) && (!qv || (a.title+' '+a.course).toLowerCase().indexOf(qv)>-1);
+    return !isStageKind(a) && a.kind===courseKind && (!crsFilter || crsOf(a)===crsFilter) && (!qv || (a.title+' '+a.course).toLowerCase().indexOf(qv)>-1);
   });
   /* 20261130 使用者指示：「待完成」只放沒考過的；考過但不及格的放「已完成」（標未及格） */
   var pend = all.filter(function(a){return a.status==='pending';})
@@ -587,6 +624,13 @@ function renderCourseList(){
       return new Date(b.doneDate) - new Date(a.doneDate);
     });
 
+  /* 20261214 使用者指示：空白提示寫出目前頁籤的考試種類 */
+  var kz=KIND_LABEL_ZH[courseKind], ke=KIND_LABEL_EN[courseKind].toLowerCase()+'s', TT=TLI_I18N.t;
+  document.getElementById('pendingEmptyT').textContent=TT('目前沒有待完成的'+kz,'No pending '+ke);
+  document.getElementById('pendingEmptyD').textContent=TT('有新的'+kz+'指派時會出現在這裡。','New '+ke+' will appear here when assigned.');
+  document.getElementById('doneEmptyT').textContent=TT('目前還沒有已完成的'+kz,'No completed '+ke+' yet');
+  document.getElementById('doneEmptyD').textContent=TT('考完後會出現在這裡。','Completed tests will appear here.');
+  renderTabCounts();
   var pendEmpty=document.getElementById('pendingEmpty'), pendMoreWrap=document.getElementById('pendingMoreWrap');
   if(pend.length===0){
     document.getElementById('pendingList').innerHTML='';
@@ -621,6 +665,12 @@ function moreLoadLabel(remain){
   return TLI_I18N.t('載入更多（還有 ',{en:'Load more (',ja:'さらに読み込む（残り ',de:'Mehr laden (noch '}) +
     remain + TLI_I18N.t(' 份）',{en:' left)',ja:' 件）',de:' )'});
 }
+/* 20261214 使用者指示：頁籤旁顯示待完成數量（不受搜尋影響；0 不顯示）。20261215 使用者指示（BugSmash #107）：數量跟著「課程」篩選變 */
+function renderTabCounts(){
+  var c={unit:0,quiz:0,stage:0};
+  Object.keys(COURSE_ASSESSMENTS).forEach(function(k){ var a=COURSE_ASSESSMENTS[k]; if(a.status==='pending' && c[a.kind]!=null && (!crsFilter || crsOf(a)===crsFilter)) c[a.kind]++; });
+  Object.keys(c).forEach(function(k){ var el=document.getElementById('ptCnt-'+k); if(el){ el.textContent=c[k]?String(c[k]):''; el.setAttribute('aria-label',TLI_I18N.t(c[k]+' 份待完成',c[k]+' pending')); } });
+}
 function reqBadge(a){
   return '<span class="badge '+(a.required?'badge-warn':'badge-muted')+'">'+
     (a.required?TLI_I18N.t('必要',{en:'Required',ja:'必須',de:'Erforderlich'}):TLI_I18N.t('選做',{en:'Optional',ja:'任意',de:'Optional'}))+
@@ -632,18 +682,21 @@ function pendingCardHtml(a){
   var descText = a.source==='wordwall' ? TLI_I18N.t('Wordwall 互動練習',{en:'Wordwall Interactive Practice',ja:'Wordwall インタラクティブ練習',de:'Wordwall interaktive Übung'})
     : TLI_I18N.t('共 '+(a.questions || BASE_QUESTIONS).length+' 題・限時 '+(a.timeLimit||15)+' 分鐘・達標門檻 '+(a.passScore||60)+' 分',{en:'Total '+(a.questions || BASE_QUESTIONS).length+' questions · '+(a.timeLimit||15)+'-minute limit · Pass mark '+(a.passScore||60),ja:'全'+(a.questions || BASE_QUESTIONS).length+'問・制限時間'+(a.timeLimit||15)+'分・合格点'+(a.passScore||60)+'点'});
   var dueText = a.due ? (TLI_I18N.t('・期限 ',{en:' · Due ',ja:'・期限 ',de:' · Frist '})+a.due) : '';
+  var cdHtml = (a.cdEnd && window.TLI_PL) ? '<span class="small" style="flex-shrink:0;white-space:nowrap;">'+TLI_PL.quizCdHtml(a.cdEnd)+'</span>' : ''; /* 20261215 使用者指示：單元考作答中顯示倒數，放卡片右上角 */
   var statusText = isRetake ? TLI_I18N.t('未及格待補考',{en:'Failed, retake needed',ja:'不合格・再受験が必要',de:'Nicht bestanden, Wiederholung erforderlich'})
     : TLI_I18N.t('尚未作答',{en:'Not answered yet',ja:'未回答',de:'Noch nicht beantwortet'});
   var actionText = a.source==='wordwall' ? TLI_I18N.t('開始練習',{en:'Start Practice',ja:'練習を始める',de:'Übung starten'})
     : (isRetake ? TLI_I18N.t('補考',{en:'Retake',ja:'再受験',de:'Wiederholen'}) : TLI_I18N.t('開始作答',{en:'Start',ja:'開始する',de:'Beginnen'}));
   return '' +
-    '<div class="card quiz-card">' +
-      '<span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> <span class="badge badge-muted">'+(KIND_LABEL[a.kind]||'')+'</span> '+reqBadge(a)+srcBadge(a)+
+    '<div class="card quiz-card" data-uq-box>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;"><div>' +
+      '<span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> '+reqBadge(a)+srcBadge(a)+ /* 20261214 使用者指示：頁籤已分種類，拿掉種類標籤 */
+      '</div>'+cdHtml+'</div>' +
       '<h3 style="margin:8px 0 4px;font-size:15.5px;">'+NM(a.title)+'</h3>' +
       '<p class="small muted" style="margin:0;">'+descText+dueText+'</p>' +
       '<div class="flex-between" style="margin-top:12px;">' +
-        '<span class="small muted">'+statusText+'</span>' +
-        '<button class="btn btn-accent btn-sm" onclick="startAssessment(\''+a.id+'\')">'+actionText+'</button>' +
+        '<span class="small muted">'+(isRetake?statusText:'')+'</span>' + /* 20261214 使用者指示：拿掉「尚未作答」，補考保留「未及格待補考」 */
+        '<button class="btn btn-accent btn-sm" data-uq-go onclick="startAssessment(\''+a.id+'\')">'+actionText+'</button>' +
       '</div>' +
     '</div>';
 }
@@ -659,7 +712,7 @@ function doneCardHtml(a){
   var viewFn = a.source==='wordwall' ? 'startAssessment' : 'viewDoneResult', retakeFn = failed ? 'retakeFailed' : 'startDrill';
   return '' +
     '<div class="card quiz-card">' +
-      '<span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> <span class="badge badge-muted">'+(KIND_LABEL[a.kind]||'')+'</span> '+reqBadge(a)+srcBadge(a)+
+      '<span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> '+reqBadge(a)+srcBadge(a)+
       '<h3 style="margin:8px 0 4px;font-size:15.5px;">'+NM(a.title)+'</h3>' +
       '<p class="small muted" style="margin:0;">'+TLI_I18N.t('完成日 ',{en:'Completed on ',ja:'完了日 ',de:'Abgeschlossen am '})+a.doneDate+(a.source==='wordwall'?'':TLI_I18N.t('・達標門檻 '+(a.passScore||60)+' 分・已刷題 '+(a.attempts||1)+' 次',' · Pass mark '+(a.passScore||60)+' · Attempts: '+(a.attempts||1)))+'</p>' +
       '<div class="flex-between" style="margin-top:12px;">' +
@@ -687,7 +740,9 @@ function startAssessment(id){
     showPracticeEmbed(a);
     return;
   }
+  if(a.kind==='quiz' || a.kind==='unit') setPageTab(a.kind); /* 20261214：深連結開啟時切到對應頁籤 */
   if(a.status==='passed'){ setListTab('done', subBtns[1]); showResultDirect(a); return; }
+  if(a.onsite && a.ctrl && a.ctrl!=='open'){ if(a.status==='failed'){ setListTab('done', subBtns[1]); showResultDirect(a); } return; } /* 20261215：老師設定的開放期間外不能作答，不及格的只能查看結果 */
   setListTab('pending', subBtns[0]);
   beginAnswer(id,false);
 }
@@ -699,6 +754,7 @@ function beginAnswer(id,drill){
   var a = COURSE_ASSESSMENTS[id];
   if(a) QUESTIONS = a.questions || BASE_QUESTIONS;
   aState = {mode:'course', refId:id, idx:0, answers:{}, flags:{}, secLeft:((a && a.timeLimit) || 15)*60, timerId:null, drill:!!drill};
+  aState.cardOrder = fcOrders(!!(a && a.shuffleOptions)); fcSel = null; /* 20261216 使用者指示：填空選擇的詞卡依測驗「選項順序」設定隨機排序（後台 a22 建立測驗 shuffleOptions；客戶測驗規格書：填空詞卡一併適用）；每次開始作答洗牌一次，同一次作答中順序不變 */
   document.getElementById('view-list').classList.add('hidden');
   document.getElementById('view-result').classList.add('hidden');
   document.getElementById('view-answer').classList.remove('hidden');
@@ -781,10 +837,11 @@ function renderQNav(){
   var answeredCount = Object.keys(aState.answers).length;
   document.getElementById('qProgressBar').style.width = Math.round(answeredCount/QUESTIONS.length*100)+'%';
 }
-function jumpQuestion(i){ aState.idx=i; renderQuestion(); renderQNav(); }
+function jumpQuestion(i){ aState.idx=i; fcSel=null; renderQuestion(); renderQNav(); }
 function stepQuestion(delta){
   var next=aState.idx+delta;
   if(next<0||next>=QUESTIONS.length) return;
+  fcSel=null;
   aState.idx=next; renderQuestion(); renderQNav();
 }
 function toggleFlag(){
@@ -795,13 +852,14 @@ function toggleFlag(){
 var TYPE_LABEL = {
   single: function(){ return TLI_I18N.t('單選題',{en:'Single Choice',ja:'単一選択問題',de:'Einfachauswahl'}); },
   multi: function(){ return TLI_I18N.t('多選題',{en:'Multiple Choice',ja:'複数選択問題',de:'Mehrfachauswahl'}); },
-  fill: function(){ return TLI_I18N.t('填空題',{en:'Fill in the Blank',ja:'穴埋め問題',de:'Lückentext'}); },
+  fill: function(){ return TLI_I18N.t('填空選擇',{en:'Fill-in Choice',ja:'穴埋め選択',de:'Lückentext (Auswahl)'}); }, /* 20261216：題型名稱同後台 a22 與客戶規格書 Q-02 */
   listening: function(){ return TLI_I18N.t('聽力題',{en:'Listening',ja:'リスニング問題',de:'Hörverständnis'}); }
 };
 function renderQuestion(){
   var q = QUESTIONS[aState.idx];
   document.getElementById('qTypeBadge').textContent = TYPE_LABEL[q.type]() + (q.type==='multi'?TLI_I18N.t('（可複選）',{en:' (multi-select)',ja:'（複数選択可）',de:' (Mehrfachauswahl möglich)'}):'');
   document.getElementById('qText').textContent = (aState.idx+1)+'. '+q.text;
+  if(q.type==='fill') document.getElementById('qText').innerHTML = (aState.idx+1)+'. '+fcStemHtml(q); /* 20261216 填空選擇 */
   document.getElementById('qText').style.whiteSpace = 'pre-line'; /* 題目第二行為拼音 */
   document.getElementById('qFlagBtn').classList.toggle('on', !!aState.flags[aState.idx]);
   document.getElementById('qPrevBtn').disabled = aState.idx===0;
@@ -828,10 +886,70 @@ function renderQuestion(){
       return '<div class="option-row'+(sel?' selected':'')+'" onclick="selectMulti('+i+')"><span class="opt-mark square">'+(sel?ICON_CHECK:'')+'</span>'+opt+'</div>';
     }).join('');
   } else if(q.type==='fill'){
-    var val = aState.answers[aState.idx] || '';
-    html += '<input class="fill-input" type="text" placeholder="'+TLI_I18N.t('請輸入答案',{en:'Enter your answer',ja:'回答を入力してください',de:'Antwort eingeben'})+'" value="'+val.replace(/"/g,'&quot;')+'" oninput="answerFill(this.value)">';
+    var used = (aState.answers[aState.idx] || []);
+    html += '<p class="fc-hint">'+TLI_I18N.t('把詞卡拖曳到空格，或先點詞卡再點空格；點已填入的空格可以移回。',{en:'Drag a card into a blank, or tap a card and then a blank. Tap a filled blank to put the card back.'})+'</p>';
+    var ord = (aState.cardOrder && aState.cardOrder[aState.idx]) || q.cards.map(function(_,j){ return j; });
+    html += '<div class="fc-bank">'+ord.map(function(i){ var c = q.cards[i]; var u = used.indexOf(i)>-1; return '<button type="button" class="fc-card'+(u?' used':'')+(fcSel===i?' sel':'')+'" data-c="'+i+'"'+(u?' disabled aria-disabled="true"':'')+' aria-pressed="'+(fcSel===i)+'">'+fcEsc(c)+'</button>'; }).join('')+'</div>';
   }
   body.innerHTML = html;
+  if(q.type==='fill') fcBind();
+}
+/* 20261216 使用者指示：填空改成符合客戶《TLI Connect 練習測驗系統 教學需求規格書_1A階段考題及功能》Q-02「填空選擇」與 C4 拖曳：拖曳詞卡到空格、一題多格、含干擾詞卡、可逐格給分；除拖曳外也可「點選詞卡 → 點選空格」，手機觸控可拖曳。作答值＝每格放入的詞卡索引陣列（沒放為 null）；每張詞卡只能放一格（C4-1 一對一） */
+var fcSel = null, FC_BLANK = /_{2,}|＿{2,}/g;
+/* 20261216 使用者指示：填空選擇的詞卡依測驗「選項順序」設定隨機排序（後台 a22 建立測驗 shuffleOptions；客戶測驗規格書：填空詞卡一併適用）。回傳 {題號: 詞卡顯示順序}；作答值仍記詞卡原本的索引，計分不受影響 */
+function fcOrders(shuffle){
+  var o = {};
+  QUESTIONS.forEach(function(q,i){
+    if(q.type!=='fill' || !q.cards) return;
+    var a = q.cards.map(function(_,j){ return j; });
+    if(shuffle){ for(var k=a.length-1;k>0;k--){ var r = Math.floor(Math.random()*(k+1)), t = a[k]; a[k] = a[r]; a[r] = t; } }
+    o[i] = a;
+  });
+  return o;
+}
+function fcEsc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fcBlanks(q){ return (q.text.match(FC_BLANK) || []).length; }
+function fcStemHtml(q){
+  var cur = aState.answers[aState.idx] || [], k = -1;
+  return fcEsc(q.text).replace(FC_BLANK, function(){ k++; var c = cur[k]; var f = c!=null;
+    return '<span class="fc-slot'+(f?' filled':'')+(!f && fcSel!=null?' ready':'')+'" data-k="'+k+'" role="button" tabindex="0" aria-label="'+TLI_I18N.t('第 '+(k+1)+' 格',{en:'Blank '+(k+1)})+(f?'：'+fcEsc(q.cards[c]):'')+'">'+(f?fcEsc(q.cards[c]):'&nbsp;')+'</span>'; });
+}
+function fcPlace(k, ci){
+  var q = QUESTIONS[aState.idx], n = fcBlanks(q), cur = (aState.answers[aState.idx] || []).slice();
+  while(cur.length<n) cur.push(null);
+  if(ci==null){ cur[k] = null; }
+  else { var was = cur.indexOf(ci); if(was>-1) cur[was] = null; cur[k] = ci; }
+  fcSel = null;
+  if(cur.every(function(v){ return v==null; })) delete aState.answers[aState.idx]; else aState.answers[aState.idx] = cur;
+  renderQuestion(); renderQNav();
+}
+function fcBind(){
+  document.querySelectorAll('#qText .fc-slot').forEach(function(sl){
+    var k = +sl.getAttribute('data-k');
+    function act(){ var cur = aState.answers[aState.idx] || []; if(fcSel!=null) fcPlace(k, fcSel); else if(cur[k]!=null) fcPlace(k, null); }
+    sl.onclick = act; sl.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } };
+  });
+  document.querySelectorAll('#qBody .fc-card').forEach(function(cd){
+    var ci = +cd.getAttribute('data-c'); if(cd.disabled) return;
+    cd.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fcSel = fcSel===ci ? null : ci; renderQuestion(); } };
+    cd.onpointerdown = function(e){
+      if(e.button && e.button!==0) return; e.preventDefault();
+      var sx = e.clientX, sy = e.clientY, ghost = null, over = null;
+      function slotAt(x,y){ var el = document.elementFromPoint(x,y); return el && el.closest ? el.closest('.fc-slot') : null; }
+      function mv(ev){
+        if(!ghost && Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy) < 6) return;
+        if(!ghost){ ghost = cd.cloneNode(true); ghost.classList.add('fc-ghost'); ghost.classList.remove('sel'); document.body.appendChild(ghost); }
+        ghost.style.left = ev.clientX+'px'; ghost.style.top = ev.clientY+'px';
+        var s2 = slotAt(ev.clientX, ev.clientY); if(over && over!==s2) over.classList.remove('over'); over = s2; if(over) over.classList.add('over');
+      }
+      function up(ev){
+        document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+        if(!ghost){ fcSel = fcSel===ci ? null : ci; renderQuestion(); return; }   /* 沒有移動＝點選詞卡 */
+        ghost.remove(); var tg = slotAt(ev.clientX, ev.clientY); if(tg) fcPlace(+tg.getAttribute('data-k'), ci); else if(over) over.classList.remove('over');
+      }
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    };
+  });
 }
 function selectSingle(i){ aState.answers[aState.idx]=i; renderQuestion(); renderQNav(); }
 function selectMulti(i){
@@ -886,24 +1004,27 @@ function confirmSubmit(){
   showCourseResult(result, a);
 }
 function scoreQuiz(){
-  var correctCount=0;
+  var correctCount=0, points=0;
   var skillTotal={聽:0,說:0,讀:0,寫:0}, skillCorrect={聽:0,說:0,讀:0,寫:0};
   var reviews = QUESTIONS.map(function(q,i){
     var given = aState.answers[i];
-    var ok=false;
+    var ok=false, credit=null;
     if(q.type==='single'||q.type==='listening'){ ok = given===q.answer; }
     else if(q.type==='multi'){
       var g=(given||[]).slice().sort();
       var a=q.answer.slice().sort();
       ok = g.length===a.length && g.every(function(v,idx){return v===a[idx];});
-    } else if(q.type==='fill'){
-      ok = !!given && q.answer.indexOf(String(given).trim())>-1;
+    } else if(q.type==='fill'){ /* 20261216 填空選擇：每格比對詞卡；perBlank＝逐格給分 */
+      var g2 = given || [], hit = 0;
+      q.answer.forEach(function(ans,k){ if(g2[k]!=null && q.cards[g2[k]]===ans) hit++; });
+      ok = hit===q.answer.length; if(q.perBlank) credit = hit/q.answer.length;
     }
     if(ok) correctCount++;
+    points += credit!=null ? credit : (ok?1:0);
     skillTotal[q.skill]++; if(ok) skillCorrect[q.skill]++;
     return {q:q, given:given, ok:ok};
   });
-  var score = Math.round(correctCount/QUESTIONS.length*100);
+  var score = Math.round(points/QUESTIONS.length*100); /* 20261216：逐格給分的題目以答對格數比例計入 */
   return {score:score, correctCount:correctCount, total:QUESTIONS.length, skillTotal:skillTotal, skillCorrect:skillCorrect, reviews:reviews};
 }
 function resultOf100(){ return TLI_I18N.t('／100',{en:'/100',ja:'／100',de:'/100'}); }
@@ -972,7 +1093,7 @@ function showResultDirect(a){
   aState = {mode:'course', refId:a.id, idx:0, answers:{}, flags:{}};
   QUESTIONS.forEach(function(qq,i){
     if(qq.type==='multi') aState.answers[i]=qq.answer.slice();
-    else if(qq.type==='fill') aState.answers[i]=qq.answer[0];
+    else if(qq.type==='fill') aState.answers[i]=qq.answer.map(function(t){ return qq.cards.indexOf(t); }); /* 20261216 */
     else aState.answers[i]=qq.answer;
   });
   var demoResult = scoreQuiz();
@@ -1035,7 +1156,7 @@ function renderReview(result){
   document.getElementById('reviewList').innerHTML = result.reviews.map(function(r,i){
     var q=r.q;
     var yourAns = formatAnswer(q, r.given);
-    var correctAns = formatAnswer(q, q.type==='multi'?q.answer:(q.type==='fill'?q.answer[0]:q.answer));
+    var correctAns = q.type==='fill' ? q.answer.map(function(t,k){ return (q.answer.length>1?TLI_I18N.t('第 '+(k+1)+' 格 ',{en:'Blank '+(k+1)+': '}):'')+t; }).join('、') : formatAnswer(q, q.type==='multi'?q.answer:q.answer); /* 20261216 填空選擇 */
     return '' +
       '<div class="review-item">' +
         '<div class="review-head" onclick="toggleReview('+i+')">' +
@@ -1055,13 +1176,15 @@ function formatAnswer(q, val){
   if(val===undefined||val===null||val==='') return notAnswered;
   if(q.type==='single'||q.type==='listening'){ return q.options[val]; }
   if(q.type==='multi'){ return (val||[]).map(function(i){return q.options[i];}).join('、') || notAnswered; }
+  if(q.type==='fill'){ if(!Array.isArray(val) || val.every(function(v){ return v==null; })) return notAnswered; /* 20261216 填空選擇：依格列出放入的詞卡 */
+    return q.answer.map(function(t,k){ var c = val[k]; return (q.answer.length>1?TLI_I18N.t('第 '+(k+1)+' 格 ',{en:'Blank '+(k+1)+': '}):'')+(c!=null ? q.cards[c] : TLI_I18N.t('（空）',{en:'(blank)'})); }).join('、'); }
   return String(val);
 }
 function toggleReview(i){ document.getElementById('reviewDetail'+i).classList.toggle('open'); }
 function retakeQuiz(){
   if(!aState){ backToQuizList(); return; }
   var a=COURSE_ASSESSMENTS[aState.refId];
-  if(a && a.onsite && a.retake!==false && a.status==='passed'){ beginAnswer(a.id,true); return; } /* 20261126：已完成且可重複作答 → 直接再刷一次 */
+  if(a && (a.onsite || a.vod) && a.retake!==false && a.status==='passed'){ beginAnswer(a.id,true); return; } /* 20261126：已完成且可重複作答 → 直接再刷一次 */
   if(a && aState.drill){ beginAnswer(a.id,true); }
   else if(a){ if(a.status!=='passed') a.status='pending'; startAssessment(a.id); }
   else backToQuizList();
@@ -1075,7 +1198,7 @@ function retakeQuiz(){
     if(a && a.onsite && window.TLI_PL && a.score != null && a.status === 'passed'){ var _st0 = TLI_PL.unitQuizState(TLI_PL.me().rid, a.n) || {}; if(!_st0.real){ TLI_PL.saveUnitQuiz(TLI_PL.me().rid, id, a.score, a.spent); } }
     window._quizSpent = (aState && aState.secLeft != null) ? ((a && a.timeLimit) || 15) * 60 - aState.secLeft : null; /* 本次作答時間（秒） */
     _submit();
-    if(a && a.onsite && res && window.TLI_PL){ TLI_PL.saveUnitQuiz(TLI_PL.me().rid, id, res.score, window._quizSpent); if(!(aState && aState.drill)){ a.spent = window._quizSpent; } }
+    if(a && (a.onsite || a.vod) && res && window.TLI_PL){ /* 20261216：影音課程單元測驗也寫回 */ TLI_PL.saveUnitQuiz(TLI_PL.me().rid, id, res.score, window._quizSpent); if(!(aState && aState.drill)){ a.spent = window._quizSpent; } }
     embedPost({type:'done', id:id, score: res ? res.score : null}); };
   beginAnswer = function(id, drill){ _begin(id, drill); embedPost({type:'answering', id:id}); };
   if(EMBED){ backToQuizList = function(){ stopTimer(); embedPost({type:'close'}); }; }
@@ -1089,7 +1212,7 @@ function applyDeepLinks(){
     var cid=params.get('course');
     if(cid && COURSE_ASSESSMENTS[cid] && params.get('drill')==='1' && COURSE_ASSESSMENTS[cid].retake!==false) startDrill(cid); /* 20261126：教室頁「再刷一次」 */
     else if(cid && COURSE_ASSESSMENTS[cid] && params.get('view')==='result' && COURSE_ASSESSMENTS[cid].score != null) showResultDirect(COURSE_ASSESSMENTS[cid]); /* 教室頁「查看結果」：未達標也直接看成績 */
-    else if(cid && COURSE_ASSESSMENTS[cid]) startAssessment(cid);
+    else if(cid && COURSE_ASSESSMENTS[cid] && !(COURSE_ASSESSMENTS[cid].onsite && COURSE_ASSESSMENTS[cid].ctrl!=='open')) startAssessment(cid); /* 20261215：老師未開始或已結束的單元測驗不能作答 */
   }
 }
 
@@ -1097,8 +1220,9 @@ function applyDeepLinks(){
 function stageCardHtml(a){
   var st=a.status, TT=TLI_I18N.t;
   var rangeZh = a.src==='tli' ? '適用 '+a.range : '老師自訂題目', rangeEn = a.src==='tli' ? 'Covers '+a.range.replace('第 ','Lessons ').replace(' 課','').replace('–','-') : 'Teacher-defined questions',
-      rangeJa = a.src==='tli' ? '対象：'+a.range.replace('第 ','第').replace(' 課','課') : '講師設定の問題';   /* 日文（2026-11-19，BugSmash #35） */
-  var srcBadge = '<span class="badge badge-muted">'+(a.src==='tli'?TT('TLI 教材固定題','TLI material (fixed)'):TT('老師自訂','Teacher-defined'))+'</span>';
+      rangeJa = a.src==='tli' ? '対象：'+a.range.replace('第 ','第').replace(' 課','課') : '講師設定の問題';
+  if(a.src==='course'){ rangeZh='課程設定的測驗'; rangeEn='Set by the course'; rangeJa='コース設定のテスト'; } /* 20261215：期初／階段／期末測驗 */   /* 日文（2026-11-19，BugSmash #35） */
+  var srcBadge = a.src==='course' ? '' : '<span class="badge badge-muted">'+(a.src==='tli'?TT('TLI 教材固定題','TLI material (fixed)'):TT('老師自訂','Teacher-defined'))+'</span>';
   var badge, line, act='';
   if(st==='pending'){
     badge='<span class="badge badge-warn">'+TT('已指派待作答','Assigned, not yet taken')+'</span>';
@@ -1110,25 +1234,29 @@ function stageCardHtml(a){
   } else {
     badge='<span class="badge '+(st==='passed'?'badge-ok':'badge-full')+'">'+TT('已作答（'+a.score+' 分）',{en:'Taken ('+a.score+' pts)',ja:'受験済み（'+a.score+'点）'})+'</span>';
     line=TT(rangeZh+'・完成日 '+a.doneDate+'・門檻 '+a.passScore+' 分・'+(st==='passed'?'已通過':'未通過'),{en:rangeEn+' · Completed '+a.doneDate+' · Pass mark '+a.passScore+' · '+(st==='passed'?'Passed':'Not passed'),ja:rangeJa+'・完了日 '+a.doneDate+'・合格点 '+a.passScore+'点・'+(st==='passed'?'合格':'不合格')});
-    act = st==='failed' ? '<button class="btn btn-accent btn-sm" onclick="startAssessment(\''+a.id+'\')">'+TT('再次報考','Retake exam')+'</button>'
+    act = st==='failed' ? (a.onsite && a.ctrl!=='open' ? '<button class="btn btn-outline btn-sm" onclick="startAssessment(\''+a.id+'\')">'+TT('查看結果','View result')+'</button>' /* 20261215：老師設定的開放期間外不能再次報考，只能查看結果 */ : '<button class="btn btn-accent btn-sm" onclick="startAssessment(\''+a.id+'\')">'+TT('再次報考','Retake exam')+'</button>')
       : '<span class="cd-bar"><button class="btn btn-outline btn-sm" onclick="startAssessment(\''+a.id+'\')">'+TT('查看結果','View result')+'</button>'+(a.certNo?'<a class="btn btn-primary btn-sm" href="m19_certificates.html?cert='+encodeURIComponent(a.certNo)+'">'+TT('查看證書','View certificate')+'</a>':'')+'</span>';
   }
-  return '<div class="card quiz-card"><span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> <span class="badge badge-muted">'+KIND_LABEL[a.kind]+'</span> '+srcBadge+
+  return '<div class="card quiz-card"><span class="badge badge-info">'+NM(a.course)+'・'+a.level+'</span> '+srcBadge+ /* 20261214 使用者指示：拿掉「階段考」標籤（與頁籤重複） */
     '<h3 style="margin:8px 0 4px;font-size:15.5px;">'+NM(a.title)+'</h3><p class="small muted" style="margin:0;">'+line+'</p>'+
     '<div class="flex-between" style="margin-top:12px;">'+badge+act+'</div></div>';
 }
 function renderStageList(){
+  renderCrsSel();
   var q=(document.getElementById('stageSearch').value||'').trim().toLowerCase();
-  var sv=document.getElementById('stageStatus').value;
+  var sv=''; /* 20261214：狀態篩選已拿掉 */
   var list=Object.keys(COURSE_ASSESSMENTS).map(function(x){return COURSE_ASSESSMENTS[x];}).filter(function(a){
     var grp = (a.status==='passed'||a.status==='failed') ? 'done' : a.status;
-    return isStageKind(a) && (!q||(a.title+' '+a.course+' '+NM(a.title)+' '+NM(a.course)).toLowerCase().indexOf(q)>-1) && (!sv||grp===sv);
+    return isStageKind(a) && (!crsFilter || crsOf(a)===crsFilter) && (!q||(a.title+' '+a.course+' '+NM(a.title)+' '+NM(a.course)).toLowerCase().indexOf(q)>-1) && (!sv||grp===sv);
   }).sort(function(a,b){
     var o={pending:0,absent:1,failed:2,passed:2}; if(o[a.status]!==o[b.status]) return o[a.status]-o[b.status];
     return new Date(b.due||b.doneDate)-new Date(a.due||a.doneDate);
   });
-  document.getElementById('stageList').innerHTML=list.map(stageCardHtml).join('');
+  document.getElementById('stageList').innerHTML=list.map(stageCardHtml).join(''); renderTabCounts();
   document.getElementById('stageEmpty').classList.toggle('hidden',list.length>0);
+  /* 20261214 使用者指示：沒有搜尋時寫「目前沒有階段考」，有搜尋才寫查無符合 */
+  document.getElementById('stageEmptyT').textContent = q ? TLI_I18N.t('沒有符合條件的考試','No matching exams') : TLI_I18N.t('目前沒有階段考','No stage exams yet');
+  document.getElementById('stageEmptyD').textContent = q ? TLI_I18N.t('換個關鍵字再試一次。','Try a different keyword.') : TLI_I18N.t('有新的階段考指派時會出現在這裡。','New stage exams will appear here when assigned.');
 }
 /* 程度測驗紀錄：讀 m21 寫入的 localStorage，加上既有一筆歷史紀錄 */
 var PL_KEY='tliPlacementResults_v1';
@@ -1165,6 +1293,7 @@ function renderPlacement(){
 function togglePl(i){ var el=document.getElementById('plDetail'+i); if(el) el.classList.toggle('open'); }
 function setPageTab(name){
   document.querySelectorAll('#pageTabs .tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.pt===name); });
+  if(name==='quiz' || name==='unit'){ if(courseKind!==name){ courseKind=name; pendingShown=QUIZ_PAGE_SIZE; doneShown=QUIZ_PAGE_SIZE; renderCourseList(); } name='unit'; } /* 20261214：課次考、單元考共用 pagepanel-unit */
   ['unit','stage','placement'].forEach(function(n){ var el = document.getElementById('pagepanel-'+n); if(el) el.classList.toggle('active', n===name); /* 專案合作學員已移除程度測驗面板 */ });
 }
 
@@ -1174,7 +1303,7 @@ renderCourseList(); renderStageList(); renderPlacement();
 (function(){ var proj=false; try{ var ss=JSON.parse(sessionStorage.getItem('tliPLSession_v1')||'{}'); proj=ss.mode==='project'; }catch(e){}
   if(proj){ var tb=document.querySelector('[data-pt="placement"]'); if(tb) tb.style.display='none'; var pp=document.getElementById('pagepanel-placement'); if(pp) pp.remove(); var q=new URLSearchParams(location.search); if(q.get('tab')==='placement') history.replaceState(null,'','m11_quiz.html'); }
 })();
-(function(){ var t=new URLSearchParams(location.search).get('tab'); if(document.getElementById('pagepanel-placement')===null && t==='placement') return; if(t==='stage'||t==='placement'||t==='unit') setPageTab(t); })();
+(function(){ var t=new URLSearchParams(location.search).get('tab'); if(document.getElementById('pagepanel-placement')===null && t==='placement') return; if(t==='stage'||t==='placement'||t==='unit'||t==='quiz') setPageTab(t); })();
 applyDeepLinks();
 
 // 全域 ESC 關閉：關閉目前開啟中的 sheet-overlay

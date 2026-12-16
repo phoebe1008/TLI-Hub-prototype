@@ -402,7 +402,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="card" data-plan-id="plan-e" style="margin-top:12px;">
       <div class="flex-between">
         <h3 style="margin:0;font-size:15px;" data-i18n="m01.continueLearningTitle">繼續學習</h3>
-        <a href="m08_self_paced.html" class="small muted" data-i18n="m01.btnGoSelfStudy">前往自學課程 ›</a>
+        <a href="m08_self_paced.html" class="small muted" data-i18n="m01.btnGoSelfStudy">前往影音課程 ›</a>
       </div>
       <div class="list-row" style="cursor:pointer;" onclick="location.href='m08_self_paced.html?course=c1&lesson=12'">
         <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg></div>
@@ -543,13 +543,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
         <p id="pjWelcomeSub">－</p>
         <p id="pjPeriod">－</p>
       </div>
-      <a class="btn btn-outline btn-sm" href="m04_course_detail.html" data-en="My Program ›">我的學習計劃 ›</a>
+      <a class="btn btn-outline btn-sm" href="m04_course_detail.html" data-en="My Program ›">我的方案 ›</a>
     </div>
 
-    <div class="section-title" data-en="Today's classes">今日課程</div><!-- BugSmash #43：學生視角用字 -->
+    <div class="section-title" data-en="Upcoming">即將到來</div><!-- 20261214 使用者指示（BugSmash #1）：「今日課程」改「即將到來」，列最近 5 堂（實體課堂次與已預約的 Lounge），往下長；原 BugSmash #43：學生視角用字 -->
     <div class="card"><div id="pjTodo"></div></div>
 
-    <div class="section-title" data-en="Learning resources">學習資源</div><!-- BugSmash #31 -->
+    <div class="section-title" data-en="Continue learning">繼續學習</div><!-- BugSmash #31；20261215 使用者指示（BugSmash #95）：「學習資源」改「繼續學習」 -->
     <div class="card">
       <div class="stack">
         <div class="list-row step-row">
@@ -557,11 +557,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
           <div class="body"><h4 data-en="Video course">影音課程</h4><!-- 20261125 使用者指示：專案合作學員端「自學課程」改稱「影音課程」 --><p id="pjCourseLine">－</p></div>
           <div class="trail"><button class="btn btn-primary btn-sm" onclick="location.href='m08_self_paced.html'" data-en="Continue learning">繼續學習</button></div>
         </div>
-        <!-- 20261125 使用者指示：學習資源加實體課資訊（上課時間、地點、下一堂＋查看課表）；課表為示意（同教師端教學行事曆） -->
-        <div class="list-row step-row">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg></div>
-          <div class="body"><h4 id="pjOnsiteTtl">－</h4><p id="pjOnsiteLine">－</p><p id="pjOnsiteNext">－</p></div>
-          <div class="trail"><button class="btn btn-outline btn-sm" onclick="location.href='m03_schedule.html'" data-en="View calendar">查看行事曆</button></div>
+        <!-- 20261214 使用者指示：拿掉實體課列（上課時間、下一堂與「即將到來」重複，行事曆左側選單已有）；保留影音課程進度與 Mandarin Lounge 本週額度 -->
         </div>
         <div class="list-row step-row">
           <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
@@ -1048,20 +1044,26 @@ function renderProjectView(){
   /* 基本資料簡述（20261125 合併原「我的班級」）：學校・班級・班級老師；學習期間 */
   set('pjWelcomeSub', U.partnerName+'・'+U.className+'・'+U.teacherName+T(' 老師',''));
   set('pjPeriod', T('學習期間 ','Study period ')+PL.mdLabel(U.from.slice(0,10))+' – '+PL.mdLabel(U.to.slice(0,10))+'（'+U.from.slice(0,4)+'）');
-  /* 實體課（20261125）：每週上課時間、地點與下一堂；課表為示意，與教師端教學行事曆同一份（_project_learning.js CLASS_SCHED） */
-  var CS = PL.CLASS_SCHED[U.classId], cls = PL.classSessions(U.classId), nx = cls.filter(function(x){ return !x.off && x.date >= PL.today; })[0];
-  if(CS){
-    set('pjOnsiteTtl', (CS.mode==='onsite' ? T('實體課','In-person class') : T('班級課','Class sessions'))+T('（',' (')+U.className+T('）',')'));
-    set('pjOnsiteLine', T('每','Every ')+PL.wd(CS.first)+' '+CS.start+'–'+CS.end+'・'+(CS.mode==='onsite' ? CS.room : T('線上','Online'))+T('（亞利桑那時間，示意）',' (Arizona time, sample)'));
-    set('pjOnsiteNext', nx ? T('下一堂：','Next: ')+PL.mdLabel(nx.date)+' '+PL.wd(nx.date)+' '+nx.start+T('・第 '+nx.n+' 堂',' · Session '+nx.n)+(nx.makeup ? T('（補課）',' (make-up)') : '')+(nx.mode==='online' ? T('・線上（',' · Online (')+PL.toolName(U.tool)+T('）',')') : '') : T('本期課程已全部結束','All sessions have ended'));
-  }
+  /* 班級課表（20261125）：與教師端教學行事曆同一份（_project_learning.js CLASS_SCHED），供下方「即將到來」使用；20261214 首頁學習資源的實體課列已拿掉 */
+  var CS = PL.CLASS_SCHED[U.classId], cls = PL.classSessions(U.classId);
   set('pjCourseLine', P.started ? T('已完成 ','Completed ')+P.done+'／'+P.total+T(' 個項目・',' items · ')+P.pct+'%' : T('尚未開始，從 1-1 開始','Not started — begin with 1-1'));
   set('pjLoungeLine', T('本週已用 ','Used this week ')+LG.used+'／'+LG.quota+T('・剩餘 ','・Left ')+LG.remaining+T(' 次',''));
   /* 待辦 */
   var next = PL.myBookings(U.rid).filter(function(b){ return b.status==='booked' && b.utc>PL.nowUtc; }).sort(function(a,b){return a.utc-b.utc;})[0];
   var rows = [];
   var ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
-  if(next){ rows.push([T('下一場 Mandarin Lounge：','Next Mandarin Lounge: ')+PL.mdLabel(next.date)+' '+next.time, PL.toolName(next.tool)+'・'+next.teacher, 'm16_classroom.html?lesson='+encodeURIComponent(next.id)+'&type=chat', T('進入教室','Enter')]); }
+  /* 20261214 使用者指示：標題列拿掉「第 n 堂」；灰色小字只留主題（班級課：單元主題，該堂改線上時加「本堂線上」；Lounge：場次主題）；教室與視訊工具（Teams）使用者說都拿掉。
+     20261214 使用者指示（BugSmash #1）：即將到來＝最近 5 堂（實體課堂次＋已預約的 Lounge，依時間排序），往下長；沒有任何即將到來時才顯示下方的提醒列 */
+  var upc = [];
+  PL.myBookings(U.rid).filter(function(b){ return b.status==='booked' && b.utc>PL.nowUtc; }).forEach(function(b){
+    upc.push({k:b.date+' '+b.time, h:T('Mandarin Lounge：','Mandarin Lounge: ')+PL.mdLabel(b.date)+' '+PL.wd(b.date)+' '+b.time, p:(b.topic ? T(b.topic, b.topicEn||b.topic) : ''), href:'m16_classroom.html?lesson='+encodeURIComponent(b.id)+'&type=chat', btn:T('進入教室','Enter')});
+  });
+  cls.filter(function(x){ return !x.off && x.date >= PL.today; }).slice(0,5).forEach(function(x){
+    upc.push({k:x.date+' '+x.start, h:T('學期班','Semester class') /* 20261215 使用者指示：「班級課」改稱「學期班」；20261216 使用者指示：實體上課的堂次也一律寫「學期班」，不再顯示「實體課」 */+'：'+PL.mdLabel(x.date)+' '+PL.wd(x.date)+' '+x.start+(x.makeup ? T('（補課）',' (make-up)') : ''), p:PL.classPlanTitle(x.n)+(x.mode==='online' ? T('・本堂線上','・Online this time') : ''), href:'m16_classroom.html?type=class&sess='+encodeURIComponent(x.id) /* 20261216 使用者指示：「課堂資訊」直接進該堂課堂資訊頁（原連到學習行事曆） */, btn:T('課堂資訊','Class info')});
+  });
+  upc.sort(function(a,b){ return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
+  upc.slice(0,5).forEach(function(x){ rows.push([x.h, x.p, x.href, x.btn]); });
+  if(rows.length){}
   else if(LG.remaining>0){ rows.push([T('預約本週的 Mandarin Lounge','Book your Mandarin Lounge for this week'), T('本週還剩 ','Left this week: ')+LG.remaining+T(' 次',''), 'm14_chat_booking.html', T('去預約','Book')]); }
   if(!P.started){ var s11 = PL.COURSES[0].chapters[0].sections[0]; rows.push([T('開始第一節自學','Start your first section'), '1-1　'+T(s11.zh,s11.en), 'm08_self_paced.html', T('開始','Start')]); }
   else if(P.lastGap>=7){ rows.push([T('已 '+P.lastGap+' 天沒有學習',{en:'No study for '+P.lastGap+' days',ja:P.lastGap+'日間学習していません'}), T('繼續單元進度','Pick up where you left off'), 'm08_self_paced.html', T('繼續','Continue')]); }

@@ -118,6 +118,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .sheet h3{margin:0 0 6px;font-size:16px;}
 .quota-card .q-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;}
 .quota-card .q-big{font-size:28px;font-weight:700;line-height:1.1;}
+.quota-card .q-wrap{display:flex;align-items:center;gap:24px;} .quota-card .q-main{flex:1;min-width:0;} /* 20261216 左資訊右按鈕 */
+.quota-card .q-go{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;} /* 20261216 */
+.quota-card .q-go-btn{display:inline-flex;align-items:center;gap:6px;padding:12px 20px;font-size:15px;}
+@media (max-width:600px){ .quota-card .q-go-btn{width:100%;justify-content:center;} .quota-card .q-wrap{flex-direction:column;align-items:stretch;gap:14px;} .quota-card .q-go{align-items:flex-start;text-align:left;} }
 .quota-card .q-big small{font-size:13px;color:var(--c-muted);font-weight:600;margin-left:4px;}
 .progress{height:8px;border-radius:6px;background:var(--c-border);overflow:hidden;margin-top:10px;}
 .progress>div{height:100%;background:var(--c-secondary);border-radius:6px;}
@@ -129,6 +133,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .next-box h4{margin:0 0 3px;font-size:14.5px;}
 .next-box p{margin:0;font-size:12.5px;color:var(--c-muted);}
 .tool-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px;}
+/* 20261216 依 1215 會議：可預約場次獨立全版面（?v=avail），篩選移到最上方；主頁只放入口 */
+.avail-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.avail-entry p{margin:2px 0 0;font-size:13px;color:var(--c-muted);}
+.av-back{display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;}
+.av-mode .tool-bar{margin:4px 0 14px;}
+.s-meta .prep{color:#B54708;}
 .tool-bar input[type=search]{flex:1;min-width:150px;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:9px 11px;font-size:13.5px;font-family:inherit;min-height:40px;}
 .select-sm{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;min-height:40px;}
 .mytab-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
@@ -150,6 +160,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px;}
 .wk-grid .dchip{min-width:0;padding:8px 2px;}
 .dchip.none{color:var(--c-muted);background:#F7F8FA;cursor:default;}
+.cnt .bkd{color:var(--c-success,#0B6B52);font-weight:700}
 .dchip .cnt{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--c-primary);}
 .dchip.none .cnt{color:var(--c-muted);font-weight:500;}
 .mo-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px;}
@@ -160,6 +171,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mo-grid .mo-d.none{background:#F7F8FA;color:var(--c-muted);cursor:default;}
 .mo-grid .mo-d.on{border-color:var(--c-primary);background:#E6EEF8;}
 .mo-grid .mo-blank{min-height:52px;}
+/* 20261216 使用者指示：日曆格子列出每場時間、主題、是否已預約；可預約場次頁加寬 */
+.av-mode .content{max-width:1180px;}
+.evs{display:flex;flex-direction:column;gap:4px;margin-top:6px;text-align:left;}
+.ev{display:block;border:1px solid #C9D8EC;background:#F3F7FC;border-radius:6px;padding:4px 6px;font-size:11.5px;line-height:1.35;color:var(--c-text);font-weight:500;}
+.ev .ev-t{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--c-primary);}
+.ev .ev-t i{font-style:normal;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:999px;background:#fff;}
+.ev .ev-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.ev.bk{background:#E7F6EF;border-color:#A8DCC4;} .ev.bk .ev-t{color:var(--c-success,#0B6B52);}
+.ev.full{background:#F2F4F7;border-color:var(--c-border);color:var(--c-muted);} .ev.full .ev-t{color:var(--c-muted);}
+.ev-more{font-size:11px;color:var(--c-muted);font-weight:600;padding-left:2px;}
+.wk-grid .dchip{display:flex;flex-direction:column;align-items:stretch;min-height:150px;padding:8px 6px;}
+.wk-grid .dchip:not(.none) .cnt{display:none;}
+.mo-grid .mo-d{min-height:110px;vertical-align:top;display:flex;flex-direction:column;}
+.mo-grid .mo-d .cnt{display:none;}
+.mo-grid .mo-d .ev .ev-n{-webkit-line-clamp:1;}
+@media (max-width:600px){
+  .wk-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;}
+  .wk-grid .dchip{flex:0 0 128px;scroll-snap-align:start;}
+  .mo-grid .mo-d{min-height:52px;}
+  .mo-grid .mo-d .evs{display:none;}
+  .mo-grid .mo-d .cnt{display:block;}
+}
 .sel-note{font-size:12.5px;color:var(--c-muted);margin:2px 0 8px;}
 .sel-note a{color:var(--c-primary);cursor:pointer;text-decoration:underline;margin-left:6px;}
 .sess{display:flex;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--c-border);}
@@ -176,6 +209,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .s-meta svg{width:14px;height:14px;flex:none;color:var(--c-muted);}
 .s-meta .full{color:#B42318;}
 .sess .s-act{flex:none;text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.sess .s-act.row{flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;} /* 20261214 使用者指示：「我的所有預約」進入教室、取消同一排 */
 @media(max-width:520px){
   .sess{flex-wrap:wrap;}
   .sess .s-time{width:auto;flex:none;}
@@ -183,6 +217,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .sess .s-act{flex:1 0 100%;flex-direction:row;justify-content:space-between;align-items:center;}
 }
 .badge-grp{background:#F3E8FD;color:#6B21A8;}
+.badge-lv{background:#EEF2F6;color:#344054;} /* 20261214 場次等級 */
 .badge-full{background:#FBEAEA;color:#B42318;}
 .opt-line{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--c-border);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;margin-top:8px;}
 .opt-line.on{border-color:var(--c-primary);background:#F7FAFF;}
@@ -231,8 +266,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <a class="nav-segment-link" href="m10_events.html" data-en="Events">活動</a>
     </nav>
 
-    <div class="page-h">Mandarin Lounge</div>
-    <p class="page-sub" id="subTxt" data-en="Group speaking sessions of 30 minutes, 6 to 10 learners each, led by a TLI teacher. A weekly quota applies.">團體場次，每場 30 分鐘、6–10 人，由 TLI 中心教師帶領。每週有預約額度。</p>
+    <a class="btn btn-outline btn-sm av-back hidden" id="avBack" href="m14_chat_booking.html" data-en="← Back to bookings">← 返回預約與報名</a>
+    <div class="page-h" id="pageH">Mandarin Lounge</div>
+    <!-- 20261214 使用者指示：拿掉頁面說明（團體場次、每場 30 分鐘…），subTxt 保留空節點避免其他程式報錯 -->
+    <p class="page-sub" id="subTxt" style="display:none"></p>
 
     <div class="card quota-card" id="quotaCard"></div>
     <div class="banner banner-warn hidden" id="quotaBanner" style="margin-top:12px;">
@@ -240,26 +277,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <div id="quotaBannerText"></div>
     </div>
 
-    <div class="section-title" data-en="My next session">我的下一場</div>
-    <div class="card" id="nextCard"></div>
+    <!-- 20261214 使用者指示（BugSmash #97）：整區移除「我的下一場」，由「我的所有預約」取代（進入教室、取消都在列表內）；20261211 指示：「我的預約」改名「我的所有預約」 -->
+    <!-- 20261214 使用者指示：預約頁先不放「同步到 Google 日曆」按鈕（學習行事曆、設定仍有） -->
+    <div class="section-title" id="myTitle" data-en="All my bookings">我的所有預約</div>
+    <div class="card" id="myCard">
+      <div class="mytab-row" id="myTabs"></div>
+      <div id="myList"></div>
+    </div>
 
-    <div class="section-title" data-en="Available sessions">可預約場次</div>
+    <div class="section-title" id="availTitle" data-en="Available sessions">可預約場次</div>
+    <div class="card avail-entry hidden" id="availEntry"></div>
+    <div id="availBody">
     <div class="cal-bar"><div class="vseg" id="viewSeg" role="tablist" aria-label="檢視方式"></div><div class="cal-nav" id="calNav"></div></div>
     <div id="dateStrip"></div>
+    <!-- 20261214 使用者指示（BugSmash #101）：加「方案」「等級」篩選，拿掉排序（依時間／依剩餘名額）；方案只有一個也顯示，預設第一個 -->
     <div class="tool-bar">
+      <select class="select-sm" id="planSel" aria-label="方案"></select>
+      <select class="select-sm" id="levelSel" aria-label="等級"></select>
+      <select class="select-sm" id="topicSel" aria-label="主題"></select><!-- 20261216 依 1215 會議：主題下拉，選項從現有場次的主題自動列出 -->
       <input type="search" id="q" data-en-ph="Search teacher or topic" placeholder="搜尋老師或主題" aria-label="搜尋">
-      <select class="select-sm" id="sortSel" aria-label="排序"></select>
       <label class="small muted" style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="onlyOpen"><span data-en="Open seats only">只看有名額</span></label>
     </div>
     <div class="card"><div id="sessList"></div>
       <div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm hidden" id="moreBtn" data-en="Show more">顯示更多</button></div>
     </div>
-
-    <div class="section-title" data-en="My bookings">我的預約</div>
-    <div class="card">
-      <div class="mytab-row" id="myTabs"></div>
-      <div id="myList"></div>
-    </div>
+    </div><!-- /availBody -->
 
     <div class="sheet-overlay hidden" id="ov" onclick="if(event.target===this)closeSheet()">
       <div class="sheet" id="sheetBody"></div>
@@ -289,12 +331,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 var PL = TLI_PL, T = PL.T, U = PL.me();
 /* 1A 專案合作學員只有 Mandarin Lounge，不顯示直營才有的團體與活動報名、活動分頁。
    20261125 使用者指示：選單改「預約與報名」（同 1B），上方分頁保留，一階段只顯示「Mandarin Lounge」一個分頁 */
-if(U.mode==='project'){ document.querySelectorAll('.nav-segment-link:not(.active)').forEach(function(a){ a.style.display='none'; }); }
+/* 20261215 使用者指示：一階段只有 Mandarin Lounge 一個分頁，整條分頁先拿掉（直營學員 1B 仍有三個分頁） */
+if(U.mode==='project'){ document.querySelector('.nav-segment').style.display='none'; }
 if(U.mode==='project'){ var _st=document.getElementById('subTxt'); _st.textContent='團體場次，每場 30 分鐘、6–10 人，由 TLI 中心教師帶領。每週有預約額度。'; _st.setAttribute('data-en','Group speaking sessions of 30 minutes, 6 to 10 learners each, led by TLI center teachers. A weekly quota applies.'); }
 function $(i){ return document.getElementById(i); }
+/* 20261216 依 1215 會議：「可預約場次」獨立為全版面頁面（同一頁加 ?v=avail），等級、方案、主題篩選移到最上方，方便直接瀏覽時間與內容；
+   主頁（預約與報名）保留本週額度與「我的所有預約」（取消在列表內），可預約場次只放入口。網址其他參數（sid、acct）照帶 */
+var AV = /[?&]v=avail(&|$)/.test(location.search);
+function selfHref(av){ var p = new URLSearchParams(location.search); if(av){ p.set('v','avail'); } else { p.delete('v'); } var q = p.toString(); return 'm14_chat_booking.html'+(q?'?'+q:''); }
+(function(){
+  document.body.classList.toggle('av-mode', AV);
+  if(AV){
+    ['myTitle','myCard','availTitle','quotaCard'].forEach(function(id){ $(id).classList.add('hidden'); }); /* 20261216 使用者指示：可預約場次頁不再重複顯示本週額度卡（主頁已有） */
+    var ns = document.querySelector('.nav-segment'); if(ns){ ns.style.display='none'; }
+    $('pageH').textContent = '可預約場次'; $('pageH').setAttribute('data-en','Available sessions');
+    $('avBack').classList.remove('hidden'); $('avBack').href = selfHref(false);
+    var tb = document.querySelector('#availBody .tool-bar'), ab = $('availBody'); ab.insertBefore(tb, ab.firstChild);
+  } else { $('availBody').classList.add('hidden'); $('availTitle').classList.add('hidden'); /* 20261216 使用者指示：「可預約場次」卡拿掉，按鈕併入上方額度卡右側（renderQuota）；原寫法見 .bak_20261216 */ }
+})();
 function showToast(msg){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt=setTimeout(function(){ t.classList.add('hidden'); },2600); }
 function toggleBell(){ var b=$('bellPanel'); if(b) b.classList.toggle('open'); }
-var SESS = [], state = {date:'all', sort:'time', q:'', open:false, shown:12, my:'up', view:'week', wk:PL.week, mo:PL.today.slice(0,7)};
+var SESS = [], state = {date:'all', plan:'', lv:'all', topic:'all', q:'', open:false, shown:12, my:'up', view:'week', wk:PL.week, mo:PL.today.slice(0,7)};
 
 function tzName(){ return U.mode==='project' ? T('亞利桑那時間（UTC-7）','Arizona time (UTC-7)') : T('台北時間','Taipei time'); }
 function endTime(t){ var p=t.split(':'); var m=(+p[0])*60+(+p[1])+30; return PL.pad(Math.floor(m/60)%24)+':'+PL.pad(m%60); }
@@ -313,12 +370,14 @@ function lg(){ return PL.lounge(U.rid, U.perWeek); }
 function renderQuota(){
   var L = lg(), pct = L.quota ? Math.round(L.used/L.quota*100) : 0;
   $('quotaCard').innerHTML =
-    '<div class="q-top"><div><div class="small muted" style="font-weight:700;">'+T('本週剩餘預約次數','Sessions left this week')+'（'+PL.mdLabel(L.week)+'–'+PL.mdLabel(L.weekEnd)+'）</div>'+
-    '<div class="q-big">'+L.remaining+'<small>／ '+L.quota+' '+T('次','sessions')+'</small></div></div>'+
-    '<div class="small muted" style="text-align:right;">'+T('已預約 ','Booked ')+L.used+T(' 次',' sessions')+'<br>'+T('取消預約會退回額度','Cancelling returns the quota')+'</div></div>'+
+    /* 20261216 使用者指示：左邊資訊（剩餘次數、進度條、已預約說明）、右邊按鈕 */
+    '<div class="q-wrap"><div class="q-main"><div class="q-top"><div><div class="small muted" style="font-weight:700;">'+T('本週剩餘預約次數','Sessions left this week')+'（'+PL.mdLabel(L.week)+'–'+PL.mdLabel(L.weekEnd)+'）</div>'+
+    '<div class="q-big">'+L.remaining+'<small>／ '+L.quota+' '+T('次','sessions')+'</small></div></div></div>'+
+    /* 20261216 使用者指示：「查看可預約場次」按鈕放在額度卡右側（原本下方另一張卡）；「接下來 7 天還有 n 場有名額」放在按鈕下方，已預約次數與退回額度說明移到進度條下方 */
     '<div class="progress'+(L.remaining===0?' warn':'')+'"><div style="width:'+pct+'%"></div></div>'+
-    '<div class="q-meta"><span>'+T('時間顯示：','Times shown in: ')+'<b>'+tzName()+'</b></span>'+
-    (U.mode==='project' ? '<span>'+T('額度由 ','Quota set by ')+'<b>'+PL.esc(U.partnerName)+'</b>'+T(' 專案設定','')+'</span>' : '')+'</div>';
+    '<div class="small muted" style="margin-top:8px;">'+T('已預約 ','Booked ')+L.used+T(' 次',' sessions')+'・'+T('取消預約會退回額度','Cancelling returns the quota')+'</div></div>'+
+    (AV ? '' : '<div class="q-go"><a class="btn btn-primary q-go-btn" href="'+selfHref(true)+'">'+T('查看可預約場次','View available sessions')+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>') /* 20261216 使用者指示：拿掉按鈕下方「接下來 7 天還有 n 場有名額」；按鈕改一般大小，箭頭換成 › 圖示 */+'</div>'+
+    ''; /* 20261214 使用者指示（BugSmash #99、#100）：移除「時間顯示…額度由…專案設定」整行；時區顯示方式待統一規劃（#93、#96） */
   $('quotaBanner').classList.toggle('hidden', L.remaining>0);
   $('quotaBannerText').textContent = T('本週額度已用完，本週內無法再預約新場次。取消既有預約可以退回額度，或等下週重新計算。','Your weekly quota is used up, so you cannot book more sessions this week. Cancel an existing booking to get a session back, or wait for next week.');
 }
@@ -326,6 +385,7 @@ function renderQuota(){
 function myUpcoming(){ return PL.myBookings(U.rid).filter(function(b){ return b.status==='booked' && b.utc>PL.nowUtc; }).sort(function(a,b){ return a.utc-b.utc; }); }
 function enterHref(b){ return 'm16_classroom.html?lesson='+encodeURIComponent(b.id)+'&type=chat&state=before'; }
 function renderNext(){
+  if(!$('nextCard')) return; /* 20261214 BugSmash #97：「我的下一場」已移除 */
   var n = myUpcoming()[0];
   if(!n){ $('nextCard').innerHTML = '<div class="empty-box">'+T('目前沒有預約的場次。從下方挑一個時段預約。','No session booked yet. Pick a time below.')+'</div>'; return; }
   $('nextCard').innerHTML = '<div class="next-box"><div><h4>'+dateLabel(n.date)+' '+n.time+'–'+endTime(n.time)+'</h4><p>'+typeName(n.type)+'・'+PL.toolName(n.tool)+'・'+PL.esc(n.teacher)+(n.topic?'・'+PL.esc(T(n.topic,n.topicEn)):'')+(U.mode==='project'?'<br>'+T('台北 ','Taipei ')+PL.mdLabel(n.tpDate)+' '+n.tpTime:'')+'</p></div>'+
@@ -343,7 +403,16 @@ function inPeriod(d){
   return true;
 }
 function dayCount(d){ return SESS.filter(function(s){ return s.date===d; }).length; }
-function cntTxt(n){ return n ? n+T(' 場',' sess.') : T('無場次','None'); }
+/* 20261214 使用者指示：場次數前面多顯示已約場次（有預約才顯示），例：已約 1・2 場 */
+function dayBooked(d){ return SESS.filter(function(s){ return s.date===d && s.mineBooking; }).length; }
+function cntTxt(n, d){ var bk = d ? dayBooked(d) : 0; return n ? (bk ? '<span class="bkd">'+T('已約 '+bk+' 場','Booked '+bk)+'</span> / ' : '')+n+T(' 場',' sess.') : T('無場次','None'); } /* 20261214 使用者指示：「已約 1 場 / 2 場」，已約用綠色（同「已預約」標籤）區別 */
+/* 20261216 使用者指示：週／月日曆格子直接列出當天每一場的時間、主題與是否已預約（已預約綠色、額滿灰色），可預約場次頁版面加寬。
+   手機寬度格子太窄，週改為可左右滑動，月仍只顯示場次數（cntTxt）。點格子仍是只看當天 */
+function dayEvs(d, max){
+  var a = SESS.filter(function(s){ return s.date===d; }).sort(function(x,y){ return x.time<y.time?-1:1; }), more = max && a.length>max ? a.length-max : 0;
+  return '<span class="evs">'+a.slice(0, max||a.length).map(function(s){ var st = s.mineBooking ? 'bk' : (s.full ? 'full' : '');
+    return '<span class="ev '+st+'"><span class="ev-t">'+s.time+(st==='bk' ? '<i>'+T('已預約','Booked')+'</i>' : (st==='full' ? '<i>'+T('額滿','Full')+'</i>' : ''))+'</span><span class="ev-n">'+PL.esc(T(s.topic,s.topicEn))+'</span></span>'; }).join('')+(more ? '<span class="ev-more">'+T('還有 '+more+' 場','+'+more+' more')+'</span>' : '')+'</span>';
+}
 function setView(v){ state.view=v; state.date='all'; state.shown=12; renderTabs(); renderList(); }
 function movePeriod(n){
   if(state.view==='week') state.wk = PL.addDays(state.wk, 7*n); else state.mo = addMonths(state.mo, n);
@@ -360,7 +429,7 @@ function renderTabs(){
     nav = '<button type="button" onclick="movePeriod(-1)"'+(atFirst?' disabled':'')+'>‹ '+T('前一週','Prev week')+'</button><span class="cal-lbl">'+PL.mdLabel(state.wk)+'–'+PL.mdLabel(PL.addDays(state.wk,6))+'</span><button type="button" onclick="movePeriod(1)">'+T('後一週','Next week')+' ›</button>';
     body = '<div class="wk-grid">';
     for(var i=0;i<7;i++){ var d = PL.addDays(state.wk, i), n = dayCount(d);
-      body += '<button type="button" class="dchip'+(state.date===d?' on':'')+(n?'':' none')+'" onclick="pickDay(\''+d+'\')"'+(n?'':' aria-disabled="true"')+'>'+PL.mdLabel(d)+'<small>'+PL.wd(d)+'</small><span class="cnt">'+cntTxt(n)+'</span></button>'; }
+      body += '<button type="button" class="dchip'+(state.date===d?' on':'')+(n?'':' none')+'" onclick="pickDay(\''+d+'\')"'+(n?'':' aria-disabled="true"')+'>'+PL.mdLabel(d)+'<small>'+PL.wd(d)+'</small><span class="cnt">'+cntTxt(n,d)+'</span>'+(n ? dayEvs(d) : '')+'</button>'; }
     body += '</div>';
   } else if(state.view==='month'){
     var atFirstM = state.mo <= PL.today.slice(0,7);
@@ -370,7 +439,7 @@ function renderTabs(){
     for(var d2 = start; d2 <= end; d2 = PL.addDays(d2,1)){
       if(d2.slice(0,7)!==state.mo){ body += '<div class="mo-blank"></div>'; continue; }
       var n2 = dayCount(d2);
-      body += '<button type="button" class="mo-d'+(state.date===d2?' on':'')+(n2?'':' none')+'" onclick="pickDay(\''+d2+'\')"'+(n2?'':' aria-disabled="true"')+'><b>'+(+d2.slice(8))+'</b>'+(n2?'<span class="cnt">'+cntTxt(n2)+'</span>':'')+'</button>';
+      body += '<button type="button" class="mo-d'+(state.date===d2?' on':'')+(n2?'':' none')+'" onclick="pickDay(\''+d2+'\')"'+(n2?'':' aria-disabled="true"')+'><b>'+(+d2.slice(8))+'</b>'+(n2?'<span class="cnt">'+cntTxt(n2,d2)+'</span>'+dayEvs(d2, 3):'')+'</button>';
     }
     body += '</div>';
   }
@@ -379,8 +448,16 @@ function renderTabs(){
     : T('只看 ','Showing ')+PL.mdLabel(state.date)+' '+PL.wd(state.date)+'<a onclick="pickDay(\''+state.date+'\')">'+T('看整'+(state.view==='week'?'週':'月'),'Show whole '+(state.view==='week'?'week':'month'))+'</a>')+'</div>';
   $('calNav').innerHTML = nav;
   $('dateStrip').innerHTML = body;
-  var sel=$('sortSel'); var cur=state.sort;
-  sel.innerHTML = '<option value="time">'+T('依時間','By time')+'</option><option value="seats">'+T('依剩餘名額','By open seats')+'</option>'; sel.value=cur;
+  /* 20261214 BugSmash #101：方案（預設第一個；沒有方案的身分不顯示）、等級（預設全部） */
+  var plans = PL.loungePlans(U), ps = $('planSel'); if(!state.plan && plans.length) state.plan = plans[0].id;
+  ps.classList.toggle('hidden', !plans.length);
+  ps.setAttribute('aria-label', T('方案','Plan')); ps.innerHTML = plans.map(function(p){ return '<option value="'+p.id+'">'+PL.esc(p.name)+'</option>' /* 20261216 使用者指示：下拉選項不重複顯示「方案：」「等級：」「主題：」；只留在「全部」那一項，讓預設狀態看得出是哪個篩選 */; }).join(''); ps.value = state.plan;
+  var ls = $('levelSel'); ls.setAttribute('aria-label', T('等級','Level'));
+  ls.innerHTML = '<option value="all">'+T('等級：全部','Level: All')+'</option>'+PL.LEVELS.map(function(l){ return '<option value="'+l+'">'+PL.levelName(l)+'</option>'; }).join(''); ls.value = state.lv;
+  /* 20261216 依 1215 會議：主題（從現有場次的主題自動列出，依出現順序；預設全部） */
+  var tp = [], ts = $('topicSel'); SESS.forEach(function(s){ if(s.topic && tp.every(function(x){ return x.zh!==s.topic; })){ tp.push({zh:s.topic, en:s.topicEn||s.topic}); } });
+  if(state.topic!=='all' && tp.every(function(x){ return x.zh!==state.topic; })){ state.topic='all'; }
+  ts.setAttribute('aria-label', T('主題','Topic')); ts.innerHTML = '<option value="all">'+T('主題：全部','Topic: All')+'</option>'+tp.map(function(x){ return '<option value="'+PL.esc(x.zh)+'">'+PL.esc(T(x.zh,x.en))+'</option>'; }).join(''); ts.value = state.topic;
 }
 
 function filtered(){
@@ -389,10 +466,12 @@ function filtered(){
     if(state.date!=='all' && s.date!==state.date) return false;
     if(!inPeriod(s.date)) return false;
     if(state.open && s.full) return false;
+    if(!PL.levelMatch(s.level, state.lv)) return false; /* 選某一等級時，「不限」的場次也列出 */
+    if(state.topic!=='all' && s.topic!==state.topic) return false; /* 20261216 主題篩選 */
+    /* 方案：專案合作學員只有一個方案，場次全部屬於這個方案，不另外過濾（場次與方案的對應規則待確認） */
     if(q){ var hay=(s.teacher+' '+(s.topic||'')+' '+(s.topicEn||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
     return true;
   });
-  if(state.sort==='seats'){ a.sort(function(x,y){ return (y.left-x.left) || (x.utc-y.utc); }); }
   return a;
 }
 function actionHtml(s){
@@ -408,11 +487,14 @@ var MI = {
   clock:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><polyline points="10 6 10 10 12.8 11.6"/></svg>',
   video:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="10.5" height="9" rx="1.5"/><path d="M13 9l4.5-2.5v7L13 11"/></svg>',
   seat:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7" r="2.6"/><path d="M2.8 16c0-2.7 2.1-4.4 4.7-4.4s4.7 1.7 4.7 4.4"/><circle cx="14" cy="8" r="2"/><path d="M13.6 11.8c2.2 0 3.6 1.5 3.6 4.2"/></svg>',
+  prep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/></svg>',
   globe:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><line x1="2.5" y1="10" x2="17.5" y2="10"/><path d="M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5z"/></svg>'
 };
 function miItem(k, html, cls){ return '<span'+(cls?' class="'+cls+'"':'')+'>'+MI[k]+html+'</span>'; }
-function sessMeta(s, withSeat){
-  return '<p class="s-meta">'+miItem('user', PL.esc(s.teacher))+miItem('clock', '30 '+T('分鐘','min'))+miItem('video', PL.toolName(s.tool))+
+/* 20261216 依 1215 會議：場次補上課前準備標記（Mandarin Lounge 每場都有討論題綱與生詞表，見 PL.loungePrepItems；教室頁「課前準備」） */
+function hasPrep(s){ return !!(PL.loungePrepItems && PL.loungePrepItems(s.id, s.topic||'', s.topicEn).length); }
+function sessMeta(s, withSeat, prep){
+  return '<p class="s-meta">'+miItem('user', PL.esc(s.teacher))+miItem('clock', '30 '+T('分鐘','min'))+miItem('video', PL.toolName(s.tool))+(prep && hasPrep(s) ? miItem('prep', T('有課前準備','Pre-class prep'), 'prep') : '')+
     (withSeat ? (s.full ? miItem('seat', T('名額已滿','No seats left'), 'full') : miItem('seat', T('剩 ','Seats left: ')+s.left+T(' ／ 上限 ',' / max ')+s.cap+T(' 人',''))) : '')+'</p>';
 }
 function renderList(){
@@ -420,7 +502,7 @@ function renderList(){
   $('sessList').innerHTML = shown.length ? shown.map(function(s){
     var title = PL.esc(T(s.topic,s.topicEn));
     return '<div class="sess"><div class="s-time">'+timeBlock(s)+'</div>'+
-      '<div class="s-body"><h4>'+title+' <span class="badge badge-grp">'+typeName(s.type)+'</span></h4>'+sessMeta(s, true)+(U.mode==='project'?'<p class="s-meta">'+miItem('globe', secondTz(s))+'</p>':'')+'</div>'+
+      '<div class="s-body"><h4>'+title+' <span class="badge badge-lv">'+PL.levelName(s.level)+'</span></h4>' /* 20261214：每列都相同的「團體場次」標籤改顯示等級 */+sessMeta(s, true, true)/* 20261215 使用者指示（BugSmash #96）：場次下方的台北時間整列拿掉 */+'</div>'+
       '<div class="s-act">'+actionHtml(s)+'</div></div>';
   }).join('') : '<div class="empty-box">'+(state.view==='list' ? T('沒有符合條件的場次。調整篩選看看。','No sessions match. Try another filter.') : T('這段期間沒有符合條件的場次，換'+(state.view==='week'?'一週':'一個月')+'或調整篩選看看。','No sessions match in this period. Try another '+(state.view==='week'?'week':'month')+' or filter.'))+'</div>';
   $('moreBtn').classList.toggle('hidden', a.length<=state.shown);
@@ -443,11 +525,11 @@ function renderMy(){
   $('myList').innerHTML = list.length ? list.map(function(b){
     var tzs = b.tpDate ? '' : '';
     var acts = '';
-    if(state.my==='up'){ acts = '<a class="btn btn-primary btn-sm" href="'+enterHref(b)+'">'+T('進入教室','Enter')+'</a>'+(PL.cancellable(b)?'<button type="button" class="btn btn-outline btn-sm" onclick="askCancel(\''+b.id+'\')">'+T('取消','Cancel')+'</button>':'<span class="small muted">'+T('開始前 2 小時內不可取消','Cannot cancel within 2 hours')+'</span>'); }
+    if(state.my==='up'){ acts = (hasPrep(b) ? '<a class="btn btn-outline btn-sm" href="'+enterHref(b)+'#prep">'+T('課前準備','Before class')+'</a>' : '') /* 20261216 使用者指示：「有課前準備」文字改成「進入教室」前的按鈕，點了進教室頁並捲到課前準備 */+'<a class="btn btn-primary btn-sm" href="'+enterHref(b)+'">'+T('進入教室','Enter')+'</a>'+(PL.cancellable(b)?'<button type="button" class="btn btn-outline btn-sm" onclick="askCancel(\''+b.id+'\')">'+T('取消','Cancel')+'</button>':'<span class="small muted">'+T('開始前 2 小時內不可取消','Cannot cancel within 2 hours')+'</span>'); }
     else if(state.my==='done'){ acts = '<span class="badge badge-ok">'+T('已完成','Completed')+'</span>'; }
     else { acts = '<span class="badge badge-muted">'+T('已取消','Cancelled')+'</span>'; }
     /* 客戶回饋（BugSmash #40）：補上時長 */
-    return '<div class="sess"><div class="s-time">'+timeBlock(b)+'</div><div class="s-body"><h4>'+PL.esc(T(b.topic||'日常對話：自我介紹',b.topicEn||'Everyday Talk: Self-introduction'))+' <span class="badge badge-grp">'+typeName(b.type)+'</span></h4>'+sessMeta(b, false)+'</div><div class="s-act">'+acts+'</div></div>';
+    return '<div class="sess"><div class="s-time">'+timeBlock(b)+'</div><div class="s-body"><h4>'+PL.esc(T(b.topic||'日常對話：自我介紹',b.topicEn||'Everyday Talk: Self-introduction'))+' <span class="badge badge-lv">'+PL.levelName(PL.sessLevel(b.sessionId||b.id))+'</span></h4>'+sessMeta(b, false, false)/* 20261216：課前準備改按鈕，列表不再顯示「有課前準備」 */+'</div><div class="s-act row">'+acts+'</div></div>';
   }).join('') : '<div class="empty-box">'+T('這裡還沒有紀錄。','Nothing here yet.')+'</div>';
 }
 
@@ -486,9 +568,18 @@ function askCancel(id){
 function doCancel(id){ var ok = PL.cancel(id); closeSheet(); showToast(ok ? T('已取消預約，額度已退回','Cancelled. Quota returned') : T('無法取消','Could not cancel')); renderAll(); }
 function closeSheet(){ $('ov').classList.add('hidden'); }
 
-function renderAll(){ refreshData(); renderQuota(); renderNext(); renderTabs(); renderList(); renderMy(); PL.xl(document); }
+/* 20261216 依 1215 會議：主頁的可預約場次入口——接下來 7 天還有名額、尚未預約的場次數 */
+function avN(){ var end = PL.addDays(PL.today, 7); return SESS.filter(function(s){ return s.date>=PL.today && s.date<end && !s.full && !s.mineBooking; }).length; }
+function renderEntry(){
+  if(AV) return;
+  var n = avN();
+  $('availEntry').innerHTML = '<div><p style="margin:0;font-size:14px;color:var(--c-text)">'+T('接下來 7 天還有 <b>'+n+'</b> 場有名額','Next 7 days: <b>'+n+'</b> sessions with open seats')+'</p></div><a class="btn btn-primary btn-sm" href="'+selfHref(true)+'">'+T('查看可預約場次','View available sessions')+' →</a>';
+}
+function renderAll(){ refreshData(); renderQuota(); renderNext(); renderTabs(); renderList(); renderMy(); renderEntry(); PL.xl(document); }
 $('q').addEventListener('input', function(){ state.q=this.value.trim(); state.shown=12; renderList(); });
-$('sortSel').addEventListener('change', function(){ state.sort=this.value; renderList(); });
+$('planSel').addEventListener('change', function(){ state.plan=this.value; state.shown=12; renderList(); });
+$('levelSel').addEventListener('change', function(){ state.lv=this.value; state.shown=12; renderList(); });
+$('topicSel').addEventListener('change', function(){ state.topic=this.value; state.shown=12; renderList(); });
 $('onlyOpen').addEventListener('change', function(){ state.open=this.checked; state.shown=12; renderList(); });
 $('moreBtn').addEventListener('click', function(){ state.shown+=12; renderList(); });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });

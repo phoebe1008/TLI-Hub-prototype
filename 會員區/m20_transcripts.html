@@ -297,7 +297,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   <main class="content">
     <nav class="nav-segment" aria-label="次選單">
-      <a class="nav-segment-link" href="m08_self_paced.html" data-i18n="m11.seg.selfpaced">自學課程</a>
+      <a class="nav-segment-link" href="m08_self_paced.html" data-i18n="m11.seg.selfpaced">影音課程</a>
       <a class="nav-segment-link" href="m11_quiz.html" data-i18n="m11.title">線上測驗</a>
       <a class="nav-segment-link active" href="m20_transcripts.html" data-en="Transcripts">成績單</a>
       <a class="nav-segment-link" href="m19_certificates.html" data-i18n="m19.title">證書</a>
@@ -403,7 +403,7 @@ function courseTranscripts(){
       if(u.done<=0) return;
       var done=u.pct>=100;
       var h=hashS(WHO.rid+':u'+u.id);
-      rows.push({course:cname,unit:(TLI_PL.chapterLabel(i)+' '+TT(u.zh,u.en)),kind:'單元考',date:(done?TLI_PL.addDays(TLI_PL.today,-(3+i*5)):TLI_PL.today),score:done?(62+h%34):null,pass:60,attempts:done?(1+h%3):0,partial:!done});
+      rows.push({course:cname,unit:TT(u.zh,u.en),kind:'單元考',date:(done?TLI_PL.addDays(TLI_PL.today,-(3+i*5)):TLI_PL.today),score:done?(62+h%34):null,pass:60,attempts:done?(1+h%3):0,partial:!done});
     });
     if(!rows.length) return [];
   }
@@ -439,7 +439,7 @@ function render(){
   if(!list.length){
     $('trLayout').classList.add('hidden'); $('trEmpty').classList.remove('hidden');
     if(tab==='placement'){ $('trEmptyT').textContent=TT('尚無程度測驗成績單','No placement test transcripts yet'); $('trEmptyD').textContent=TT('完成程度測驗後，成績單會顯示在這裡。','Complete a placement test and the transcript appears here.'); $('trEmptyA').textContent=TT('前往程度測驗','Take a placement test'); $('trEmptyA').href='m21_placement_test.html'; }
-    else { $('trEmptyT').textContent=TT('尚無課程成績單','No course transcripts yet'); $('trEmptyD').textContent=TT('完成隨堂考或單元考後，課程成績單會顯示在這裡。','Complete a quiz or unit test and the course transcript appears here.'); $('trEmptyA').textContent=TT('前往自學課程','Go to the self-paced course'); $('trEmptyA').href='m08_self_paced.html'; }
+    else { $('trEmptyT').textContent=TT('尚無課程成績單','No course transcripts yet'); $('trEmptyD').textContent=TT('完成隨堂考或單元考後，課程成績單會顯示在這裡。','Complete a quiz or unit test and the course transcript appears here.'); $('trEmptyA').textContent=TT('前往影音課程','Go to the video course'); $('trEmptyA').href='m08_self_paced.html'; }
     sel=null; return;
   }
   $('trEmpty').classList.add('hidden'); $('trLayout').classList.remove('hidden');

@@ -10,7 +10,8 @@
   var MAP = window.TLI_PHASE_MAP || {};
   /* 20261130 使用者指示：學員端「我的課程」（影音課程）改到一階段 B，只改這一頁（首頁、學習儀表板、教師端先不動，使用者決定）。
      _phase_map.js 由功能展開 Excel 產生（R29 仍寫 1A），重產會被蓋回，所以在這裡覆寫；KEEP＝從說明層切到該階段時保留專案合作學員身分 */
-  var OVERRIDE = { '會員區/m08_self_paced.html': { p: '1B', f: [['自學課程', '1B'], ['線上學習（專案合作學員）', '1B']], keep: true } };
+  /* 20261211 使用者指示（與客戶討論後）：影音課程（影音學習）恢復為一階段 A 就顯示，取消上面 20261130 的覆寫；頁面階段回到 _phase_map.js（SA R29、R43 一階段 A） */
+  var OVERRIDE = {};
   Object.keys(OVERRIDE).forEach(function (k) { MAP[k] = OVERRIDE[k]; });
   var ORDER = ['1A', '1B', '1C', '2'];
   var NAME = { '1A': '一階段 A', '1B': '一階段 B', '1C': '一階段 C', '2': '第二階段' };

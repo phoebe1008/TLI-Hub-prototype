@@ -14,7 +14,7 @@
   var TARGET = 'A1';         /* 課程目標：個人報告 01「參照 CEFR A1」（示意） */
   var CRIT = [
     {k:'A', inc:true, show:true, zh:'出席時數至少 54 小時（應上 60 小時之 90%）', en:'Attendance of at least 54 hours (90% of 60 scheduled hours)', ok:function(d){ return d.att!=null && d.att>=54; }},
-    {k:'B', inc:true, show:true, zh:'TLI Connect 自學影片完成率達 90%', en:'TLI Connect self-study video completion of at least 90%', ok:function(d){ return d.vid!=null && d.vid>=90; }},
+    {k:'B', inc:true, show:true, zh:'TLI Connect 影音學習完成率達 90%', en:'TLI Connect video learning completion of at least 90%' /* 20261215 使用者指示：「自學影片完成率」改「影音學習完成率」（學員端、教師端一致） */, ok:function(d){ return d.vid!=null && d.vid>=90; }},
     {k:'C', inc:true, show:true, zh:'單元測驗平均達 70 分，並完成期初與期末測驗', en:'Unit quiz average of at least 70, and both pre-course and final tests completed', ok:function(d){ return d.quiz!=null && d.quiz>=70 && d.tests.pre!=null && d.tests.fin!=null; }}
   ];
   var TEST_KEYS = ['pre','s1','s2','fin'];
@@ -54,7 +54,7 @@
     /* 班級內第 7 位：草稿（期末評量尚未填完）；其餘已發布。
        20261130 使用者指示報告送出即發布、無須 TLI 審核：原「第 6 位已送出待審」改為已發布 */
     var status = idx===6 ? 'draft' : 'pub';
-    var d = {lng:p.lng, lngQ:LNG_QUOTA, status:status, ver:1, updated:'2027-06-0'+(1+idx%5), att:p.att, vid:p.vid, vidN:Math.round(p.vid/10), vidT:10, qc:p.qc, qcT:10, quiz:p.quiz,
+    var d = {lng:p.lng, lngQ:LNG_QUOTA, status:status, ver:1, updated:'2027-06-0'+(1+idx%5), pubAt: status==='pub' ? '2027-06-0'+(1+idx%5) : null, /* 20261216 使用者指示：記錄老師發布的日期，教師端、學員端都顯示 */ att:p.att, vid:p.vid, vidN:Math.round(p.vid/10), vidT:10, qc:p.qc, qcT:10, quiz:p.quiz,
       tests:{pre:p.t[0], s1:p.t[1], s2:p.t[2], fin:p.t[3]}, ind:{pre:{}, fin:{}}, obs:{}, sc:p.sc.split(''), str:p.str.slice(), strOther:'', imp:p.imp.slice(), impOther:'',
       note:'', advice:'完成 TLI Connect 指定複習任務，並透過 Mandarin Lounge 增加口說機會。', next:'Basic Mandarin Level 2；可逐步銜接基礎生活與職場溝通課程。'};
     SK_KEYS.forEach(function(k,i){ d.ind.pre[k] = indFrom(p.pre[i]); d.ind.fin[k] = indFrom(p.fin[i]); d.obs[k] = p.obs && OBS[k] ? T(OBS[k][0],OBS[k][1]) : ''; });
@@ -70,7 +70,7 @@
     db = db || load();
     var r = PL.rosterById(rid); if(!r) return null;
     var idx = PL.students(r.classId).map(function(x){ return x.id; }).indexOf(rid);
-    if(db[rid]){ var d = db[rid]; if(d.status==='review'){ d.status = 'pub'; delete d.prevPub; } /* 20261130：無審核，舊資料的「待審核」視為已發布 */ if(d.lng==null){ var sd = seed(r, idx); d.lng = sd.lng; d.lngQ = sd.lngQ; if(d.prevPub && d.prevPub.lng==null){ d.prevPub.lng = sd.lng; d.prevPub.lngQ = sd.lngQ; } } return d; } /* 舊的已存資料沒有 Lounge 欄位：補上示範值（系統資料，非教師填寫） */
+    if(db[rid]){ var d = db[rid]; if(d.status==='review'){ d.status = 'pub'; delete d.prevPub; } if(d.status==='pub' && !d.pubAt) d.pubAt = d.updated; if(d.prevPub && !d.prevPub.pubAt) d.prevPub.pubAt = d.prevPub.updated; /* 20261216：舊存檔沒有發布日期，以最後更新日補上 */ /* 20261130：無審核，舊資料的「待審核」視為已發布 */ if(d.lng==null){ var sd = seed(r, idx); d.lng = sd.lng; d.lngQ = sd.lngQ; if(d.prevPub && d.prevPub.lng==null){ d.prevPub.lng = sd.lng; d.prevPub.lngQ = sd.lngQ; } } return d; } /* 舊的已存資料沒有 Lounge 欄位：補上示範值（系統資料，非教師填寫） */
     return seed(r, idx);
   }
   function pubData(d){ return !d ? null : (d.status==='pub' ? d : (d.prevPub || null)); } /* 只採用已發布的版本（20261130 起送出即發布） */

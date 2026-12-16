@@ -12,6 +12,7 @@
      同日調整：課前準備＝本堂課綱＋課前預習資料（學生課前預習用）；報名人數、學生名單、上課提醒等外層彈窗已有，不再顯示。
      課程教材＝正課上課教材（同 m08 教材資源）；Mandarin Lounge 不綁課程，不顯示課程教材。
      電子書閱讀改為全螢幕（使用者指示閱讀畫面要大一點；Esc／關閉鈕離開、← → 翻頁，音檔播放不受影響）；縮圖欄加寬、頁面直式置中（參考 PDF 閱讀器）；可縮放 50%–300%（100%＝符合頁面）。
+     20261215 使用者指示：教學行事曆點一堂直接進本頁；點名、隨堂記錄（一階段 B 含老師請假）改在本頁用按鈕開彈窗；單元測驗加「開始」「立即結束」，按開始時填結束時間。
      網址：t16_classroom.html?sid=堂次id[&state=before|open|ended][&ret=回行事曆的查詢字串] -->
 <style>
 :root{
@@ -155,7 +156,59 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--c-primary);outline-
 .plan-topic>div{min-width:0;flex:1;}
 .tp-secs .um-sec{border-top:none;padding:4px 0 0;font-size:13px;font-weight:400;}
 .blk{border-top:1px solid var(--c-border);margin-top:14px;padding-top:12px;}
+.blk .pj-file{border-top:none;padding:6px 0;} /* 20261216 使用者指示（同學員端）：同一段裡的素材不用實線分隔 */
 .blk>h4{margin:0 0 4px;font-size:12.5px;color:var(--c-muted);font-weight:700;}
+/* 20261215 使用者指示：點名、隨堂記錄（與一階段 B 的老師請假）從教學行事曆彈窗搬到教室頁，各一顆按鈕、各開自己的置中彈窗（樣式同 t15） */
+.hd-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.lvbox{margin-top:10px;}
+.hint{background:#E6EEF8;color:var(--c-primary);border-radius:var(--radius-sm);padding:8px 12px;font-size:12.5px;}
+.warnbox{background:#FFF4ED;border:1px solid #F6D3B8;color:#9A4A0F;border-radius:var(--radius-sm);padding:9px 12px;font-size:12.5px;}
+.errbox{background:#FDE8E8;border:1px solid #F5C2C0;color:#B42318;border-radius:var(--radius-sm);padding:8px 12px;font-size:12.5px;margin-top:8px;}
+.m-ov{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow-y:auto;}
+.m-ov.hidden{display:none;}
+.modal{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:640px;position:relative;}
+.m-hd{padding:16px 52px 12px 18px;border-bottom:1px solid var(--c-border);border-top:5px solid var(--cc,var(--c-primary));border-radius:var(--radius) var(--radius) 0 0;}
+.m-hd .crs{font-size:12px;color:var(--c-muted);font-weight:700;}
+.m-hd h3{margin:2px 0 2px;font-size:18px;}
+.m-x{position:absolute;right:10px;top:12px;width:36px;height:36px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--c-muted);border-radius:8px;}
+.m-x:hover{background:var(--c-bg);}
+.m-bd{padding:14px 18px;}
+.m-ft{padding:12px 18px;border-top:1px solid var(--c-border);display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center;}
+.m-ft .r{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.m-sec{margin-top:14px;}
+.m-sec h5{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;}
+.tbl-wrap{overflow-x:auto;}
+.tbl{border-collapse:collapse;width:100%;font-size:12.5px;}
+.tbl th,.tbl td{padding:8px 8px;border-bottom:1px solid var(--c-border);text-align:left;vertical-align:middle;}
+.tbl th{background:var(--c-bg);font-size:11.5px;color:var(--c-muted);font-weight:700;white-space:nowrap;}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rc{display:inline-flex;border:1px solid var(--c-border);border-radius:8px;overflow:hidden;}
+.rc button{border:none;background:#fff;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--c-muted);cursor:pointer;font-family:inherit;min-height:34px;white-space:nowrap;}
+.rc button + button{border-left:1px solid var(--c-border);}
+.rc button.on.P{background:#E4F5F0;color:#0B6B52;}
+.rc button.on.L{background:#FCEBDC;color:#9A4A0F;}
+.rc button.on.A{background:#FDE8E8;color:#B42318;}
+.rc button:disabled{cursor:not-allowed;opacity:.55;}
+@media(max-width:480px){.rc button{padding:6px 8px;font-size:12px;}.m-bd .tbl:not(.two) th:last-child,.m-bd .tbl:not(.two) td:last-child{display:none;}.m-bd{padding:12px 14px;}}
+.fld label{display:block;font-size:12px;color:var(--c-muted);font-weight:600;margin-bottom:3px;}
+.fld input,.fld textarea{width:100%;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13.5px;font-family:inherit;background:#fff;}
+.fld textarea{min-height:64px;resize:vertical;}
+.fld + .fld{margin-top:8px;}
+.fgrid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;}
+@media(max-width:640px){.fgrid3{grid-template-columns:1fr 1fr;}.fgrid3 .fld:first-child{grid-column:1/-1;}}
+.radio-row{display:flex;flex-direction:column;gap:6px;font-size:13px;margin:4px 0 8px;}
+.radio-row label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13.5px;color:var(--c-text);font-weight:500;margin:0;}
+.radio-row input{width:auto;margin:0;}
+/* 20261215 使用者指示：單元測驗加「開始」「立即結束」與結束時間 */
+.uq-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.uq-meta{flex-basis:100%;font-size:12px;color:var(--c-muted);}
+.btn-danger-o{background:#fff;border:1px solid #F5C2C0;color:#B42318;}
+.btn-danger-o:hover{background:#FDE8E8;}
+.uq-box.qt{background:#F7F3FD;border-color:#E2D6F7;} /* 20261215 期初／階段／期末測驗 */
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fgrid2 .fld + .fld{margin-top:0;}
+@media(max-width:560px){.fgrid2{grid-template-columns:1fr;}}
+.uq-demo{border:1px dashed var(--c-border);background:#fff;border-radius:14px;padding:3px 10px;font-size:12px;color:var(--c-muted);cursor:pointer;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -170,6 +223,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--c-primary);outline-
 <main class="content" id="main"></main>
 
 <div class="toast hidden" id="toast" aria-live="polite"></div>
+<!-- 20261215：點名、隨堂記錄、老師請假、開始單元測驗的彈窗（置中） -->
+<div class="m-ov hidden" id="mOv"><div class="modal" id="mBox" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
 <!-- 教師端共用的學生彈窗容器（本頁不用，保留 id 供 _teacher_common.js 的 Esc 關閉） -->
 <div class="hidden" id="drawerOv"><div id="drawerBody"></div></div>
 
@@ -206,7 +261,7 @@ function fmtWait(m){
 var TOOL = S.mode === 'online' ? PL.toolName(S.tool || PL.partner().videoTool) : '';
 
 /* ---------- 類型差異 ---------- */
-function kindLbl(){ return K==='one' ? T('一對一（顧問排定）','1-on-1 (scheduled by an advisor)') : (K==='lng' ? T('Mandarin Lounge 團體場次','Mandarin Lounge group session') : T('班級課','Class session')); }
+function kindLbl(){ return K==='one' ? T('一對一（顧問排定）','1-on-1 (scheduled by an advisor)') : (K==='lng' ? T('Mandarin Lounge 團體場次','Mandarin Lounge group session') : T('學期班','Semester class session') /* 20261215 使用者指示：「班級課」改稱「學期班」 */); }
 function ttl(){ return K==='one' ? ONE_COURSE : (K==='lng' ? topicOf(S) : COURSE_NAME()); }
 function subLine(){
   return K==='one' ? T('學員 ','Learner ')+S.stu.name+'・'+T('方案第 '+S.n+' 堂／共 '+S.total+' 堂','Lesson '+S.n+' of '+S.total)
@@ -223,13 +278,14 @@ function planTxt(x){ return K==='lng' ? topicOf(x) : (K==='one' ? T('（示意�
 function render(){
   var tp = toTpe(S.date, S.start), tpE = toTpe(S.date, S.end), h = '';
   var badge = S.off ? '<span class="badge badge-danger">'+T('老師請假・停課','Teacher leave – cancelled')+'</span>' : (S.makeup ? '<span class="badge badge-warn">'+T('補課','Make-up')+'</span>' : '');
+  badge += rollBadge(); /* 20261215：點名狀態（同原行事曆彈窗） */
   /* 20261203 使用者指示「教師端的教室內容也要一起調整」（同學員端 m16）：當地時間／台北時間／地點資訊格移除，日期時間（老師當地時間）併入副標；
      實體課不顯示上課狀態（距上課時間、上課中、已結束與示範切換），實體教室位置列在副標下方；線上（班級課本堂線上、一對一、Lounge）與停課才顯示，併入這張卡 */
   var SHOW_ST = S.off || S.mode==='online';
   h += '<div class="card hd c-'+S.cid+'"><div class="kind">'+kindLbl()+'</div><h1>'+esc(ttl())+'</h1><div class="sub">'+esc(subLine())+'・'+dLabel(S.date)+' '+S.start+'–'+S.end+'</div>'+
     (!SHOW_ST ? '<div class="sub hd-loc">'+ICO_PIN+esc(PL.partner().name+' '+S.room)+'</div>' : '')+
     (badge ? '<div class="badges">'+badge+'</div>' : '')+
-    (SHOW_ST ? '<div class="hd-st">'+statusHtml()+'</div>' : '')+'</div>'+
+    (SHOW_ST ? '<div class="hd-st">'+statusHtml()+'</div>' : '')+offHtml()+actHtml()+'</div>'+ /* 20261215：停課原因／補課資訊、點名與隨堂記錄按鈕 */
     (SHOW_ST ? '<div class="demo-state" id="demoState">'+demoHtml()+'</div>' : '');
   /* 20261203 使用者指示：教室只呈現該堂需要的資訊，「課程大綱與目前階段」移除，程式保留（SHOW_OUTLINE 改 true 可恢復）。
      同學員端改單欄：本堂課綱、本堂教材、課前準備併成一張「本堂內容」（Lounge 為「本場內容」），課程教材另一張卡；卡片下方說明不顯示 */
@@ -239,7 +295,8 @@ function render(){
   /* 20261202：從教學行事曆列表「課前準備」進來（#prep）時捲到課前準備，只捲第一次 */
   if(location.hash==='#prep' && !window._prepGone){ window._prepGone = true; var _pb = document.querySelector('.cr-prep-blk'); setTimeout(function(){ if(_pb) _pb.scrollIntoView({block:'start'}); }, 0); /* 20261203：課前準備併入本堂內容 */ }
   PL.classUnitMatMount($('unitBox')); /* 20261203 */
-  if(K!=='lng') PL.materialsMount($('matBox'), MAT_CID, [], { note:T('整門課共用的上課教材；電子書僅提供線上閱讀，其他教材可下載。','Course-wide class materials. E-books are read online only; other materials can be downloaded.'), fullscreen:true });
+  if(K==='class') PL.materialsMount($('lesBox'), null, PL.classLessonItems(S), { bare:true, note:'', fullscreen:true }); /* 20261216 上課教材 */
+  if(K!=='lng') PL.materialsMount($('matBox'), MAT_CID, [], { note:T('整門課共用的上課教材；電子書線上閱讀，其他素材線上播放或查看，不提供下載。','Course-wide class materials. E-books are read online; other materials are played or viewed online. Downloads are not available.') /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */, fullscreen:true });
   bind();
   /* 大綱清單捲到本堂，上方保留前兩堂 */
   var cur = document.querySelector('.ol li.cur'); if(cur){ var ol = cur.parentNode, a = cur.previousElementSibling, top = (a && a.previousElementSibling) || a || cur; ol.scrollTop = Math.max(0, top.offsetTop - ol.offsetTop); }
@@ -254,7 +311,7 @@ function statusHtml(){
   if(S.off) return stL(T('本堂老師請假，停課','Teacher on leave — this session is cancelled'), T('不開放進入教室。','The classroom is not open.'));
   if(STATE==='before') return stL(T('距開課 ','Starts in ')+fmtWait(Math.max(16, MIN_TO)), T('開課前 15 分鐘開放進入 '+TOOL+' 教室','Opens 15 minutes before class ('+TOOL+')'));
   if(STATE==='open') return stL('<span class="badge badge-ok">'+T('可進入','Ready to join')+'</span>', T('會議連結由系統代管（每堂唯一會議）','Meeting link is managed by the system (one meeting per session)'))+'<button type="button" class="btn btn-primary" id="btnEnter">'+T('開啟 '+TOOL+' 教室','Open '+TOOL+' classroom')+'</button>';
-  return stL(K==='lng' ? T('本場已結束','This session has ended') : T('本堂已結束','This session has ended'), '')+'<button type="button" class="btn btn-outline" id="btnRoll">'+(K==='lng' ? T('前往勾選出席','Go to attendance') : T('前往點名與隨堂記錄','Go to roll call & class notes'))+'</button>';
+  return stL(K==='lng' ? T('本場已結束','This session has ended') : T('本堂已結束','This session has ended'), ''); /* 20261215：「前往點名與隨堂記錄」移除，改用上方的「點名」「隨堂記錄」按鈕 */
 }
 function demoHtml(){
   if(S.off) return '';
@@ -272,10 +329,27 @@ function planPts(){
 }
 /* 班級課：本堂有測驗時醒目標示；沒有時提示下一次測驗 */
 var SHOW_NEXT_TEST = false;
+/* 20261215 使用者指示：測驗開放控制（單元測驗、期初／階段／期末測驗共用）。按鈕：未開始＝「開始」「區間設定」；已排定＝「修改區間」「取消區間」；作答中＝「立即結束」；已結束＝重設（原型用）。
+   開始：結束方式選「幾分鐘後結束」（老師輸入分鐘數，開放作答的期間，與每次作答限時分開）或「指定結束時間」；區間設定：預先排定開始與結束時間，到時間自動開放、自動關閉，開放前可修改或取消。
+   狀態與學員端共用（PL.unitQuizCtrl／PL.classTestCtrl）。 */
+function qcGet(qk){ return qk==='unit' ? PL.unitQuizCtrl(S.cid, S.n) : PL.classTestCtrl(S.cid, PL.classTestOf(S.n)); }
+function qcSet(qk, rec){ if(qk==='unit') PL.setUnitQuizCtrl(S.cid, S.n, rec); else PL.setClassTestCtrl(S.cid, PL.classTestOf(S.n), rec); }
+function qcName(qk){ return qk==='unit' ? PL.classUnitQuiz(S.n).name : PL.classTestName(PL.classTestOf(S.n)); }
+function qcUi(qk){
+  var c = qcGet(qk), f = PL.uqcFmt, B = function(act, cls, txt){ return '<button type="button" class="'+cls+'" data-qc="'+act+'" data-qk="'+qk+'">'+txt+'</button>'; };
+  if(c.state==='open') return {b:'<span class="badge badge-ok">'+T('作答中','Open')+'</span>', t:T('結束時間 '+f(c.end)+(c.mins ? '（開始後 '+c.mins+' 分鐘）' : ''),'Closes '+f(c.end)+(c.mins ? ' ('+c.mins+' min after start)' : '')), btn:B('end','btn btn-danger-o btn-sm',T('立即結束','End now'))};
+  if(c.state==='sched') return {b:'<span class="badge badge-info">'+T('已排定','Scheduled')+'</span>', t:T('開放區間 '+f(c.start)+' – '+f(c.end)+'（到時間自動開放、自動關閉）','Open '+f(c.start)+' – '+f(c.end)+' (opens and closes automatically)'), btn:B('range','btn btn-outline btn-sm',T('修改區間','Edit period'))+B('cancel','btn btn-outline btn-sm',T('取消區間','Cancel period'))};
+  if(c.state==='closed') return {b:'<span class="badge badge-muted">'+T('已結束','Closed')+'</span>', t:T('結束於 '+f(c.closedAt || c.end),'Closed at '+f(c.closedAt || c.end)), btn:B('reset','uq-demo',T('重設為未開始（原型用）','Reset to not started (prototype)'))};
+  return {b:'<span class="badge badge-warn">'+T('未開始','Not started')+'</span>', t:T('按「開始」或設定區間後學員才能作答','Learners can answer after you start it or set a period'), btn:B('start','btn btn-primary btn-sm',T('開始','Start'))+B('range','btn btn-outline btn-sm',T('區間設定','Set period'))};
+}
 function testHtml(){
   if(K!=='class') return '';
   var tk = PL.classTestOf(S.n);
-  if(tk) return '<div class="test-box"><span class="badge badge-test">'+T('本堂測驗','Test in this session')+'</span><b>'+esc(PL.classTestName(tk))+'</b><span class="small muted">'+T('課程設定的測驗','Set by the course')+'</span></div>';
+  if(tk){ /* 20261215 使用者指示：期初／階段／期末測驗也要老師開始；學員在「線上測驗 › 階段考」作答。作答人數為示意 */
+    var u = qcUi('test'), ros = PL.students(S.cid), dn = ros.filter(function(r){ return (PL.classTestState(r.id, tk) || {}).done; }).length;
+    return '<div class="uq-box qt"><div class="uq-l"><span class="badge badge-test">'+T('本堂測驗','Test in this session')+'</span><b>'+esc(PL.classTestName(tk))+'</b>'+u.b+'</div><div class="uq-r">'+u.btn+'</div>'+
+      '<div class="uq-meta">'+u.t+'</div></div>'; /* 20261215 使用者指示：小字（課程設定的測驗、作答位置、已作答人數）拿掉，只留開放狀態說明 */
+  }
   if(!SHOW_NEXT_TEST) return ''; /* 20261203 使用者指示（同學員端）：「下一次測驗」不顯示；程式保留 */
   var nx = Object.keys(PL.CLASS_TESTS).map(function(k){ return {k:k, n:PL.CLASS_TESTS[k], d:PL.classTestDate(S.cid, k)}; }).filter(function(x){ return x.n > S.n && x.d; }).sort(function(a,b){ return a.n-b.n; })[0];
   return nx ? '<div class="test-next">'+T('下一次測驗：','Next test: ')+'<b>'+esc(PL.classTestName(nx.k))+'</b>・'+T('第 '+nx.n+' 堂','session '+nx.n)+'（'+slash(nx.d).slice(5)+'）</div>' : '';
@@ -283,14 +357,16 @@ function testHtml(){
 /* 有後台課綱的堂次（第 1、2 堂，a02 實體課 W01／W02）：顯示週次・級別・主題與學習目標，下列各節 */
 function planMeta(){
   var p = K==='class' ? PL.classPlan(S.n) : null; if(!p) return '';
-  return (p.goal ? '<div class="plan-goal"><b>'+T('核心目標：','Core goal: ')+'</b>'+TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal))+'</div>' : ''); /* 20261203：各節改列在「主題」下（PL.classUnitMatHtml all） */ /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題，不再重複列週次・課次・主題 */
+  return (p.goal ? TLI_MASTERS.goalHtml('plan-goal', T('核心目標','Core goal'), TLI_MASTERS.richHtml(T(p.goal, p.goalEn || p.goal))) : ''); /* 20261214 使用者指示：「核心目標」文字改成靶心圖示（文字留在 title／aria-label，滑鼠移上去與讀屏看得到），學員課程頁、學員教室頁、教師教室頁一致 */ /* 20261203：各節改列在「主題」下（PL.classUnitMatHtml all） */ /* 20261130 使用者指示：另列各節標題； */ /* 20261130 使用者指示移除「主要句型」；改讀新課程第 n 單元；標題已是單元標題，不再重複列週次・課次・主題 */
 }
 /* 單元測驗（20261126 使用者指示 W02、W03 先上；學員在教室頁線上作答）。作答人數與平均為示意（PL.unitQuizState，與學員端同一份） */
 function quizHtml(){
   var q = K==='class' ? PL.classUnitQuiz(S.n) : null; if(!q) return '';
   var ros = PL.students(S.cid), st = ros.map(function(r){ return PL.unitQuizState(r.id, S.n) || {done:false}; }), dn = st.filter(function(x){ return x.done; });
   var avgS = dn.length ? Math.round(dn.reduce(function(a,x){ return a + x.score; }, 0) / dn.length) : null;
-  return '<div class="uq-box"><div class="uq-l"><span class="badge badge-uq">'+T('單元測驗','Unit test')+'</span><b>'+esc(q.name)+'</b></div><span class="small muted">'+T('學員線上作答'+(q.retake!==false?'（可重複刷題）':'（只能作答一次）')+'・已作答 '+dn.length+'／'+ros.length+' 人'+(avgS!=null ? '・平均 '+avgS+' 分' : '')+'（示意）', 'Online · '+dn.length+'/'+ros.length+' taken'+(avgS!=null ? ' · avg '+avgS : '')+' (sample)')+'</span><button type="button" class="btn btn-outline btn-sm" id="btnQuizQs">'+T('查看題目','View questions')+'</button></div>';
+  var u = qcUi('unit'); /* 20261215 使用者指示：開放控制見 qcUi */
+  return '<div class="uq-box"><div class="uq-l"><span class="badge badge-uq">'+T('單元測驗','Unit test')+'</span><b>'+esc(q.name)+'</b>'+u.b+'</div><div class="uq-r">'+u.btn+'<button type="button" class="btn btn-outline btn-sm" id="btnQuizQs">'+T('查看題目','View questions')+'</button></div>'+
+    '<div class="uq-meta">'+u.t+'</div></div>'; /* 20261215 使用者指示：拿掉「學員線上作答（可重複刷題）・已作答・平均」小字，只留開放狀態說明 */
 }
 /* 查看題目（20261126 使用者指示：教師也要能看到測驗題目）。滿版視窗列出題目、拼音、選項、正確答案、英文翻譯；題目與學員作答同一份（_shared_masters.js onsiteQuizQuestions） */
 function openQuizQs(n){
@@ -315,8 +391,12 @@ function openQuizQs(n){
 function planHtml(){
   var unit = K==='lng' ? T('本場','This session') : T('本堂','This session'), body;
   if(K==='class'){
-    var secs = PL.classUnitMatHtml(S, {all:true});
-    body = planMeta()+'<div class="plan-goal plan-topic"><b>'+T('主題：','Topic: ')+'</b><div><div>'+esc(planTxt(S))+'</div>'+(secs ? '<div class="tp-secs" id="unitBox">'+secs+'</div>' : '')+'</div></div>'+quizHtml()+testHtml();
+    /* 20261216 使用者指示（同學員端 m16 方案 A）：依時間分三段——課前準備 → 上課教材 → 測驗，每個素材只列一次；主題列單元名稱＋節名稱。原寫法見 .bak_20261216 */
+    var secs = PL.classSecNames(S.n), tq = quizHtml()+testHtml();
+    return '<div class="sec-t">'+unit+T('內容','')+'</div><div class="card c-'+S.cid+'">'+planMeta()+'<div class="plan-goal plan-topic"><b>'+T('主題：','Topic: ')+'</b><div>'+esc(planTxt(S))+(secs.length ? '・'+esc(secs.join('、')) : '')+'</div></div>'+
+      '<div class="blk cr-prep-blk"><h4>'+T('課前準備','Before class')+'</h4><div id="prepBox"></div></div>'+
+      (PL.classLessonItems(S).length ? '<div class="blk cr-les-blk"><h4>'+T('上課教材','Class materials')+'</h4><div id="lesBox"></div></div>' : '')+
+      (tq ? '<div class="blk cr-tq-blk"><h4>'+T('測驗','Tests')+'</h4>'+tq+'</div>' : '')+'</div>';
   } else {
     body = '<p class="prep-ttl">'+esc(planTxt(S))+'</p><ul class="reminder-list">'+planPts().map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
   }
@@ -388,16 +468,221 @@ function materialHtml(){
   return '<div class="sec-t">'+T('課程教材','Course materials')+'</div><div id="matBox"></div><p class="note">'+T('教材為示範資料。','Materials are sample data.')+'</p>';
 }
 
+/* ================= 點名、隨堂記錄、老師請假（20261215 使用者指示） =================
+   教學行事曆點一堂直接進教室（同學員端學習行事曆）；點名、隨堂記錄從行事曆彈窗搬到教室頁，各一顆按鈕、各開自己的彈窗；一階段 B 的老師請假／取消請假也搬到這裡（使用者選擇）。
+   資料與規則沿用行事曆原彈窗（_teaching_cal.js，localStorage tli_t15_cal_v1）：上課當天起開放點名與填寫、學生已登記請假先標示、Mandarin Lounge 只勾出席不填隨堂記錄。 */
+var ICO_ROLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>';
+var ICO_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+function rollBadge(){
+  if(S.off) return '';
+  if(S.date > TODAY) return '<span class="badge badge-muted">'+T('尚未上課','Upcoming')+'</span>';
+  return att(S) ? '<span class="badge badge-ok">'+T('已點名','Roll call taken')+'</span>' : '<span class="badge badge-info">'+T('待點名','Roll call due')+'</span>';
+}
+function offHtml(){
+  if(S.off && S.leave){ var lv = S.leave;
+    return '<div class="warnbox lvbox">'+T('原因：','Reason: ')+esc(lv.reason)+'<br>'+(lv.mode==='makeup' ? T('補課：','Make-up: ')+dLabel(lv.mdate)+' '+lv.mstart+'–'+lv.mend+T('（台北 ',' (Taipei ')+dLabel(toTpe(lv.mdate, lv.mstart).date)+' '+toTpe(lv.mdate, lv.mstart).hm+'–'+toTpe(lv.mdate, lv.mend).hm+T('）',')') : T('不另安排補課。','No make-up session.'))+'</div>'; }
+  if(S.makeup && S.orig) return '<div class="hint lvbox">'+T('本堂是第 '+S.n+' 堂的補課（原訂 '+dLabel(S.orig.date)+' '+S.orig.start+'–'+S.orig.end+'）。','Make-up for session '+S.n+' (originally '+dLabel(S.orig.date)+' '+S.orig.start+').')+'</div>';
+  return '';
+}
+function actHtml(){
+  var b = [], leaveOn = TLI_PHASE.atLeast('1B'), mk = S.off ? sessById(S.id+'m') : null;
+  if(!S.off){
+    b.push('<button type="button" class="btn '+(canRoll(S) && !att(S) ? 'btn-primary' : 'btn-outline')+' btn-sm" id="btnRollM">'+ICO_ROLL+(K==='lng' ? T('勾選出席','Attendance') : T('點名','Roll call'))+'</button>');
+    if(K!=='lng') b.push('<button type="button" class="btn btn-outline btn-sm" id="btnNoteM">'+ICO_NOTE+T('隨堂記錄','Class notes')+'</button>');
+  }
+  /* 一階段 B 才有老師請假（同原行事曆彈窗）；一對一走「請假／申請代課」 */
+  if(leaveOn && K==='one' && S.date > TODAY) b.push('<a class="btn btn-outline btn-sm" href="t05_leave_sub.html">'+T('請假／申請代課','Leave / substitute')+'</a>');
+  if(leaveOn && K==='class' && !S.off && !S.makeup && S.date > TODAY) b.push('<button type="button" class="btn btn-outline btn-sm" id="btnLeaveM">'+T('老師請假','Request leave')+'</button>');
+  if(leaveOn && K==='class' && S.off && S.date > TODAY && !(mk && att(mk))) b.push('<button type="button" class="btn btn-outline btn-sm" id="btnUnleave">'+T('取消請假','Cancel leave')+'</button>');
+  return b.length ? '<div class="hd-act">'+b.join('')+'</div>' : '';
+}
+var M = null; /* {mode:'roll'|'note'|'leave'|'qstart', att, err} */
+function openM(mode, qk){
+  var a = att(S), pre = stuLeave(S), cur = {};
+  rosterOf(S).forEach(function(r){ cur[r.id] = a ? (a[r.id]||null) : (pre.indexOf(r.id)>=0 ? 'L' : null); });
+  M = {mode:mode, qk:qk, att:cur, err:null, last:document.activeElement};
+  if(mode==='qrange'){ var qc0 = qcGet(qk); if(qc0.state==='sched'){ M.rs = qc0.start; M.re = qc0.end; } } /* 修改區間帶入原設定 */
+  drawM(); $('mOv').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  setTimeout(function(){ var x = $('mX'); if(x) x.focus(); }, 0);
+}
+function closeM(){ if(!M) return; var l = M.last; M = null; $('mOv').classList.add('hidden'); document.body.style.overflow = ''; if(l && l.focus && document.body.contains(l)) l.focus(); }
+function mHead(ttl){
+  var lbl = K==='class' ? PL.classById(S.cid).name+'・'+T('第 '+S.n+' 堂','Session '+S.n) : (K==='one' ? ONE_COURSE+'・'+S.stu.name : 'Mandarin Lounge・'+topicOf(S));
+  return '<div class="m-hd c-'+S.cid+'"><div class="crs">'+esc(lbl)+'</div><h3 id="mTitle">'+ttl+'</h3><div class="small muted">'+dLabel(S.date)+' '+S.start+'–'+S.end+'</div></div><button type="button" class="m-x" id="mX" aria-label="'+T('關閉','Close')+'">×</button>';
+}
+function mFt(closeTxt, saveTxt){
+  return '<div class="m-ft"><div class="r"><button type="button" class="btn btn-outline btn-sm" id="mCancel">'+closeTxt+'</button>'+(saveTxt ? '<button type="button" class="btn btn-primary btn-sm" id="mSave">'+saveTxt+'</button>' : '')+'</div></div>';
+}
+function rollHtml(){
+  var rows = rosterOf(S), pre = stuLeave(S), rollable = canRoll(S), rateOf = {};
+  (K==='class' ? stats(S.cid).rows : (K==='one' ? statsOne() : [])).forEach(function(x){ rateOf[x.r.id] = x.rate; });
+  var opts = K==='lng' ? [['P',T('出席','Present')],['A',T('缺席','Absent')]] : [['P',T('出席','Present')],['L',T('請假','Leave')],['A',T('缺席','Absent')]];
+  var cnt = K==='lng' ? T('報名學生（化名）'+rows.length+' 人','Signed-up learners (alias): '+rows.length) : (K==='one' ? T('學員 1 人','Learner: 1') : T('學生 '+rows.length+' 人','Students: '+rows.length));
+  var col3 = K==='lng' ? '' : '<th class="num">'+(K==='one' ? T('出席率','Attendance') : T('本班出席率','Attendance'))+'</th>';
+  return mHead(K==='lng' ? T('勾選出席','Attendance') : T('點名','Roll call'))+'<div class="m-bd">'+
+    (!rollable ? '<div class="hint" style="margin-bottom:10px;">'+(K==='class' ? T('上課當天起開放點名；已登記請假的學生會先標示。','Roll call opens on the class day; students who reported leave are marked.') : T('上課當天起開放點名。','Roll call opens on the class day.'))+'</div>' : '')+
+    '<div class="m-sec" style="margin-top:0;"><h5><span>'+cnt+'</span>'+(rollable && rows.length>1 ? '<button type="button" class="btn btn-outline btn-sm" id="mAllP">'+T('其餘全部出席','Mark rest present')+'</button>' : '')+'</h5>'+
+    '<div class="tbl-wrap"><table class="tbl'+(K==='lng'?' two':'')+'"><thead><tr><th>'+(K==='class' ? T('學生','Student') : T('學員','Learner'))+'</th><th>'+T('點名','Roll call')+'</th>'+col3+'</tr></thead><tbody>'+
+    rows.map(function(r){ var v = M.att[r.id];
+      return '<tr><td><b>'+esc(r.name)+'</b>'+(pre.indexOf(r.id)>=0 ? ' <span class="badge badge-warn">'+T('已請假','On leave')+'</span>' : '')+'</td><td><div class="rc" role="group" aria-label="'+esc(r.name)+'">'+
+        opts.map(function(o){ return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" data-r="'+r.id+'" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'"'+(rollable?'':' disabled')+'>'+o[1]+'</button>'; }).join('')+
+        '</div></td>'+(K==='lng' ? '' : '<td class="num">'+pct(rateOf[r.id])+'</td>')+'</tr>'; }).join('')+'</tbody></table></div></div>'+
+    (K==='lng' ? '<p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄。','Mandarin Lounge only records attendance; no class notes.')+'</p>' : '')+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>'+
+    mFt(rollable ? T('取消','Cancel') : T('關閉','Close'), rollable ? (K==='lng' ? T('儲存出席','Save attendance') : T('儲存點名','Save roll call')) : '');
+}
+function noteHtml(){
+  var canLog = !S.off && S.date <= TODAY, v = M.draft!=null ? M.draft : logTxt(logOf(S), 'note', S);
+  return mHead(T('隨堂記錄','Class notes'))+'<div class="m-bd"><div class="fld"><label for="mNote">'+T('老師隨堂記錄','Teacher class notes')+'</label><textarea id="mNote" rows="6"'+(canLog?'':' disabled')+' placeholder="'+T('課堂狀況、需要追蹤的學生等','How the class went, students to follow up, etc.')+'">'+esc(v)+'</textarea></div>'+
+    (canLog ? '' : '<div class="small muted" style="margin-top:6px;">'+T('上課當天起可填寫。','Available from the class day.')+'</div>')+'</div>'+
+    mFt(canLog ? T('取消','Cancel') : T('關閉','Close'), canLog ? T('儲存記錄','Save notes') : '');
+}
+function leaveHtml(){
+  var d = M.leaveDraft || {reason:'', mode:'makeup', mdate:PL.addDays(S.date, 2), mstart:S.start, mend:S.end};
+  M.leaveDraft = d;
+  return mHead(T('老師請假','Request leave'))+'<div class="m-bd"><div class="warnbox" style="margin-bottom:12px;">'+T('請假堂次：','Session: ')+'<b>'+dLabel(S.date)+' '+S.start+'–'+S.end+'</b>（'+T('台北 ','Taipei ')+dLabel(toTpe(S.date,S.start).date)+' '+toTpe(S.date,S.start).hm+'–'+toTpe(S.date,S.end).hm+'）</div>'+
+    '<div class="fld"><label for="lvReason">'+T('請假原因（必填）','Reason (required)')+'</label><textarea id="lvReason">'+esc(d.reason)+'</textarea></div>'+
+    '<div class="fld"><label>'+T('處理方式','Arrangement')+'</label><div class="radio-row">'+
+      '<label><input type="radio" name="lvMode" value="makeup"'+(d.mode==='makeup'?' checked':'')+'>'+T('停課，另排補課','Cancel and schedule a make-up')+'</label>'+
+      '<label><input type="radio" name="lvMode" value="none"'+(d.mode==='none'?' checked':'')+'>'+T('停課，不另補課','Cancel without make-up')+'</label></div></div>'+
+    '<div id="lvMk"'+(d.mode==='makeup'?'':' class="hidden"')+'><div class="fgrid3">'+
+      '<div class="fld"><label for="lvDate">'+T('補課日期（當地）','Make-up date (local)')+'</label><input type="date" id="lvDate" value="'+d.mdate+'" min="'+PL.addDays(TODAY,1)+'"></div>'+
+      '<div class="fld"><label for="lvS">'+T('開始','Start')+'</label><input type="time" id="lvS" value="'+d.mstart+'" step="900"></div>'+
+      '<div class="fld"><label for="lvE">'+T('結束','End')+'</label><input type="time" id="lvE" value="'+d.mend+'" step="900"></div></div>'+
+      '<div class="small muted" id="lvTpe" style="margin-top:6px;"></div></div>'+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+
+    '<p class="note">'+T('送出後本堂顯示為停課；選擇補課時，補課堂次會加入行事曆，地點沿用原堂次。','After submitting, this session shows as cancelled; a make-up session is added to the calendar with the same location.')+'</p></div>'+
+    mFt(T('取消','Cancel'), T('送出請假','Submit leave'));
+}
+/* 測驗「開始」（20261215 使用者再指示）：結束方式選「幾分鐘後結束」（老師輸入分鐘數）或「指定結束時間」（年月日時分） */
+function qStartHtml(){
+  var now = PL.nowLocalStr(), way = M.qway || 'min';
+  return mHead(T('開始測驗','Start test'))+'<div class="m-bd"><p style="margin:0 0 10px;font-size:14px;"><b>'+esc(qcName(M.qk))+'</b></p>'+
+    '<div class="fld"><label>'+T('結束方式','How it ends')+'</label><div class="radio-row">'+
+      '<label><input type="radio" name="qzWay" value="min"'+(way==='min'?' checked':'')+'>'+T('幾分鐘後結束','End after a number of minutes')+'</label>'+
+      '<label><input type="radio" name="qzWay" value="dt"'+(way==='dt'?' checked':'')+'>'+T('指定結束時間','Set an end time')+'</label></div></div>'+
+    (way==='min' ? '<div class="fld"><label for="qzMin">'+T('開始後幾分鐘結束（分鐘，必填）','Minutes after start (required)')+'</label><input type="number" id="qzMin" min="1" step="1" inputmode="numeric" value="'+(M.qmin||'')+'"></div>'
+      : '<div class="fld"><label for="qzEnd">'+T('結束時間（年月日 時:分，學校當地時間，必填）','End time (date and time, school local time, required)')+'</label><input type="datetime-local" id="qzEnd" min="'+now+'" value="'+(M.qend||'')+'"></div>')+
+    '<p class="note">'+T('這是開放作答的期間，與測驗設定的每次作答限時分開。按「開始」後學員即可作答；到了結束時間或按「立即結束」就關閉，學員只能查看結果。','This is the period the test is open, separate from the time limit per attempt. After you start, learners can answer; it closes at the end time or when you select “End now”, and learners can then only view results.')+'</p>'+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>'+
+    mFt(T('取消','Cancel'), T('開始','Start'));
+}
+/* 測驗「區間設定」（20261215 使用者指示）：預先排定開始與結束時間，到時間自動開放、自動關閉；開放前可修改或取消 */
+function qRangeHtml(){
+  var now = PL.nowLocalStr();
+  return mHead(T('區間設定','Set open period'))+'<div class="m-bd"><p style="margin:0 0 10px;font-size:14px;"><b>'+esc(qcName(M.qk))+'</b></p>'+
+    '<div class="fgrid2"><div class="fld"><label for="qzS">'+T('開始時間（必填）','Start (required)')+'</label><input type="datetime-local" id="qzS" min="'+now+'" value="'+(M.rs||'')+'"></div>'+
+    '<div class="fld"><label for="qzE">'+T('結束時間（必填）','End (required)')+'</label><input type="datetime-local" id="qzE" min="'+now+'" value="'+(M.re||'')+'"></div></div>'+
+    '<p class="note">'+T('時間為學校當地時間（年月日 時:分）。到了開始時間自動開放作答，到了結束時間自動關閉；開放前可以修改或取消。要現在就開始，請用「開始」。','Times are school local time. The test opens at the start time and closes at the end time automatically; you can edit or cancel before it opens. To start now, use “Start”.')+'</p>'+
+    (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>'+
+    mFt(T('取消','Cancel'), T('儲存區間','Save period'));
+}
+function addMinLocal(s, m){ var d = new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), +s.slice(11,13), +s.slice(14,16)) + m*60000); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()); }
+function drawM(){
+  var mode = M.mode;
+  $('mBox').innerHTML = mode==='roll' ? rollHtml() : (mode==='note' ? noteHtml() : (mode==='leave' ? leaveHtml() : (mode==='qrange' ? qRangeHtml() : qStartHtml())));
+  $('mX').onclick = closeM; $('mCancel').onclick = closeM;
+  if(mode==='roll'){
+    document.querySelectorAll('#mBox .rc button').forEach(function(b){ b.onclick = function(){ M.att[b.dataset.r] = b.dataset.v; M.err = null; drawM(); }; });
+    if($('mAllP')) $('mAllP').onclick = function(){ Object.keys(M.att).forEach(function(k){ if(!M.att[k]) M.att[k] = 'P'; }); M.err = null; drawM(); };
+    if($('mSave')) $('mSave').onclick = function(){
+      var miss = rosterOf(S).filter(function(r){ return !M.att[r.id]; });
+      if(miss.length){ M.err = T('還有 '+miss.length+' 位未點名：','Not marked yet: ')+miss.map(function(r){ return esc(r.name); }).join('、'); drawM(); return; }
+      DB.att[S.id] = JSON.parse(JSON.stringify(M.att)); save(); closeM(); TC.toast(K==='lng' ? T('出席已儲存','Attendance saved') : T('點名已儲存','Roll call saved')); render();
+    };
+  } else if(mode==='note'){
+    $('mNote').oninput = function(){ M.draft = this.value; };
+    if($('mSave')) $('mSave').onclick = function(){ DB.log[S.id] = {note:$('mNote').value.trim()}; save(); closeM(); TC.toast(T('隨堂記錄已儲存','Class notes saved')); render(); };
+  } else if(mode==='leave'){ bindLeave(); }
+  else {
+    var clr = function(){ M.err = null; var eb = document.querySelector('#mBox .errbox'); if(eb) eb.remove(); }, fail = function(m){ M.err = m; drawM(); };
+    if(mode==='qrange'){
+      $('qzS').oninput = function(){ M.rs = this.value; clr(); }; $('qzE').oninput = function(){ M.re = this.value; clr(); };
+      $('mSave').onclick = function(){
+        var s = $('qzS').value, e = $('qzE').value, now = PL.nowLocalStr(); M.rs = s; M.re = e;
+        if(!s || !e) return fail(T('請填寫開始時間與結束時間','Enter both the start and end time'));
+        if(s <= now) return fail(T('開始時間需晚於現在（'+PL.uqcFmt(now)+'）；要現在就開始，請用「開始」','The start time must be later than now ('+PL.uqcFmt(now)+'); to start now, use “Start”'));
+        if(e <= s) return fail(T('結束時間需晚於開始時間','The end time must be after the start time'));
+        qcSet(M.qk, {state:'sched', start:s, end:e}); closeM(); TC.toast(T('已設定開放區間','Open period saved')); render();
+      };
+      return;
+    }
+    document.querySelectorAll('#mBox input[name=qzWay]').forEach(function(r){ r.onchange = function(){ M.qway = r.value; M.err = null; drawM(); }; });
+    if($('qzMin')) $('qzMin').oninput = function(){ M.qmin = this.value; clr(); };
+    if($('qzEnd')) $('qzEnd').oninput = function(){ M.qend = this.value; clr(); };
+    $('mSave').onclick = function(){
+      var now = PL.nowLocalStr(), way = M.qway || 'min', end, rec;
+      if(way==='min'){
+        var v = $('qzMin').value.trim(); M.qmin = v;
+        if(!/^[0-9]+$/.test(v) || +v < 1) return fail(T('請填寫 1 以上的整數分鐘數','Enter a whole number of minutes (1 or more)'));
+        end = addMinLocal(now, +v); rec = {state:'open', start:now, end:end, mins:+v};
+      } else {
+        end = $('qzEnd').value; M.qend = end;
+        if(!end) return fail(T('請填寫結束時間','Enter an end time'));
+        if(end <= now) return fail(T('結束時間需晚於現在（'+PL.uqcFmt(now)+'）','The end time must be later than now ('+PL.uqcFmt(now)+')'));
+        rec = {state:'open', start:now, end:end};
+      }
+      qcSet(M.qk, rec); closeM(); TC.toast(T('測驗已開始，學員可以作答','Test started; learners can answer now')); render();
+    };
+  }
+}
+function bindLeave(){
+  function grab(){ var d = M.leaveDraft; d.reason = $('lvReason').value; d.mode = (document.querySelector('input[name=lvMode]:checked')||{}).value || 'makeup'; d.mdate = $('lvDate').value; d.mstart = $('lvS').value; d.mend = $('lvE').value; return d; }
+  function tpe(){ var d = grab(); $('lvTpe').textContent = (d.mdate && d.mstart && d.mend) ? T('台北時間：','Taipei: ')+dLabel(toTpe(d.mdate,d.mstart).date)+' '+toTpe(d.mdate,d.mstart).hm+'–'+toTpe(d.mdate,d.mend).hm : ''; }
+  document.querySelectorAll('input[name=lvMode]').forEach(function(r){ r.onchange = function(){ grab(); $('lvMk').classList.toggle('hidden', r.value!=='makeup' || !r.checked); }; });
+  ['lvDate','lvS','lvE'].forEach(function(id){ $(id).oninput = tpe; }); $('lvReason').oninput = grab; tpe();
+  $('mSave').onclick = function(){
+    var d = grab(), e = [];
+    if(!d.reason.trim()) e.push(T('請填寫請假原因','Enter a reason'));
+    if(d.mode==='makeup'){
+      if(!d.mdate || d.mdate <= TODAY) e.push(T('補課日期需晚於今天','Make-up date must be after today'));
+      if(!d.mstart || !d.mend || hm2m(d.mend) <= hm2m(d.mstart)) e.push(T('補課結束時間需晚於開始時間','End time must be after start time'));
+      if(d.mdate && d.mstart && d.mend){
+        var clash = allSess().filter(function(x){ return !x.off && x.id!==S.id && x.date===d.mdate && hm2m(x.start) < hm2m(d.mend) && hm2m(d.mstart) < hm2m(x.end); });
+        if(clash.length) e.push(T('補課時間與 '+titleOf(clash[0])+' '+clash[0].start+'–'+clash[0].end+' 衝突','Clashes with '+titleOf(clash[0])+' '+clash[0].start+'–'+clash[0].end));
+      }
+    }
+    if(e.length){ M.err = e.join('<br>'); drawM(); return; }
+    DB.tl[S.id] = {reason:d.reason.trim(), mode:d.mode, mdate:d.mode==='makeup'?d.mdate:'', mstart:d.mode==='makeup'?d.mstart:'', mend:d.mode==='makeup'?d.mend:'', at:TODAY};
+    save(); closeM(); TC.toast(T('已送出請假','Leave submitted')); S = sessById(S.id); render();
+  };
+}
+function unleave(){
+  if(!confirm(T('確定取消請假？本堂會恢復上課'+(S.leave.mode==='makeup'?'，補課堂次會移除':'')+'。','Cancel the leave? The session will be restored'+(S.leave.mode==='makeup'?' and the make-up removed':'')+'.'))) return;
+  DB.tl[S.id] = null; save(); TC.toast(T('已取消請假','Leave cancelled')); S = sessById(S.id); render();
+}
+/* 測驗「立即結束」：確認後關閉，學員不能再作答（已作答的可查看結果） */
+function quizEnd(qk){
+  var c = qcGet(qk), nm = qcName(qk);
+  if(!confirm(T('確定立即結束「'+nm+'」？結束後學員不能再作答。','End “'+nm+'” now? Learners will no longer be able to answer.'))) return;
+  qcSet(qk, {state:'closed', start:c.start, end:c.end, closedAt:PL.nowLocalStr()}); TC.toast(T('測驗已結束','Test ended')); render();
+}
+/* 測驗「取消區間」：回到未開始 */
+function quizCancel(qk){
+  var nm = qcName(qk);
+  if(!confirm(T('確定取消「'+nm+'」的開放區間？取消後回到未開始。','Cancel the open period for “'+nm+'”? It goes back to not started.'))) return;
+  qcSet(qk, {state:'none'}); TC.toast(T('已取消開放區間','Open period cancelled')); render();
+}
+
 function bind(){
   document.querySelectorAll('#demoState [data-st]').forEach(function(b){ b.onclick = function(){ STATE = b.dataset.st; try { var u = new URL(location.href); u.searchParams.set('state', STATE); history.replaceState(null,'',u); } catch(e){} render(); }; });
   PL.classResMount(document.querySelector('.ol')); document.querySelectorAll('.ol [data-qq]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); openQuizQs(+b.getAttribute('data-qq')); }; }); /* 20261130 */
   document.querySelectorAll('.ol [data-go]').forEach(function(li){ var go = function(){ if(li.dataset.go===S.id) return; location.href = 't16_classroom.html?sid='+encodeURIComponent(li.dataset.go)+'&ret='+encodeURIComponent(RET); }; li.onclick = go; li.onkeydown = function(e){ if(e.key==='Enter') go(); }; });
   if($('btnQuizQs')) $('btnQuizQs').onclick = openQuizQs;
   if($('btnEnter')) $('btnEnter').onclick = function(){ TC.toast(T('示意：正式版會開啟 '+TOOL+' 教室','Sample: opens the '+TOOL+' classroom')); };
-  if($('btnRoll')) $('btnRoll').onclick = function(){ location.href = 't15_teaching_calendar.html?' + RET.replace(/(^|&)open=[^&]*/g,'') + '&open=' + encodeURIComponent(S.id); };
+  /* 20261215：點名、隨堂記錄、老師請假、單元測驗開始／結束 */
+  if($('btnRollM')) $('btnRollM').onclick = function(){ openM('roll'); };
+  if($('btnNoteM')) $('btnNoteM').onclick = function(){ openM('note'); };
+  if($('btnLeaveM')) $('btnLeaveM').onclick = function(){ openM('leave'); };
+  if($('btnUnleave')) $('btnUnleave').onclick = unleave;
+  document.querySelectorAll('[data-qc]').forEach(function(b){ b.onclick = function(){ var a = b.dataset.qc, qk = b.dataset.qk; /* 20261215 測驗開放控制 */
+    if(a==='start') openM('qstart', qk); else if(a==='range') openM('qrange', qk); else if(a==='end') quizEnd(qk); else if(a==='cancel') quizCancel(qk);
+    else { qcSet(qk, {state:'none'}); TC.toast(T('已重設為未開始（原型示範用）','Reset to not started (prototype)')); render(); } }; });
 }
 
-TLI_I18N.onRefresh(render);
+TLI_I18N.onRefresh(function(){ render(); if(M) drawM(); });
+$('mOv').addEventListener('click', function(e){ if(e.target===$('mOv')) closeM(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && M) closeM(); });
 render();
 TLI_I18N.init();
 </script>

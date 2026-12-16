@@ -4,7 +4,7 @@
 <script src="../assets/_phase_core.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TLI Connect 會員區－自學課程</title>
+<title>TLI Connect 會員區－影音課程</title>
 <style>
 :root{
   --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
@@ -268,7 +268,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
   <main class="content">
     <nav class="nav-segment" aria-label="次選單" data-i18n-aria-label="m08.nav.segmentAria">
-      <a class="nav-segment-link active" href="m08_self_paced.html" data-i18n="m08.title">自學課程</a>
+      <a class="nav-segment-link active" href="m08_self_paced.html" data-i18n="m08.title">影音課程</a>
       <a class="nav-segment-link" href="m11_quiz.html" data-i18n="m08.nav.quiz">線上測驗</a>
       <a class="nav-segment-link" href="m17_feedback.html" data-i18n="m08.nav.feedback">課堂回饋</a>
     </nav>
@@ -276,15 +276,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
     <!-- ===== 列表視圖 ===== -->
     <div id="view-list">
-      <p class="page-h" data-i18n="m08.title">自學課程</p>
+      <p class="page-h" data-i18n="m08.title">影音課程</p>
       <p class="page-sub" data-i18n="m08.sub">依自己的步調觀看各單元影音、下載教材、追蹤完成進度。</p>
 
-      <div class="section-title first" data-i18n="m08.myCourses">我的自學課程</div>
-      <p class="small muted" style="margin:-6px 0 14px;" data-i18n="m08.providedByPlan">自學課程隨方案提供，由顧問依你的目標組合。</p>
+      <div class="section-title first" data-i18n="m08.myCourses">我的影音課程</div>
+      <p class="small muted" style="margin:-6px 0 14px;" data-i18n="m08.providedByPlan">影音課程隨方案提供，由顧問依你的目標組合。</p>
       <div class="course-toolbar">
         <div class="course-search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="courseSearchInput" placeholder="搜尋課程名稱" aria-label="搜尋自學課程名稱" oninput="onCourseSearchInput(this.value)" data-i18n-placeholder="m08.search.placeholder" data-i18n-aria-label="m08.search.aria">
+          <input type="search" id="courseSearchInput" placeholder="搜尋課程名稱" aria-label="搜尋影音課程名稱" oninput="onCourseSearchInput(this.value)" data-i18n-placeholder="m08.search.placeholder" data-i18n-aria-label="m08.search.aria">
         </div>
         <select class="mini-select course-sort-select" id="courseSortSelect" aria-label="排序方式" onchange="onCourseSortChange(this.value)" data-i18n-aria-label="m08.sort.aria">
           <option value="recent" data-i18n="m08.sort.recent">最近觀看</option>
@@ -315,9 +315,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <div class="hidden" id="newMemberBlock">
         <div class="card" style="text-align:center;padding:26px 16px;">
           <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
-          <h3 style="margin:0 0 4px;font-size:15.5px;" data-i18n="m08.newMember.title">你的方案尚未包含自學課程，可請顧問為你加入</h3>
-          <p class="small muted" style="margin:0 0 14px;" data-i18n="m08.providedByPlan">自學課程隨方案提供，由顧問依你的目標組合。</p>
-          <button class="btn btn-primary btn-sm" onclick="openAdvisorForm()" data-i18n="m08.btn.requestAddCourse">請顧問為我加入自學課程</button>
+          <h3 style="margin:0 0 4px;font-size:15.5px;" data-i18n="m08.newMember.title">你的方案尚未包含影音課程，可請顧問為你加入</h3>
+          <p class="small muted" style="margin:0 0 14px;" data-i18n="m08.providedByPlan">影音課程隨方案提供，由顧問依你的目標組合。</p>
+          <button class="btn btn-primary btn-sm" onclick="openAdvisorForm()" data-i18n="m08.btn.requestAddCourse">請顧問為我加入影音課程</button>
         </div>
         <div class="card" style="margin-top:12px;">
           <div class="section-title first" style="margin-top:0;" data-i18n="m08.freeTrial">先免費試看</div>
@@ -326,9 +326,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
         <p class="small demo-note" style="margin:8px 2px 0;" data-i18n="m08.demoNote">試看影片，非完整課程內容</p>
       </div>
 
-      <div class="section-title" data-i18n="m08.wantMore">想增加自學課程？</div>
+      <div class="section-title" data-i18n="m08.wantMore">想增加影音課程？</div>
       <div class="card plan-cta-card">
-        <a class="btn btn-outline btn-block" href="../公開網站/p02_courses.html?category=self-paced" data-i18n="m08.btn.viewPlans">查看含自學課程的方案</a>
+        <a class="btn btn-outline btn-block" href="../公開網站/p02_courses.html?category=self-paced" data-i18n="m08.btn.viewPlans">查看含影音課程的方案</a>
         <button class="btn btn-primary btn-block" onclick="openAdvisorForm()" data-i18n="m08.btn.requestAdjust">請顧問為我調整方案</button>
       </div>
     </div>

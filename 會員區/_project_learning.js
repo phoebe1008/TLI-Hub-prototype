@@ -97,9 +97,10 @@
   function classCourseName() { return dataName(CLASS_COURSE.zh, CLASS_COURSE); }
   function courseName(cid) {
     var C = courseById(cid || 'skuC05');
-    if (C.id === 'skuC05') { var p = (M.products || []).filter(function (x) { return x.id === 'skuC05'; })[0]; return p ? prodName(p) : '自學影音課程包（中文基礎）'; }
+    if (C.id === 'skuC05') { var p = (M.products || []).filter(function (x) { return x.id === 'skuC05'; })[0]; return p ? prodName(p) : '職場與生活華語（一）'; }
     return T(C.zh, C.en);
   }
+  /* 20261216 使用者同意（1215 會議「第一單元」改「第一課」後續，方案 A）：前台各處改直接顯示章名（章名自帶代號），本函式與 secNo 不再用於畫面，保留給舊呼叫端相容 */
   function chapterLabel(ci) { return T('第 ' + (ci + 1) + ' 單元', { en: 'Unit ' + (ci + 1), ja: '第' + (ci + 1) + '単元' }); } /* 20261202 使用者指示：前台「章」統一改「單元」（後台 a03 用詞未改） */
   function secNo(ci, si) { return (ci + 1) + '-' + (si + 1); }
   function unitName(u) { return T(u.zh, u.en); }
@@ -125,7 +126,7 @@
     if (ss.mode === 'project' && ss.rid && rosterById(ss.rid)) {
       var r = rosterById(ss.rid), c = classById(r.classId), t = c ? rosterById(c.teacherRid) : null, q = quotaCfg();
       return { mode: 'project', rid: r.id, name: r.name, email: r.email, classId: r.classId, className: c ? c.name : '', teacherName: t ? t.name : '', teacherId: t ? t.id : '',
-        partnerName: partner().name, projectName: projectName(), perWeek: q.perWeek, groupCap: q.groupCap, tool: partner().videoTool, tzOffset: -7, from: partner().from, to: partner().to };
+        partnerName: partner().name, projectName: projectName(), planName: '科技華語' /* 20261214 使用者指示：我的方案標題用方案名稱（示意「科技華語」）；後台尚無此欄位，見 docs/04 I9 */, perWeek: q.perWeek, groupCap: q.groupCap, tool: partner().videoTool, tzOffset: -7, from: partner().from, to: partner().to };
     }
     return { mode: 'general', rid: 'gen', name: 'Emma Johnson', email: 'emma.johnson@example.com', classId: '', className: '', teacherName: '', partnerName: '', projectName: '',
       perWeek: 3, groupCap: quotaCfg().groupCap, tool: 'zoom', tzOffset: 8 };
@@ -147,17 +148,18 @@
   /* ---------- 學習進度（名單 id 決定性推算） ---------- */
   /* 回傳某學員某課程的進度：chapters（＝units，向下相容舊欄位 lessons＝該章項目數）含各節完成數；itemsDone 以項目 id 為 key */
   function progress(rid, cid) {
-    var C = courseById(cid || 'skuC05'), items = flatItems(C), TOT = items.length;
+    var C = courseById(cid || 'skuC05'), items = flatItems(C), TOT = items.length + chQuizCount(C); /* 20261216：章末單元測驗算該章一個項目 */
     var r = rosterById(rid);
     var general = rid === 'gen';
-    function rollup(doneMap) {
+    function rollup(doneMap, qrid) {
       return C.chapters.map(function (ch, ci) {
         var secs = ch.sections.map(function (s, si) {
           var d = s.items.filter(function (it) { return doneMap[it.id]; }).length;
           return { id: s.id, zh: s.zh, en: s.en, no: secNo(ci, si), total: s.items.length, done: d };
         });
         var t = secs.reduce(function (a, x) { return a + x.total; }, 0), d2 = secs.reduce(function (a, x) { return a + x.done; }, 0);
-        return { id: ch.id, zh: ch.zh, en: ch.en, total: t, lessons: t, done: d2, pct: t ? Math.round(d2 / t * 100) : 0, sections: secs };
+        var cq = chQuiz(ch, qrid); if (cq) { t += 1; if (cq.passed) { d2 += 1; } } /* 20261216：章末單元測驗及格才算完成 */
+        return { id: ch.id, zh: ch.zh, en: ch.en, total: t, lessons: t, done: d2, pct: t ? Math.round(d2 / t * 100) : 0, sections: secs, quiz: cq };
       });
     }
     if (!general && (!r || r.status !== '已啟用')) { var z = rollup({}); return { rid: rid, cid: C.id, active: false, started: false, done: 0, total: TOT, pct: 0, minutes: 0, hours: '0.0', last: null, units: z, chapters: z, recent: [], itemsDone: {}, lessonsDone: {} }; }
@@ -173,7 +175,7 @@
     exList.sort(function (a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); });
     var itemsDone = {};
     items.forEach(function (x, i) { if (flags[i]) { itemsDone[x.id] = true; } });
-    var chapters = rollup(itemsDone);
+    var chapters = rollup(itemsDone, rid);
     var done = chapters.reduce(function (a, x) { return a + x.done; }, 0);
     var exMin = exList.reduce(function (a, x) { return a + x.minutes; }, 0);
     /* 20261111：自學時數的算法規格未定義（R44／R54／R56 只寫「自學時數」），畫面上已先拿掉；以下 minutes／hours 為示範值，暫不顯示 */
@@ -196,9 +198,27 @@
   /* 下一個未完成項目（繼續學習用）；全部完成時回傳第一節 */
   function nextOpenItem(rid, cid) {
     var C = courseById(cid || 'skuC05'), P = progress(rid, C.id), items = flatItems(C);
-    for (var i = 0; i < items.length; i++) { if (!P.itemsDone[items[i].id]) { return items[i]; } }
+    for (var i = 0; i < items.length; i++) {
+      if (!P.itemsDone[items[i].id]) { return items[i]; }
+      var x = items[i], nx = items[i + 1], pq = P.chapters[x.ci].quiz;
+      if (pq && !pq.passed && (!nx || nx.ci !== x.ci)) { return { ci: x.ci, si: x.si, ii: -1, id: pq.id, quiz: true }; } /* 20261216：章末單元測驗未及格時，繼續學習停在該章最後一節（節頁下方有單元測驗） */
+    }
     return items[0] || null;
   }
+  /* 20261216 使用者指示：影音課程補一份單元測驗範例——L0 禮貌問候的章末單元測驗（後台 a03 章層「單元測驗」qz_u1，通過條件「影片看完＋測驗及格」）。
+     單元測驗算該章一個學習項目，60 分以上才算完成；滿版作答、可重複作答，保留最佳一次；同時列在「線上測驗」。及格分數、限時沿用 a22 測驗管理 qz_u1 的設定（60 分、5 分鐘）。
+     作答紀錄與學期班單元測驗同一份（localStorage tli_unitquiz_v1）。題目尚未提供，線上測驗頁沿用示範題。 */
+  var VOD_QUIZ_PASS = 60, VOD_QUIZ_MIN = 5;
+  function chQuiz(ch, rid) {
+    var id = ch && ch.quizId; if (!id) { return null; }
+    var q = (M.quizzes || []).filter(function (x) { return x.id === id; })[0] || { name: id, en: id };
+    var rec = rid ? (unitQuizStore()[rid] || {})[id] : null;
+    return { id: id, zh: q.name, en: q.en || q.name, passScore: VOD_QUIZ_PASS, timeLimit: VOD_QUIZ_MIN, done: !!rec, score: rec ? rec.score : null, date: rec ? rec.date : null, spent: rec ? rec.spent : null, attempts: rec ? (rec.attempts || 1) : 0, passed: !!(rec && rec.score >= VOD_QUIZ_PASS) };
+  }
+  function chQuizCount(C) { return C.chapters.filter(function (ch) { return !!ch.quizId; }).length; }
+  function vodQuizzes(rid) { var out = []; COURSES.forEach(function (C) { C.chapters.forEach(function (ch, ci) { var q = chQuiz(ch, rid); if (q) { q.cid = C.id; q.ci = ci; q.course = courseName(C.id); q.chapter = T(ch.zh, ch.en); out.push(q); } }); }); return out; }
+  function cqMeta(q) { return q.done ? T('最佳 ' + q.score + ' 分', { en: 'Best: ' + q.score, ja: '最高 ' + q.score + ' 点' }) + (q.passed ? '' : T('・未及格', { en: ' · not passed', ja: '・不合格' })) : T(q.passScore + ' 分及格', { en: 'Pass mark: ' + q.passScore, ja: q.passScore + ' 点で合格' }); }
+  function cqRowHtml(q) { return '<div class="pj-item" data-pj="cquiz" data-q="' + q.id + '"' + (q.passed ? ' data-v="result"' : '') + '><span class="pj-ic">' + ICT.quiz + '</span><span class="pj-it">' + typeName('quiz') + '・' + esc(T(q.zh, q.en)) + '</span><span class="small muted">' + cqMeta(q) + '</span>' + (q.passed ? '<span class="pj-dn" title="' + T('已完成', 'Completed') + '">' + IC.ok + '</span>' : '<span class="pj-td" title="' + T('未完成', 'To do') + '">' + IC.circ + '</span>') + '</div>'; }
   function behind(p) { return p.active && p.started && (p.pct < 25 || p.lastGap >= 7); }
 
   /* ---------- Mandarin Lounge 場次與預約 ---------- */
@@ -258,6 +278,17 @@
 
   /* 場次以台北時間排定；依使用者所在時區顯示（專案合作學員：亞利桑那 UTC-7） */
   var TOPICS = [['日常對話：自我介紹', 'Everyday Talk: Self-introduction'], ['點餐與購物', 'Ordering Food and Shopping'], ['週末計畫', 'Weekend Plans'], ['交通與問路', 'Transport and Directions'], ['校園生活', 'Campus Life'], ['天氣與季節', 'Weather and Seasons'], ['節慶與習俗', 'Festivals and Customs']];
+  /* 20261214 使用者指示（BugSmash #101、#102）：Mandarin Lounge 場次與學習行事曆可依「方案」「等級」篩選。
+     20261214 使用者指示：等級統一用課程管理「課程程度」（零基礎、CEFR A1–C2，共用主檔 M.courseLevels）；場次另可設「不限」（代碼 any）。
+     場次等級為示意（教師開設的場次用老師選的等級，其餘依場次 id 分配在不限～CEFR B1）。篩選某一等級時，「不限」的場次也一起列出。
+     方案：專案合作學員只有一個方案，場次全部屬於這個方案；場次與方案的對應規則待確認（docs/04） */
+  function lvList() { return (M && M.courseLevels) || []; }
+  var LEVELS = lvList().map(function (x) { return x[0]; });
+  function levelName(lv) { if (!lv || lv === 'any') { return T('不分級', 'All levels') /* 20261214 使用者指示：「不限等級」改「不分級」 */; } var x = lvList().filter(function (y) { return y[0] === lv; })[0]; return x ? T(x[1], x[2]) : lv; }
+  function sessLevel(id) { var o = openedSessions().filter(function (x) { return x.id === id; })[0]; if (o && (o.level === 'any' || LEVELS.indexOf(o.level) >= 0)) { return o.level; } var a = ['any', 'pre', 'A1', 'A2', 'B1']; return a[hash(String(id) + 'lv') % a.length]; }
+  function levelMatch(lv, f) { return !f || f === 'all' || lv === f || lv === 'any'; }
+  function classLevel() { return 'pre'; } /* 班級課「職場與生活華語（一）」的課程程度＝零基礎（同後台 a02 該課程 courseLv:'pre'） */
+  function loungePlans(u) { return u && u.mode === 'project' ? [{ id: 'pj', name: u.planName || u.projectName }] : []; }
   function fmtLocal(utcMs, off) { var d = new Date(utcMs + off * 3600000); return { date: ymd(d), time: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()), hm: d.getUTCHours() * 60 + d.getUTCMinutes() }; }
   /* 全部團體場次（與使用者無關）。off：顯示時區偏移。每場 30 分鐘、名額 6–10、視訊工具由場次設定 */
   function allSessions(off) {
@@ -278,14 +309,14 @@
         var ti = TOPICS[hash(id) % TOPICS.length];
         var cap = 6 + hash(id + 'c') % 5;
         out.push({ id: id, type: 'group', utc: utc, tpDate: tp, tpTime: t, minutes: 30, teacher: th.name, teacherId: th.id, topic: ti[0], topicEn: ti[1], cap: cap,
-          tool: ((hash(id + 't') >>> 5) % 2) ? 'zoom' : 'teams', audience: 'direct', baseTaken: (hash(id) % 7 === 0) ? cap : 2 + (hash(id) % 4), opened: false });
+          tool: ((hash(id + 't') >>> 5) % 2) ? 'zoom' : 'teams', audience: 'direct', baseTaken: (hash(id) % 7 === 0) ? cap : 2 + (hash(id) % 4), opened: false, level: sessLevel(id) });
         /* 專案合作場次：由 TLI 中心教師帶領，只給該班學生；與直營場次共用同一套場次機制 */
         classes().forEach(function (c) {
           var ct = tchs.length ? tchs[hash(id + c.id) % tchs.length] : { id: 'tc1', name: '林俊傑' }, pid = id.replace(/g$/, 'p') + '-' + c.id;
           if (hash(pid) % 2 !== 0) { return; }
           var pcap = 6 + hash(pid + 'c') % 5, pti = TOPICS[hash(pid) % TOPICS.length];
           out.push({ id: pid, type: 'group', utc: utc, tpDate: tp, tpTime: t, minutes: 30, teacher: ct.name, teacherId: ct.id, topic: pti[0], topicEn: pti[1], cap: pcap,
-            tool: partner().videoTool || 'teams', audience: 'project', classId: c.id, baseTaken: hash(pid) % 4 === 0 ? 0 : 1 + (hash(pid) % 3), opened: false });
+            tool: partner().videoTool || 'teams', audience: 'project', classId: c.id, baseTaken: hash(pid) % 4 === 0 ? 0 : 1 + (hash(pid) % 3), opened: false, level: sessLevel(pid) });
         });
       });
     }
@@ -293,7 +324,7 @@
       var hm = o.tpTime.split(':'), p = o.tpDate.split('-');
       var utc = Date.UTC(+p[0], +p[1] - 1, +p[2], +hm[0] - 8, +hm[1]);
       if (utc <= NOW_UTC) { return; }
-      out.push({ id: o.id, type: 'group', utc: utc, tpDate: o.tpDate, tpTime: o.tpTime, minutes: 30, teacher: o.teacher, teacherId: o.teacherId, topic: o.topic, topicEn: o.topicEn || o.topic, cap: o.cap, tool: o.tool, audience: 'direct', baseTaken: o.baseTaken || 0, opened: true });
+      out.push({ id: o.id, type: 'group', utc: utc, tpDate: o.tpDate, tpTime: o.tpTime, minutes: 30, teacher: o.teacher, teacherId: o.teacherId, topic: o.topic, topicEn: o.topicEn || o.topic, cap: o.cap, tool: o.tool, audience: 'direct', baseTaken: o.baseTaken || 0, opened: true, level: o.level || sessLevel(o.id) });
     });
     out.sort(function (a, b) { return a.utc - b.utc; });
     var bs = bookings();
@@ -409,6 +440,7 @@
 
   /* ---------- 專案合作學員：會員區各頁改讀本人資料（無付費入口） ---------- */
   var PJ_CSS = '[data-pj-hidden]{display:none!important}' +
+    '.pj-qov{position:fixed;inset:0;z-index:2147483000;background:#F5F7FA;display:flex;flex-direction:column}.pj-qov iframe{flex:1;width:100%;border:0;background:#F5F7FA}.pj-cq{margin-top:10px}.pj-cq .pj-item{background:#F1F8F5}.pj-file .pj-qbtns{display:flex;gap:8px;flex-wrap:wrap;flex:none;min-width:0}' + /* 20261216 影音課程單元測驗：滿版作答、章末測驗列 */
     '.pj-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--c-border);font-size:13.5px;flex-wrap:wrap}.pj-row:first-child{border-top:none}.pj-row span{color:var(--c-muted)}.pj-row b{text-align:right}' +
     '.pj-unit{border-top:1px solid var(--c-border);padding:12px 0}.pj-unit:first-child{border-top:none}.pj-top{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:700}' +
     '.pj-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--c-muted);margin-top:6px}.pj-les{display:none;margin-top:8px}.pj-unit.open .pj-les{display:block}' +
@@ -430,15 +462,22 @@
     /* 20261202 我的學習計劃：課程卡片、課程頁 */
     '.pj-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pj-pc{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;margin:0!important;transition:border-color .15s,box-shadow .15s}.pj-pc:hover,.pj-pc:focus-visible{border-color:var(--c-primary);box-shadow:0 4px 14px rgba(15,47,87,.10);outline:none}' +
     '.pj-pc>img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--c-bg)}.pj-pc-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.pj-pc-b>b{font-size:15px;line-height:1.4}.pj-pc-b>small{font-size:12.5px;color:var(--c-muted)}.pj-pc-f{margin-top:auto;padding-top:8px}' +
-    '.pj-vsw{margin:0 0 14px}.pj-plan>h2{margin:6px 0 0;font-size:19px;line-height:1.35}.pj-pk-plan{background:#FFF3DF;color:#9A5B00}.pj-pc-plan{font-size:12px;color:var(--c-muted)}' +
+    /* 20261211 我的課程：一列一門課 */
+    '.pj-fbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pj-fsel{border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;background:#fff;min-height:36px;color:var(--c-text)}@media(max-width:560px){.pj-fbar{display:grid;grid-template-columns:1fr 1fr}.pj-fsel{min-width:0;width:100%}}' + /* 20261215 我的課程篩選列（同學習行事曆下拉樣式） */
+    '.pj-grp{padding:16px 18px!important;margin:0 0 14px!important}.pj-grp-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}.pj-grp-h h2{margin:0;font-size:17px;font-weight:700}.pj-grp-h span{font-size:12.5px;color:var(--c-muted)}@media(max-width:600px){.pj-grp{padding:12px!important}}.pj-plist{display:flex;flex-direction:column;gap:10px}.pj-pr{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0!important;cursor:pointer;transition:border-color .15s,box-shadow .15s}.pj-pr:hover,.pj-pr:focus-visible{border-color:var(--c-primary);box-shadow:0 4px 14px rgba(15,47,87,.10);outline:none}.pj-pr>img{flex:none;width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--c-bg)}.pj-pr-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.pj-pr-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pj-pr-t .pj-pk{margin:0}.pj-pr-t b{font-size:15px}.pj-pr-b>small{font-size:12.5px;color:var(--c-muted)}.pj-pr-b>.pj-pr-exp{color:#9A5B00}.pj-pr-b .pj-pc-f{padding-top:4px;max-width:360px}.pj-pr-a{flex:none}.pj-pr.ended{background:var(--c-bg)}' +
+    '@media(max-width:639px){.pj-pr{flex-wrap:wrap;gap:10px}.pj-pr>img{width:72px}.pj-pr-b{flex-basis:calc(100% - 90px)}.pj-pr-a{width:100%}.pj-pr-a .btn{width:100%;justify-content:center}}' +
+    '.pj-inc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 14px;border:1px solid var(--c-border);border-radius:10px;margin-top:8px;color:inherit;text-decoration:none}.pj-inc:hover{border-color:var(--c-primary)}.pj-inc .pj-pk{grid-row:1/3;margin:0}.pj-inc b{font-size:14px}.pj-inc small{grid-column:2;color:var(--c-muted);font-size:12px}.pj-inc i{grid-row:1/3;grid-column:3;font-style:normal;color:var(--c-primary);font-size:13px;font-weight:700}.pj-vsw{margin:0 0 14px}.pj-plan>h2{margin:6px 0 0;font-size:19px;line-height:1.35}.pj-pk-plan{background:#FFF3DF;color:#9A5B00}.pj-pc-plan{font-size:12px;color:var(--c-muted)}' +
     '.pj-plan-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}.pj-plan-info div{background:var(--c-bg);border-radius:8px;padding:8px 11px;font-size:11.5px;color:var(--c-muted);min-width:0}.pj-plan-info b{display:block;font-size:13.5px;color:var(--c-text);margin-top:1px;overflow-wrap:anywhere}' +
+    '.pj-plan{max-width:980px}.pj-plan-main{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:20px 28px;align-items:start}.pj-plan-r .pj-plan-sub{margin-top:0}@media(max-width:760px){.pj-plan-main{grid-template-columns:1fr}.pj-plan-r .pj-plan-sub{margin-top:18px}}.pj-plan-bar{margin-top:10px;max-width:320px}.pj-plan-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.pj-plan-hd h2{margin:0;font-size:16px;line-height:1.4}.pj-plan-per{margin:4px 0 0;font-size:13px;color:var(--c-muted)}.pj-plan-per .pj-warn{color:var(--c-danger,#b45309);font-weight:700}' +
+    '.pj-incs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:520px){.pj-incs{grid-template-columns:1fr}}.pj-plan .pj-inc{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;margin-top:0;gap:2px 12px}.pj-plan .pj-inc>img{grid-row:1/4;grid-column:1;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--c-bg)}.pj-plan .pj-inc b,.pj-plan .pj-inc small{grid-column:2}.pj-plan .pj-inc i{grid-row:3;grid-column:2;margin-top:10px;text-align:right;align-self:end}' + /* 20261214 使用者指示：方案內課程改橫向並排（課程一、課程二） */
+    '.pj-plan-info b.pj-warn{color:var(--c-danger,#b45309)}.pj-plan-note{margin-top:14px;font-size:12.5px;color:var(--c-muted)}.pj-plan-intro{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--c-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pj-plan-more{background:none;border:0;padding:0;margin-top:4px;font:inherit;font-size:13px;font-weight:700;color:var(--c-primary);cursor:pointer}.pj-plan-more:hover{text-decoration:underline}.pj-pi-bd{padding:2px 20px 20px;font-size:14px;line-height:1.7;color:var(--c-text)}.pj-pi-bd h3{font-size:14px;margin:16px 0 4px}.pj-pi-bd h3:first-child{margin-top:4px}.pj-pi-bd p{margin:0}.pj-pi-bd ul{margin:0;padding-left:20px}.pj-plan-note b{color:var(--c-text)}.pj-plan-ct{padding-top:12px;border-top:1px solid var(--c-border)}' +
     '@media(max-width:900px){.pj-plan-info{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.pj-plan-info{grid-template-columns:1fr}}.pj-plan-sub{font-size:14px;font-weight:700;margin:18px 0 10px}.pj-plan .pj-pgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}' +
     '.pj-pk{align-self:flex-start;display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:10px}.pj-pk-cls{background:#EAF1FA;color:#2F6DB5}.pj-pk-vid{background:#E4F5F0;color:#0B6B52}.pj-pk-lng{background:#FBEAF1;color:#B8336A}' +
-    '.pj-ph{display:flex;gap:22px;align-items:flex-start}.pj-ph-img{flex:none;width:300px}.pj-ph-img img{display:block;width:100%;border-radius:10px}.pj-ph-b{flex:1;min-width:0}.pj-ph-b h2{margin:6px 0 6px;font-size:20px;line-height:1.35}.pj-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
-    '@media(max-width:760px){.pj-ph{flex-direction:column;gap:14px}.pj-ph-img{width:100%}}' +
+    '.pj-ph{display:flex;gap:22px;align-items:flex-start}.pj-ph-img{flex:none;width:120px}.pj-ph-img img{display:block;width:100%;border-radius:10px}.pj-ph-b{flex:1;min-width:0}.pj-ph-b h2{margin:6px 0 6px;font-size:20px;line-height:1.35}.pj-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
+    '@media(max-width:760px){.pj-ph{flex-direction:column;gap:14px}.pj-ph-img{width:96px}}' +
     '.pj-desc{font-size:14px;line-height:1.75}.pj-desc p{margin:0 0 6px}.pj-desc h4{margin:14px 0 2px;font-size:13px;color:var(--c-muted)}.pj-desc ul,.pj-desc ol{margin:0;padding-left:20px}' +
     '.pj-pu{border-top:1px solid var(--c-border);padding:12px 0}.pj-pu:first-child{border-top:none;padding-top:0}.pj-pu:last-child{padding-bottom:0}.pj-pu-h{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:700}.pj-pu-h:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;border-radius:4px}' +
-    '.pj-pu.open>.pj-pu-h .pj-car svg{transform:rotate(90deg)}.pj-pu-m{font-size:12px;color:var(--c-muted);margin:4px 0 0 22px}.pj-pu-b{display:none;margin:10px 0 0 22px}.pj-pu.open>.pj-pu-b{display:block}' +
+    '.pj-pu.open>.pj-pu-h .pj-car svg{transform:rotate(90deg)}.pj-pu-m{font-size:12px;color:var(--c-muted);margin:4px 0 0 22px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pj-pu-act{display:none}.pj-pu.open .pj-pu-act{display:inline-flex}.pj-pu-b{display:none;margin:10px 0 0 22px}.pj-pu.open>.pj-pu-b{display:block}' +
     '.pj-goal{font-size:13px;line-height:1.7;margin-bottom:8px}.pj-goal>b{display:block;font-size:12px;color:var(--c-muted)}.pj-goal ul,.pj-goal ol{margin:0;padding-left:20px}' +
     '.pj-pn{background:var(--c-bg);border-radius:8px;padding:9px 12px;margin-top:8px}.pj-pn-t{font-weight:700;font-size:13.5px}.pj-pn-t i{font-style:normal;color:var(--c-muted);margin-right:8px}.pj-pi{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;min-width:0}.pj-pi svg{width:16px;height:16px;flex:none;color:var(--c-muted)}.pj-pi span{flex:1;min-width:0;overflow-wrap:anywhere}.pj-pi small{color:var(--c-muted);white-space:nowrap}' +
     '.pj-ch{border-top:1px solid var(--c-border);padding:12px 0}.pj-ch:first-child{border-top:none}.pj-secs{display:none;margin-top:8px}.pj-ch.open .pj-secs{display:block}' +
@@ -459,10 +498,10 @@
     '.pj-ver{border:1px solid var(--c-border);border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;background:#fff;max-width:150px}' +
     '.pj-mk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.pj-lesson.cur{background:#EFF8FF;outline:1px solid #B2DDFF}' +
     /* 章節索引（BugSmash #8，2026-11-18）：桌面版在學習頁右側固定，點選直接跳到該節；手機版不顯示（頁面下方仍有本章各節） */
-    '.pj-toc{display:none}@media(min-width:1100px){.pj-sv{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}.pj-toc{display:block;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--c-border);border-radius:12px;padding:12px}}' +
+    /* 20261214 使用者指示：桌面版（右側已有單元索引）拿掉頁面下方的「第 n 單元 各節」重複清單；手機版仍保留 */ '.pj-toc{display:none}@media(min-width:1100px){.pj-sv-secs{display:none}.pj-sv{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}.pj-toc{display:block;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--c-border);border-radius:12px;padding:12px}}' +
     '.pj-toc h3{margin:0 0 8px;font-size:13px;color:var(--c-muted);font-weight:700}.pj-toc-ch{font-size:12.5px;font-weight:700;margin:10px 0 4px;color:var(--c-text)}.pj-toc-ch:first-of-type{margin-top:0}' +
     '.pj-toc-s{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:6px;font-size:12.5px;color:var(--c-text);cursor:pointer;line-height:1.4}.pj-toc-s:hover{background:var(--c-bg)}.pj-toc-s.cur{background:#EFF8FF;color:var(--c-primary);font-weight:700}' +
-    '.pj-toc-s i{flex:none;width:14px;height:14px;margin-top:2px;display:inline-flex}.pj-toc-s i svg{width:14px;height:14px}.pj-toc-s.fin i{color:#079455}.pj-toc-s b{font-weight:inherit;flex:none}' +
+    '.pj-toc-s i{flex:none;width:14px;height:14px;margin-top:2px;display:inline-flex}.pj-toc-s i svg{width:14px;height:14px}.pj-toc-s.fin i{color:#079455}.pj-toc-s.fin:not(.cur){color:var(--c-muted)}.pj-toc-s b{font-weight:inherit;flex:none}' +
     '.pj-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}' +
     '.pj-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:300}';
   function pjToast(msg) {
@@ -471,14 +510,14 @@
     t.textContent = msg; t.style.display = 'block'; clearTimeout(g._pjTt); g._pjTt = setTimeout(function () { t.style.display = 'none'; }, 2200);
   }
   function pjToastHide() { var t = document.getElementById('pjToast'); if (t) { t.style.display = 'none'; } clearTimeout(g._pjTt); }
-  function pjSessLine(b) { return mdLabel(b.date) + ' ' + wd(b.date) + ' ' + b.time + T('（亞利桑那時間）', ' (Arizona time)') + (b.tpTime ? '・' + mdLabel(b.tpDate) + ' ' + b.tpTime + T('（台北時間）', ' (Taipei time)') : '');  /* BugSmash #32：台北移到後面 */ }
+  function pjSessLine(b) { return mdLabel(b.date) + ' ' + wd(b.date) + ' ' + b.time; /* 20261216 使用者指示：時間只留學生所在時區看到的時間，拿掉「（亞利桑那時間）」與後面的台北時間（我的課程列表、Lounge 課程頁共用）。原寫法見 .bak_20261216 */ }
   /* 加入日曆（使用者 2026-11-19 決定，回應 BugSmash #42「課表連結個人 Google Calendar」；一階段 A 先做「加入日曆」按鈕，不做自動同步）：
      同日使用者指示「只要先有 Google 的就好」：按鈕直接開新分頁到 Google 日曆帶入場次，不提供 Outlook／Apple（.ics）。
      時間以 UTC 寫入，日曆會依使用者所在時區顯示 */
   function calStamp(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
   function calInfo(b) {
     var title = 'Mandarin Lounge' + (b.topic ? '：' + T(b.topic, b.topicEn || b.topic) : '');
-    var desc = T('團體場次・', 'Group session · ') + b.teacher + T(' 老師・', ' · ') + toolName(b.tool) + '\n' + T('進入教室：TLI Connect「學習行事曆」', 'Join from TLI Connect > Learning Calendar');
+    var desc = T('團體場次・', 'Group session · ') + b.teacher + T(' 老師・', ' · ') + toolName(b.tool) + '\n' + T('進入教室：TLI Connect「學習行事曆」', 'Join from TLI Connect > Learning Schedule');
     return { title: title, desc: desc, loc: toolName(b.tool), s: calStamp(b.utc), e: calStamp(b.utc + 30 * 60000) };
   }
   function gcalUrl(b) {
@@ -488,9 +527,26 @@
   function calBtnHtml(b) {
     return '<a class="btn btn-outline btn-sm" href="' + esc(gcalUrl(b)) + '" target="_blank" rel="noopener">' + T('加入 Google 日曆', 'Add to Google Calendar') + '</a>';
   }
+  /* 同步課程（BugSmash #103，使用者 2026-12-14 指示照做；同日改成「按鈕手動同步」，不是開關）：按「立即同步」把班級課與已預約的 Mandarin Lounge 同步到 Google 日曆，取代每堂「加入 Google 日曆」按鈕。
+     放在學習行事曆上方；預約頁、設定（我的）也放同一個按鈕，「上次同步」時間共用（localStorage tliCalSyncAt）。連結 Google 帳號的授權、同步哪些場次、同步後如何更新為示意，待確認 */
+  function calSyncAt() { try { return localStorage.getItem('tliCalSyncAt') || ''; } catch (e) { return ''; } }
+  function calSyncRun() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; try { localStorage.setItem('tliCalSyncAt', String(TODAY).replace(/-/g, '/') + ' ' + z(d.getHours()) + ':' + z(d.getMinutes())); } catch (e) {} }
+  function calSyncHtml() {
+    /* 20261214 使用者指示：同步區塊不放標題與說明文字，只留「同步到 Google 日曆」按鈕（同步後在按鈕旁顯示上次同步時間，示意） */
+    var at = calSyncAt();
+    return '<div data-calsync style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">' +
+      (at ? '<span class="small muted">' + T('上次同步：', 'Last synced: ') + at + T('（示意）', ' (demo)') + '</span>' : '') +
+      '<button type="button" class="btn btn-outline btn-sm" data-pj="calsync">' + T('同步到 Google 日曆', 'Sync to Google Calendar') + '</button></div>';
+  }
+  function calSyncMount(id) {
+    var box = document.getElementById(id); if (!box) { return; }
+    function draw() { box.innerHTML = calSyncHtml(); }
+    box.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-pj="calsync"]')) { calSyncRun(); draw(); } });
+    draw();
+  }
   function pjTypeLbl(t) { return T('團體場次', 'Group session'); }
   function pjUpcoming(rid) { return myBookings(rid).filter(function (b) { return b.status === 'booked' && b.utc > NOW_UTC; }).sort(function (a, b) { return a.utc - b.utc; }); }
-  function pjHead(title, sub) { return '<p class="page-h">' + esc(title) + '</p><p class="page-sub">' + esc(sub) + '</p>'; }
+  function pjHead(title, sub) { return '<p class="page-h">' + esc(title) + '</p>' + (sub ? '<p class="page-sub">' + esc(sub) + '</p>' : ''); }
 
   /* ---------- 單元學習：測驗題庫、教材、完成條件 ---------- */
   /* 題庫每單元 5 題；格式 [關鍵詞, 正確選項, [錯誤選項…], 自訂題幹中文, 自訂題幹英文]；選項「英文|中文」，無 | 者兩語相同 */
@@ -550,11 +606,13 @@
   /* 「教材」項目的示範下載檔：本節學習重點，下載為 PDF（使用者 2026-11-11 要求，原為 TXT）。
      中文基礎課取題庫詞句；佔位課程只放標題。頁數＝項目設定的頁數，第 1 頁放學習重點，其餘為示範頁。 */
   function materialFile(C, ci, si) {
-    var ch = C.chapters[ci], s = ch.sections[si], nm = (C.id === 'skuC05' ? 'Lesson' : 'Sample_Lesson') + (ci + 1) + '_Section' + (ci + 1) + '-' + (si + 1);
+    var ch = C.chapters[ci], s = ch.sections[si], nm = C.id === 'skuC05' ? 'Work_Life_I_' + (s.wk || (ci + 1) + '-' + (si + 1)) : 'Sample_Lesson' + (ci + 1) + '_Section' + (ci + 1) + '-' + (si + 1);
     var mi = s.items.filter(function (x) { return x.type === 'material'; })[0];
-    var lines = (C.id === 'skuC05' && QBANK[ci]) ? lessonQuiz(ci, si + 1).map(function (x, i) { return (i + 1) + '. ' + x.key + '　＝　' + x.ans.en + '／' + x.ans.zh; }) : [T('（示範課程，內容待定）', '(Sample course — content TBD)')];
-    return { name: nm + '_handout.pdf', fmt: 'PDF', pages: (mi && mi.pages) || 1, course: courseName(C.id), chapter: chapterLabel(ci) + '　' + T(ch.zh, ch.en),
-      section: secNo(ci, si) + '　' + T(s.zh, s.en), heading: T('學習重點', 'Key points'), lines: lines };
+    /* 20261216：影音課程改照學期班，講義學習重點改取學期班同一週的課綱重點（共用主檔 onsiteSyllabus.secs，與教室頁同一份） */
+    var syl = (C.id === 'skuC05' && s.wk && M.onsiteSyllabus) ? M.onsiteSyllabus.filter(function (w) { return w.wk === s.wk; })[0] : null;
+    var lines = (syl && syl.secs && syl.secs.length) ? syl.secs.map(function (x, i) { return (i + 1) + '. ' + x; }) : [T('（示範課程，內容待定）', '(Sample course — content TBD)')];
+    return { name: nm + '_handout.pdf', fmt: 'PDF', pages: (mi && mi.pages) || 1, course: courseName(C.id), chapter: T(ch.zh, ch.en),
+      section: T(s.zh, s.en), heading: T('學習重點', 'Key points'), lines: lines };
   }
   /* 產生講義 PDF：每頁先用 canvas 繪製（可顯示中文），轉 JPEG 後包成 PDF（A4，DCTDecode 影像），不需外部套件 */
   function handoutPageJpeg(f, p, total) {
@@ -597,6 +655,19 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
   function handoutPdf(f) { var pgs = []; for (var p = 1; p <= f.pages; p++) { pgs.push(handoutPageJpeg(f, p, f.pages)); } return pdfFromJpegs(pgs); }
+  /* 20261215：教材線上閱讀彈窗（置中；Esc／關閉鈕／點背景關閉） */
+  function openHandout(f) {
+    var url = URL.createObjectURL(handoutPdf(f)), last = document.activeElement;
+    var ov = document.createElement('div'); ov.className = 'pj-vov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', f.name);
+    ov.innerHTML = '<div class="pj-vov-in" style="width:min(960px,100%);height:min(90vh,100%);display:flex;flex-direction:column"><div class="pj-vov-hd"><b>' + esc(f.name) + '</b><button type="button" class="btn btn-outline btn-sm" data-v="x">✕ ' + T('關閉', 'Close') + '</button></div>' +
+      '<iframe src="' + url + '#toolbar=0" title="' + esc(f.name) + '" style="flex:1;width:100%;border:0;border-top:1px solid var(--c-border,#E4E7EC)"></iframe></div>';
+    if (!document.getElementById('pjVovCss')) { var st = document.createElement('style'); st.id = 'pjVovCss'; st.textContent = VOV_CSS; document.head.appendChild(st); }
+    function close() { document.removeEventListener('keydown', onKey); ov.remove(); URL.revokeObjectURL(url); document.body.style.overflow = ''; if (last && last.focus) { try { last.focus(); } catch (e) {} } }
+    function onKey(e) { if (e.key === 'Escape') { close(); } }
+    ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-v="x"]'))) { close(); } });
+    document.addEventListener('keydown', onKey); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    ov.querySelector('[data-v="x"]').focus();
+  }
   function downloadBlob(name, blob) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -623,6 +694,7 @@
   IC.book = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/></svg>';
   IC.audio = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
   IC.car = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  IC.eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
   /* 項目類型圖示（4.1 素材六類） */
   var ICT = {
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>',
@@ -660,7 +732,7 @@
           '<button type="button" class="btn btn-primary btn-sm" data-pj="book" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + T('閱讀', 'Read') + '</button></div>';
       } else {
         h += '<div class="pj-file">' + (ICT[r.type] || IC.file) + '<div><b>' + esc(T(r.zh, r.en || r.zh)) + '</b><small>' + typeName(r.type) + '</small></div>' +
-          '<button type="button" class="btn btn-outline btn-sm" data-pj="resdl" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.dl + T('下載', 'Download') + '</button></div>';
+          resBtn(r) + '</div>'; /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
       }
     });
     return h + '</div>';
@@ -714,58 +786,134 @@
   function planNextSess(u) { return classSessions(u.classId).filter(function (x) { return !x.off && x.date >= TODAY; })[0] || null; }
   function planCourses(u) {
     var out = [], nU = (M.onsiteWl1Rows || []).length;
-    if (CLASS_SCHED[u.classId]) { out.push({ key: 'cls', kind: 'cls', name: classCourseName(), cover: M.productTypeCover ? M.productTypeCover('c_onsite', 'desktop') : '', nU: nU }); }
+    if (CLASS_SCHED[u.classId]) { out.push({ key: 'cls', kind: 'cls', name: classCourseName(), cover: M.productTypeCover ? M.productTypeCover('c_group', 'desktop') : '', coverM: M.productTypeCover ? M.productTypeCover('c_group', 'mobile') : '', nU: nU }); }
     /* 20261202 使用者指示（第三次）：影音課程（自學影音課程包、示範課程）先拿掉，方案只列班級課＋Mandarin Lounge；影音課程的卡片／課程頁程式保留，要恢復時把下一行取消註解 */
     // COURSES.forEach(function (C) { out.push({ key: C.id, kind: 'vid', name: courseName(C.id), cover: M.productCover ? M.productCover(C.id, 'desktop') : '', C: C }); });
-    out.push({ key: 'lng', kind: 'lng', name: 'Mandarin Lounge', cover: M.productCover ? M.productCover('skuC10', 'desktop') : '' });
+    out.push({ key: 'lng', kind: 'lng', name: 'Mandarin Lounge', cover: M.productCover ? M.productCover('skuC10', 'desktop') : '', coverM: M.productCover ? M.productCover('skuC10', 'mobile') : '' }); /* 20261214 coverM：我的方案頁用手機版封面（4:5）；20261215 使用者指示改回電腦版封面（16:9，同其他畫面），coverM 暫不使用 */
     return out;
   }
-  function planKind(k) { return { cls: T('班級課', 'Class'), vid: T('影音課程', 'Video course'), lng: 'Mandarin Lounge' }[k]; }
+  function planKind(k) { return { cls: T('學期班', 'Semester class') /* 20261215 使用者指示：「班級課」改稱「學期班」 */, vid: T('影音課程', 'Video course'), lng: 'Mandarin Lounge' }[k]; }
   function planTime(u) { var s = CLASS_SCHED[u.classId]; return T('每', 'Every ') + wd(s.first) + ' ' + s.start + '–' + s.end; }
   function planClsDone(u) { return classSessions(u.classId).filter(function (x) { return !x.off && x.date < TODAY; }).length; }
   function planItemTypeName(t) { var x = (M.selfPacedItemTypes || []).filter(function (y) { return y.id === t; })[0]; return x ? T(x.zh, x.en) : t; }
-  function planCardHtml(u, c, LG, showPlan) {
-    var meta = '', foot = '';
-    if (c.kind === 'cls') {
-      var dn = planClsDone(u);
-      meta = T('共 ' + c.nU + ' 個單元・', { en: c.nU + ' units · ', ja: '全' + c.nU + '単元・' }) + planTime(u);
-      foot = '<div class="progress"><div style="width:' + Math.round(dn / CLASS_N * 100) + '%"></div></div><div class="pj-meta"><span>' + T('已上課 ', 'Attended ') + dn + '／' + CLASS_N + T(' 堂', ' sessions') + '</span></div>';
-    } else if (c.kind === 'vid') {
-      var Pc = progress(u.rid, c.C.id), nSec = c.C.chapters.reduce(function (a, ch) { return a + ch.sections.length; }, 0);
-      meta = T(c.C.chapters.length + ' 個單元・' + nSec + ' 節', { en: c.C.chapters.length + ' units · ' + nSec + ' sections', ja: '全' + c.C.chapters.length + '単元・' + nSec + '節' });
-      foot = '<div class="progress"><div style="width:' + Pc.pct + '%"></div></div><div class="pj-meta"><span>' + T('已完成 ', 'Done ') + Pc.done + '／' + Pc.total + T(' 個項目', ' items') + '</span><span>' + Pc.pct + '%</span></div>';
-    } else {
-      meta = T('每週 ' + u.perWeek + ' 次・團體場次', { en: u.perWeek + ' group sessions per week', ja: '毎週' + u.perWeek + '回・グループ' });
-      foot = '<div class="progress"><div style="width:' + Math.round(LG.used / Math.max(1, LG.quota) * 100) + '%"></div></div><div class="pj-meta"><span>' + T('本週剩餘 ', 'Left this week ') + LG.remaining + '／' + LG.quota + T(' 次', '') + '</span></div>';
-    }
-    return '<div class="card pj-pc" role="button" tabindex="0" data-pj="plan" data-k="' + c.key + '"><img src="' + c.cover + '" alt="' + esc(c.name) + T(' 課程圖片', ' course image') + '">' +
-      '<div class="pj-pc-b"><span class="pj-pk pj-pk-' + c.kind + '">' + planKind(c.kind) + '</span><b>' + esc(c.name) + '</b><small>' + meta + '</small>' + (showPlan ? '<small class="pj-pc-plan">' + T('專案：', 'Project: ') + esc(u.projectName) + '</small>' : '') + '<div class="pj-pc-f">' + foot + '</div></div></div>';
+  /* 20261211 使用者指示：我的課程卡片改成一列一門課——小圖、課名、下一步、主要按鈕；專案名稱不顯示（學生看的是自己的課，專案放在「我的方案」），接近到期（30 天內）才標使用期限。
+     「接近到期 30 天」是 AI 推論，待確認（docs/04 I7）。 */
+  function planEnded(u, c) { return TODAY > u.to || (c.kind === 'cls' && planClsDone(u) >= CLASS_N); }
+  function planDaysLeft(u) { return Math.round((new Date(u.to) - new Date(TODAY)) / 86400000); }
+  function planSortKey(u, c) {
+    if (c.kind === 'cls') { var nx = planNextSess(u); return nx ? nx.date : '9999'; }
+    var nb = pjUpcoming(u.rid)[0]; return nb ? nb.date : '9998';
   }
-  function planListHtml(u, LG) {
-    /* 20261202 使用者指示（第二次）：上方「專案／學校／班級／老師／期間」是一個「方案」，方案裡包含多門課程；頁面分「方案」「課程」兩種檢視（使用者選頁內切換）。
-       方案檢視：方案資訊＋這個方案包含的課程；課程檢視：所有課程攤平列出，卡片標出所屬方案。兩邊點課程都進同一個課程頁。
-       目前一位學員只屬於一個方案（專案主檔一個名單成員對一個班級），多方案時怎麼列待確認。 */
-    var v = u._pview || 'plan', cs = planCourses(u);
-    var h = pjHead(T('我的學習計劃', 'My Learning Plan'),  /* BugSmash #44：學生視角用字；20261203 使用者指示：專案來的學生稱「專案」，不叫「方案」（方案＝銷售方案，專案與方案是學生來源的區別），「Program」留給後台的學程 */ T('學校為你安排的專案與課程，可依專案或依課程檢視；點選課程查看課程說明與課程大綱。', 'Your school’s project and courses. View by project or by course; select a course to see its overview and outline.'));
-    h += '<div class="pj-vsw"><div class="pj-seg" role="tablist" aria-label="' + T('檢視方式', 'View') + '">' + [['plan', T('專案', 'Projects')], ['course', T('課程', 'Courses')]].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (v === o[0]) + '" class="' + (v === o[0] ? 'on' : '') + '" data-pj="pview" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    if (v === 'plan') {
-      h += '<div class="card pj-plan"><span class="pj-pk pj-pk-plan">' + T('專案', 'Project') + '</span><h2>' + esc(u.projectName) + '</h2>' +
-        /* 20261203 使用者指示：移除方案卡的學校／班級／班級老師／學習期間資訊列（班級與老師仍在班級課課程頁） */
-        '<div class="pj-plan-sub">' + T('包含課程（' + cs.length + '）', { en: 'Courses in this program (' + cs.length + ')', ja: '含まれるコース（' + cs.length + '）' }) + '</div>' +
-        '<div class="pj-pgrid">' + cs.map(function (c) { return planCardHtml(u, c, LG); }).join('') + '</div></div>';
+  function planCardHtml(u, c, LG) {
+    var ended = planEnded(u, c), nxt = '', foot = '', btn = '', exp = '';
+    if (c.kind === 'cls') {
+      var dn = planClsDone(u), nx = planNextSess(u);
+      nxt = ended ? T('共 ' + CLASS_N + ' 堂，已全部上完', 'All ' + CLASS_N + ' sessions held') : (nx ? T('下一堂　第 ' + nx.n + ' 堂・', { en: 'Next: session ' + nx.n + ' · ', ja: '次回　第' + nx.n + '回・' }) + mdLabel(nx.date) + ' ' + wd(nx.date) + ' ' + nx.start + '–' + nx.end : planTime(u));
+      foot = '<div class="progress"><div style="width:' + Math.round(dn / CLASS_N * 100) + '%"></div></div><div class="pj-meta"><span>' + T('已上課 ', 'Attended ') + dn + '／' + CLASS_N + T(' 堂', ' sessions') + '</span></div>';
+      btn = ''; /* 20261214 使用者指示：我的課程卡片的「課堂資訊」按鈕移除（點卡片進課程頁） */
     } else {
-      /* 20261203 使用者指示：課程檢視依課程類型分區（班級課／影音課程／Mandarin Lounge），沒有課的類型不顯示 */
-      h += ['cls', 'vid', 'lng'].filter(function (k) { return cs.some(function (c) { return c.kind === k; }); }).map(function (k, i) {
-        var ks = cs.filter(function (c) { return c.kind === k; });
-        return '<div class="pj-plan-sub"' + (i ? ' style="margin-top:26px"' : ' style="margin-top:0"') + '>' + planKind(k) + '（' + ks.length + '）</div><div class="pj-pgrid">' + ks.map(function (c) { return planCardHtml(u, c, LG, true); }).join('') + '</div>';
-      }).join('');
+      var nb = pjUpcoming(u.rid)[0] || null;
+      nxt = nb ? T('下一場　', 'Next: ') + pjSessLine(nb) : T('本週還可預約 ', 'You can book ') + LG.remaining + T(' 次', ' more this week');
+      foot = '<div class="progress"><div style="width:' + Math.round(LG.used / Math.max(1, LG.quota) * 100) + '%"></div></div><div class="pj-meta"><span>' + T('本週剩餘 ', 'Left this week ') + LG.remaining + '／' + LG.quota + T(' 次', '') + '</span></div>';
+      btn = ''; /* 20261214 使用者指示：「預約 Lounge」按鈕移除 */
     }
-    /* 20261203 使用者指示：移除下方「學習成果」區塊（學習儀表板在側欄另有入口） */
+    if (ended) { btn = '<button type="button" class="btn btn-outline btn-sm" data-pj="plan" data-k="' + c.key + '">' + T('回顧', 'Review') + '</button>'; foot = ''; }
+    else if (planDaysLeft(u) <= 30) { exp = '<small class="pj-pr-exp">' + T('使用至 ', 'Available until ') + String(u.to).replace(/-/g, '/') + '</small>'; }
+    return '<div class="card pj-pr' + (ended ? ' ended' : '') + '" role="button" tabindex="0" data-pj="plan" data-k="' + c.key + '"><img src="' + c.cover + '" alt="">' +
+      '<div class="pj-pr-b"><div class="pj-pr-t"><span class="pj-pk pj-pk-' + c.kind + '">' + planKind(c.kind) + '</span><b>' + esc(c.name) + '</b></div><small>' + nxt + '</small>' + exp + (foot ? '<div class="pj-pc-f">' + foot + '</div>' : '') + '</div>' +
+      (btn ? '<div class="pj-pr-a">' + btn + '</div>' : '') + '</div>';
+  }
+  /* 20261211 使用者指示（與客戶討論後）：原「我的學習計劃」拆成兩頁——
+     「我的方案」（m04）只放專案層級的基本資訊（專案名稱、合作學校、學習期間、狀態、包含哪些課程），不放上課細節；
+     「我的課程」（新頁 m23，側欄新增）＝原本的課程卡片與課程頁（課程說明、課程大綱、學習入口），以單一課程為單位。
+     方案頁欄位參考後台專案設定（a21：專案名稱、合作夥伴、有效期間、狀態、銷售內容）；學校安排的班級與老師仍只在班級課的課程頁。 */
+  function planStatus(u) { return TODAY < u.from ? ['badge-muted', T('尚未開始', 'Not started')] : (TODAY > u.to ? ['badge-muted', T('已結束', 'Ended')] : ['badge-ok', T('進行中', 'In progress')]); }
+  function planOverviewHtml(u, LG) {
+    var cs = planCourses(u), st = planStatus(u), fd = function (d) { return String(d).replace(/-/g, '/'); }, dl = planDaysLeft(u), ds = Math.round((new Date(u.from) - new Date(TODAY)) / 86400000), pct = Math.max(0, Math.min(100, Math.round((new Date(TODAY) - new Date(u.from)) / (new Date(u.to) - new Date(u.from)) * 100)));
+    /* 20261214 使用者指示：「合作學校」與標題、側欄重複，改成剩餘天數；剩 30 天內標色（30 天為推論，同 m23 卡片的「使用至」提示） */
+    var left = TODAY < u.from ? { txt: T(ds + ' 天後開始', { en: 'Starts in ' + ds + ' days', ja: ds + '日後に開始' }), warn: false } : (TODAY > u.to ? { txt: '', warn: false } : { txt: T('剩 ' + dl + ' 天', { en: dl + ' days left', ja: '残り' + dl + '日' }), warn: dl <= 30 });
+    var h = pjHead(T('我的方案', 'My Program'), ''); /* 20261214 使用者指示：拿掉副標「學校為你安排的專案，以及專案內含的課程。」 */
+    /* 20261214 使用者指示：拿掉「專案」標籤（只有一張卡，且與頁名「我的方案」用語不一致，見 docs/04 I4）；狀態移到標題旁；
+       學習期間與剩餘天數併成標題下一行，取代原本三格資訊列（「剩 N 天」已表示進行中，三格重複）。已結束時只顯示期間，狀態徽章已寫「已結束」 */
+    h += '<div class="card pj-plan"><div class="pj-plan-main"><div class="pj-plan-l"><div class="pj-plan-hd"><h2>' + esc(u.planName || u.projectName) + '</h2><span class="badge ' + st[0] + '">' + st[1] + '</span></div>' +
+      '<p class="pj-plan-per">' + fd(u.from) + ' – ' + fd(u.to) + (left.txt ? '・<span' + (left.warn ? ' class="pj-warn"' : '') + '>' + left.txt + '</span>' : '') + '</p>' +
+      /* 20261214 使用者選擇：卡片縮窄（最寬 720px）＋期間進度條（已過天數／總天數，由起訖日算出） */
+      '<div class="progress pj-plan-bar" title="' + T('學習期間已過 ' + pct + '%', 'Period elapsed ' + pct + '%') + '"><div style="width:' + pct + '%"></div></div>' + planIntroHtml() + '</div>' + /* 20261214 使用者指示：左邊放方案資訊、右邊放課程 */
+      '<div class="pj-plan-r"><div class="pj-plan-sub">' + T('包含課程（' + cs.length + '）', { en: 'Courses in this program (' + cs.length + ')', ja: '含まれるコース（' + cs.length + '）' }) + '</div>' +
+      '<div class="pj-incs">' + cs.map(function (c) {
+        /* 20261214 使用者指示：類型標籤一個有一個沒有不一致，方案頁統一不顯示標籤；班級課改在副標寫「班級課」，Lounge 名稱本身即類型。班級課不放固定上課時間（時段可能不固定、易混淆），上課時間看學習行事曆；「共 N 個單元」屬課程內容，留在我的課程 */
+        var meta = c.kind === 'cls' ? planKind('cls') : T('每週 ' + u.perWeek + ' 次・團體場次', { en: u.perWeek + ' group sessions per week', ja: '毎週' + u.perWeek + '回・グループ' });
+        return '<a class="pj-inc" href="m23_my_courses.html?plan=' + encodeURIComponent(c.key) + '"><img src="' + (c.cover || c.coverM) + '" alt=""><b>' + esc(c.name) + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + '<i>' + T('查看課程 ›', 'View course ›') + '</i></a>';
+      }).join('') + '</div></div></div>' + planNoteHtml(u) + '</div>';
     return h;
   }
-  function planUnitHtml(u, id, open, head, badge, meta, body) {
+  /* 20261215 使用者指示：我的方案加「方案介紹」（版面 B：左欄放 2 行摘要＋「看完整介紹」，點了開置中彈窗，內容為介紹、學習目標、學習特色）。
+     內容取自後台「產品管理」的產品。專案方案與產品目前沒有關聯欄位（後台專案設定 a21 只有可售課程 sell.productIds），原型先固定讀 PG-0001（示意），對應方式待確認（docs/04） */
+  /* 20261215 使用者指示：彈窗拿掉「介紹」小標（標題已是「方案介紹」），介紹文字直接放最上面 */
+  function planProgram() { return M && M.programById ? M.programById('pg1') : null; }
+  function planLoc() { return M && M.programLocKey ? M.programLocKey(g.TLI_I18N && g.TLI_I18N.currentLang ? g.TLI_I18N.currentLang() : 'zh-TW') : 'zh'; }
+  function planIntroHtml() {
+    var pg = planProgram(), tx = pg ? String(M.programText(pg.intro, planLoc())).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    if (!tx) { return ''; }
+    return '<p class="pj-plan-intro">' + esc(tx) + '</p><button type="button" class="pj-plan-more" data-pj="pintro">' + T('看完整介紹 ›', 'Read full introduction ›') + '</button>';
+  }
+  function openPlanIntro() {
+    var pg = planProgram(); if (!pg) { return; }
+    if (!document.getElementById('pjVovCss')) { var st = document.createElement('style'); st.id = 'pjVovCss'; st.textContent = VOV_CSS; document.head.appendChild(st); }
+    var l = planLoc(), last = document.activeElement, title = T('方案介紹', 'Program introduction');
+    var sec = function (hd, html) { return html ? '<h3>' + hd + '</h3>' + html : ''; };
+    var ov = document.createElement('div'); ov.className = 'pj-vov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title);
+    ov.innerHTML = '<div class="pj-vov-in" style="width:min(640px,100%)"><div class="pj-vov-hd"><b>' + title + '</b><button type="button" class="btn btn-outline btn-sm" data-v="x">✕ ' + T('關閉', 'Close') + '</button></div>' +
+      '<div class="pj-pi-bd">' + M.programText(pg.intro, l) + sec(T('學習目標', 'Learning outcomes'), M.programText(pg.goal, l)) + sec(T('學習特色', 'Learning approach'), M.programText(pg.feat, l)) + '</div></div>';
+    function close() { document.removeEventListener('keydown', onKey); ov.remove(); document.body.style.overflow = ''; if (last && last.focus) { try { last.focus(); } catch (e) {} } }
+    function onKey(e) { if (e.key === 'Escape') { close(); } }
+    ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-v="x"]'))) { close(); } });
+    document.addEventListener('keydown', onKey); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    var xb = ov.querySelector('[data-v="x"]'); if (xb) { xb.focus(); }
+  }
+  if (typeof document !== 'undefined') { document.addEventListener('click', function (e) { var el = e.target && e.target.closest ? e.target.closest('[data-pj="pintro"]') : null; if (el) { e.preventDefault(); openPlanIntro(); } }); }
+  /* 20261214 使用者指示：我的方案補聯絡窗口與尚未開始／已結束的說明。窗口取專案合作夥伴主檔的聯絡人（示意）；學員該找學校窗口還是 TLI 客服，待確認（docs/04 I8） */
+  function planNoteHtml(u) {
+    var note = TODAY < u.from ? T('專案將於 ' + String(u.from).replace(/-/g, '/') + ' 開始。', { en: 'This program starts on ' + String(u.from).replace(/-/g, '/') + '.', ja: 'このプログラムは' + String(u.from).replace(/-/g, '/') + 'に始まります。' }) : (TODAY > u.to ? T('專案已結束。已結束的課程可在「我的課程」的「過去的課程」查看。', 'This program has ended. Finished courses are under "Past courses" in My Courses.') : '');
+    var ct = (partner() || {}).contact;
+    return (note ? '<div class="pj-plan-note">' + note + '</div>' : '') + (ct ? '<div class="pj-plan-note pj-plan-ct">' + T('方案有問題，請聯絡學校窗口：', 'Questions about your program? Contact your school: ') + '<b>' + esc(ct) + '</b></div>' : '');
+  }
+  /* 20261215：方案下拉（我的課程、影音學習共用）；key＝data-pf 的值 */
+  function planSelHtml(pls, cur, key) {
+    if (!pls.length) { return ''; }
+    return '<select class="pj-fsel" data-pf="' + key + '" aria-label="' + T('方案', 'Plan') + '"><option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + T('方案：全部', 'Plan: All') + '</option>' + pls.map(function (p) { return '<option value="' + p.id + '"' + (cur === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>'; /* 20261216 使用者指示：下拉選項不重複顯示「方案：」等欄位名稱，只留在「全部」那一項 */
+  }
+  function planListHtml(u, LG) {
+    /* 我的課程（m23）：一列一門課。進行中的課依「最近要用到」排序，結束的課放「過去的課程」（預設收合）。不分類型標題，類型用卡片上的標籤。 */
+    var cs = planCourses(u), cur = cs.filter(function (c) { return !planEnded(u, c); }).sort(function (a, b) { var x = planSortKey(u, a), y = planSortKey(u, b); return x < y ? -1 : (x > y ? 1 : 0); }), past = cs.filter(function (c) { return planEnded(u, c); });
+    var h = pjHead(T('我的課程', 'My Courses'), T('進行中的課程在前面，點課程可看課程內容與學習資源。', 'Courses in progress come first. Open a course to see its content and learning resources.'));
+    /* 20261215 使用者指示：我的課程加篩選，第一個選「預約」「排課」，第二個選等級。
+       預約／排課取課程管理的大類（_shared_masters.js productCategoryGroups：預約＝Mandarin Lounge，排課＝一對一、學期班、小組班）；下拉的名稱「類別」是 AI 暫定，待確認。
+       等級用課程程度（同 m14／m03 的等級下拉）：班級課＝零基礎（classLevel），Mandarin Lounge 產品為不分級，篩選任何等級都會列出（同場次規則 levelMatch）。 */
+    /* 20261215 使用者指示：再加「方案」篩選（放在等級後面）。方案清單同學習行事曆（loungePlans）；專案合作學員只有一個方案，課程都屬於這個方案 */
+    var fg = u._pgrp || 'all', fl = u._plv || 'all', fp = u._ppl || 'all', pls = loungePlans(u);
+    var fOk = function (c) { var grp = c.kind === 'lng' ? 'book' : (c.kind === 'cls' ? 'appt' : 'course'), lv = c.kind === 'cls' ? classLevel() : 'any'; return (fg === 'all' || fg === grp) && levelMatch(lv, fl) && (fp === 'all' || pls.some(function (p) { return p.id === fp; })); };
+    var fil = fg !== 'all' || fl !== 'all' || fp !== 'all'; cur = cur.filter(fOk); past = past.filter(fOk);
+    var fo = function (v, cur0, txt) { return '<option value="' + v + '"' + (cur0 === v ? ' selected' : '') + '>' + txt + '</option>'; };
+    /* 20261215 使用者指示：方案下拉改放最前面（方案 → 類別 → 等級） */
+    h += '<div class="pj-fbar">' + planSelHtml(pls, fp, 'pl') + '<select class="pj-fsel" data-pf="grp" aria-label="' + T('類別', 'Type') + '">' + fo('all', fg, T('類別：全部', 'Type: All')) + fo('book', fg, T('預約', 'Booking')) + fo('appt', fg, T('排課', 'Scheduled')) + '</select>' +
+      '<select class="pj-fsel" data-pf="lv" aria-label="' + T('等級', 'Level') + '">' + fo('all', fl, T('等級：全部', 'Level: All')) + LEVELS.map(function (l) { return fo(l, fl, levelName(l)); }).join('') + '</select></div>'; /* 20261216 使用者指示：下拉選項不重複顯示「方案：」等欄位名稱，只留在「全部」那一項 */
+    /* 20261216 使用者指示：我的課程像「我的方案」一樣用外框包成一組，一組＝學員買的一個產品（課程組合包，例：學期班＋Mandarin Lounge）。
+       標題用方案名稱（示意「科技華語」，使用者 12/16 指定），旁邊列課程數與期間，不放「看介紹」。單一門課程也會包成產品販售，所以每門課都在某一組裡，沒有「其他課程」。
+       不同產品裡的 Mandarin Lounge 是不同課程、額度分開計（使用者 12/16）；專案合作學員目前只有一個方案，所以只有一組。專案方案對應哪個產品的資料欄位待確認（docs/04）。原寫法見 .bak_20261216 */
+    var fd2 = function (d) { return String(d || '').replace(/-/g, '/'); };
+    var grps = (pls.length ? pls : [{ id: 'pj', name: u.planName || u.projectName || '' }]).filter(function (p) { return fp === 'all' || fp === p.id; }).map(function (p) { return { p: p, all: cs, rows: cur }; }).filter(function (g) { return g.rows.length; });
+    h += grps.length ? grps.map(function (g) { return '<section class="card pj-grp" aria-label="' + esc(g.p.name) + '"><div class="pj-grp-h"><h2>' + esc(g.p.name) + '</h2><span>' + T(g.all.length + ' 門課程', { en: g.all.length + ' courses', ja: g.all.length + 'コース' }) + (u.from && u.to ? '・' + fd2(u.from) + ' – ' + fd2(u.to) : '') + '</span></div><div class="pj-plist">' + g.rows.map(function (c) { return planCardHtml(u, c, LG); }).join('') + '</div></section>'; }).join('') : (fil ? '<div class="card muted" style="text-align:center;padding:28px 16px">' + T('沒有符合條件的課程', 'No courses match these filters') + '</div>' : '');
+    if (past.length) {
+      var op = u._ppast != null ? u._ppast : false;
+      h += '<div class="pj-pu' + (op ? ' open' : '') + '" style="margin-top:22px"><div class="pj-pu-h" data-pj="ppast" role="button" tabindex="0" aria-expanded="' + op + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + T('過去的課程（' + past.length + '）', { en: 'Past courses (' + past.length + ')', ja: '過去のコース（' + past.length + '）' }) + '</span></div><div class="pj-pu-b"><div class="pj-plist">' + past.map(function (c) { return planCardHtml(u, c, LG); }).join('') + '</div></div></div>';
+    }
+    return h;
+  }
+  /* 20261214 使用者指示：act（課堂資訊按鈕）放在日期列右邊，單元展開才顯示 */
+  function planUnitHtml(u, id, open, head, badge, meta, body, act) {
     return '<div class="pj-pu' + (open ? ' open' : '') + '" data-id="' + id + '"><div class="pj-pu-h" data-pj="ptog" role="button" tabindex="0" aria-expanded="' + open + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + head + '</span>' + badge + '</div>' +
-      (meta ? '<div class="pj-pu-m">' + meta + '</div>' : '') + '<div class="pj-pu-b">' + body + '</div></div>';
+      (meta ? '<div class="pj-pu-m"><span>' + meta + '</span>' + (act ? '<span class="pj-pu-act">' + act + '</span>' : '') + '</div>' : '') + '<div class="pj-pu-b">' + body + '</div></div>';
   }
   function planItemHtml(type, name, extra) { return '<div class="pj-pi">' + (ICT[type] || IC.file) + '<span>' + planItemTypeName(type) + '・' + esc(name) + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</div>'; }
   function planOutlineCls(u) {
@@ -775,17 +923,23 @@
       var s = ss.filter(function (x) { return x.n === n && !x.off; })[0] || null, id = 'cls-u' + n;
       var isNext = !!(s && nx && s.id === nx.id), open = op[id] != null ? op[id] : isNext;
       var badge = !s ? '<span class="badge badge-muted">' + T('停課', 'Cancelled') + '</span>' : (s.date < TODAY ? '<span class="badge badge-ok">' + T('已上課', 'Held') + '</span>' : (isNext ? '<span class="badge badge-info">' + T('下一堂', 'Next') + '</span>' : ''));
-      var meta = s ? T('第 ' + n + ' 堂・', { en: 'Session ' + n + ' · ', ja: '第' + n + '回・' }) + mdLabel(s.date) + ' ' + wd(s.date) + ' ' + s.start + '–' + s.end + (s.makeup ? T('（補課）', ' (make-up)') : '') + (s.mode === 'online' ? T('・線上', ' · Online') : '') : '';
-      var body = p.goal ? '<div class="pj-goal"><b>' + T('核心目標', 'Core goal') + '</b>' + M.richHtml(T(p.goal, p.goalEn || p.goal)) + '</div>' : '';
+      /* 20261214 使用者指示（m23 課綱）：「第 n 單元」「第 n 堂」文字先拿掉 */ var meta = s ? mdLabel(s.date) + ' ' + wd(s.date) + ' ' + s.start + '–' + s.end + (s.makeup ? T('（補課）', ' (make-up)') : '') + (s.mode === 'online' ? T('・線上', ' · Online') : '') : '';
+      var act = s ? '<a class="btn ' + (isNext ? 'btn-primary' : 'btn-outline') + ' btn-sm" href="m16_classroom.html?type=class&sess=' + encodeURIComponent(s.id) + '">' + T('課堂資訊', 'Class info') + '</a>' : ''; /* 20261214 使用者指示：課堂資訊從單元內容上方移到日期列右邊（A＋①） */
+      var body =  /* 20261214 使用者指示：課堂資訊放到課綱各單元（已結束的也放，停課的堂次不放） */ (p.goal ? M.goalHtml('pj-goal', T('核心目標', 'Core goal'), M.richHtml(T(p.goal, p.goalEn || p.goal))) : ''); /* 20261214 使用者指示：「核心目標」文字改成靶心圖示（文字留在 title／aria-label，滑鼠移上去與讀屏看得到），學員課程頁、學員教室頁、教師教室頁一致 */
       (p.groups || []).forEach(function (gp) {
         /* 20261203 使用者指示：課程大綱只列到「節」，節底下的項目不列；單元層標題「單元教材」改「單元測驗」，只列單元測驗 */
         if (!gp.no) {
-          var qz = gp.items.filter(function (it) { return it.type === 'quiz'; }).map(function (it) { return '<div class="pj-pi">' + ICT.quiz + '<span>' + esc(T(it.zh, it.en || it.zh)) + '</span></div>'; }).join('');
+          var qz = gp.items.filter(function (it) { return it.type === 'quiz'; }).map(function (it) { /* 20261214 使用者指示：單元測驗連到線上測驗（同教室頁的連結） */ return '<a class="pj-pi" href="m11_quiz.html' + (it.quiz && it.quiz.id ? '?type=course&course=' + encodeURIComponent(it.quiz.id) : '') + '" style="text-decoration:none;color:inherit">' + ICT.quiz + '<span>' + esc(T(it.zh, it.en || it.zh)) + '</span></a>'; }).join('');
           if (qz) { body += '<div class="pj-pn"><div class="pj-pn-t">' + T('單元測驗', { en: 'Unit quiz', ja: '単元テスト' }) + '</div>' + qz + '</div>'; } return;
         }
-        body += '<div class="pj-pn"><div class="pj-pn-t"><i>' + gp.no + '</i>' + esc(T(gp.zh, gp.en || gp.zh)) + '</div></div>';
+        /* 20261214：測驗也可以掛在節下面（W03 的測驗放在 3-1 下），列在該節標題下方 */
+        var sq = gp.items.filter(function (it) { return it.type === 'quiz'; }).map(function (it) { return '<a class="pj-pi" href="m11_quiz.html' + (it.quiz && it.quiz.id ? '?type=course&course=' + encodeURIComponent(it.quiz.id) : '') + '" style="text-decoration:none;color:inherit">' + ICT.quiz + '<span>' + esc(T(it.zh, it.en || it.zh)) + '</span></a>'; }).join('');
+        body += '<div class="pj-pn"><div class="pj-pn-t"><i>' + gp.no + '</i>' + esc(T(gp.zh, gp.en || gp.zh)) + '</div>' + sq + '</div>';
       });
-      h += planUnitHtml(u, id, open, T('第 ' + n + ' 單元', { en: 'Unit ' + n, ja: '第' + n + '単元' }) + '　' + esc(T(p.title, p.titleEn || p.title)), badge, meta, body);
+      /* 20261216 使用者指示：課程大綱也列補充教材（同教室頁「補充教材」段：影音學習對應週次的補充影片），點了開影音學習該節 */
+      var vh = classVid(n);
+      if (vh) { body += '<div class="pj-pn pj-pn-vid"><div class="pj-pn-t">' + T('補充教材', { en: 'Extra materials', ja: '補足教材' }) + '</div><a class="pj-pi" href="' + vh.href + '" style="text-decoration:none;color:inherit">' + ICT.video + '<span>' + esc(T(vh.s.zh, vh.s.en || vh.s.zh)) + T('・補充影片', { en: ' · Supplementary video', ja: '・補足動画' }) + '</span></a></div>'; }
+      h += planUnitHtml(u, id, open, esc(T(p.title, p.titleEn || p.title)), badge, meta, body, act);
     }
     return h;
   }
@@ -795,26 +949,28 @@
       var pc = P.chapters[ci], id = C.id + '-' + ch.id, open = op[id] != null ? op[id] : (nxt ? nxt.ci === ci : ci === 0);
       var badge = pc.pct >= 100 ? '<span class="badge badge-ok">' + T('已完成', 'Completed') + '</span>' : (pc.done > 0 ? '<span class="badge badge-info">' + T('進行中', 'In progress') + '</span>' : '<span class="badge badge-muted">' + T('未開始', 'Not started') + '</span>');
       var body = ch.sections.map(function (s, si) {
-        return '<div class="pj-pn"><div class="pj-pn-t"><i>' + secNo(ci, si) + '</i>' + esc(T(s.zh, s.en)) + '</div></div>'; /* 20261203 只列到節 */
+        return '<div class="pj-pn"><div class="pj-pn-t">' + esc(T(s.zh, s.en)) + '</div></div>'; /* 20261203 只列到節；20261216 拿掉節編號 */
       }).join('');
-      h += planUnitHtml(u, id, open, chapterLabel(ci) + '　' + esc(T(ch.zh, ch.en)), badge, T(ch.sections.length + ' 節・已完成 ', { en: ch.sections.length + ' sections · Done ', ja: ch.sections.length + '節・完了 ' }) + pc.done + '／' + pc.total + T(' 個項目', ' items'), body);
+      h += planUnitHtml(u, id, open, esc(T(ch.zh, ch.en)), badge, T(ch.sections.length + ' 節・已完成 ', { en: ch.sections.length + ' sections · Done ', ja: ch.sections.length + '節・完了 ' }) + pc.done + '／' + pc.total + T(' 個項目', ' items'), body);
     });
     return h;
   }
   function planDetailHtml(u, k, LG) {
     var c = planCourses(u).filter(function (x) { return x.key === k; })[0]; if (!c) { return planListHtml(u, LG); }
-    var h = '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="plans" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回我的學習計劃', 'Back to My Learning Plan') + '</button></div>';
+    var h = '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="plans" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回我的課程', 'Back to My Courses') + '</button></div>';
     var rows = '', act = '', desc = '', outline = '';
     if (c.kind === 'cls') {
       var nx = planNextSess(u), info = M.onsiteWl1Info || {};
-      rows = '<div class="pj-row"><span>' + T('班級', 'Class') + '</span><b>' + esc(u.className) + '・' + esc(u.teacherName) + T(' 老師', '') + '</b></div>' +
-        '<div class="pj-row"><span>' + T('上課時間', 'Schedule') + '</span><b>' + planTime(u) + T('（亞利桑那時間）', ' (Arizona time)') + '</b></div>' +
+      rows = '<div class="pj-row"><span>' + T('班級', 'Class') + '</span><b>' + esc(u.className) + '</b></div>' +
+        '<div class="pj-row"><span>' + T('班級老師', 'Class teacher') + '</span><b>' + esc(u.teacherName) + T(' 老師', '') + '</b></div>' + /* 20261214 使用者指示：班級與老師分開兩列 */
+        '<div class="pj-row"><span>' + T('上課時間', 'Schedule') + '</span><b><a class="btn btn-outline btn-sm" href="m03_schedule.html">' + T('查看學習行事曆', 'View Learning Schedule') + '</a></b></div>' + /* 20261214 使用者指示：上課時間只留按鈕，連到學習行事曆 */
         '<div class="pj-row"><span>' + T('課程進度', 'Progress') + '</span><b>' + T('已上課 ', 'Attended ') + planClsDone(u) + '／' + CLASS_N + T(' 堂', ' sessions') + '</b></div>' +
         (nx ? '<div class="pj-row"><span>' + T('下一堂', 'Next session') + '</span><b>' + T('第 ' + nx.n + ' 堂・', { en: 'Session ' + nx.n + ' · ', ja: '第' + nx.n + '回・' }) + mdLabel(nx.date) + ' ' + wd(nx.date) + ' ' + nx.start + '–' + nx.end + (nx.mode === 'online' ? T('・線上', ' · Online') : (nx.room ? '・' + esc(nx.room) : '')) + '</b></div>' : '');
-      act = '<a class="btn btn-primary" href="m16_classroom.html?type=class' + (nx ? '&sess=' + encodeURIComponent(nx.id) : '') + '">' + T('進入教室', 'Enter classroom') + '</a>';
+      act = /* 20261214 使用者指示：上方「課堂資訊」按鈕移到課綱每個單元內 */ '<a class="btn btn-outline" href="m11_quiz.html">' + T('線上測驗', 'Online Tests') + '</a>';
       desc = (info.desc ? M.richHtml(T(info.desc.zh, info.desc.en)) : '') +
         (info.feat ? '<h4>' + T('學習特色', 'Learning approach') + '</h4>' + M.richHtml(T(info.feat.zh, info.feat.en)) : '') +
         (info.goal ? '<h4>' + T('學習目標', 'Learning outcomes') + '</h4>' + M.richHtml(T(info.goal.zh, info.goal.en)) : '');
+      desc += '<h4>' + T('課程教材', 'Course materials') + '</h4><div id="pjCourseMat"></div>'; /* 20261214 使用者指示：課程教材放在課程說明、學習目標下方（教室頁的課程教材保留）；由 draw() 掛上教材清單 */
       outline = planOutlineCls(u);
     } else if (c.kind === 'vid') {
       var C = c.C, Pc = progress(u.rid, C.id), nSec = C.chapters.reduce(function (a, ch) { return a + ch.sections.length; }, 0);
@@ -850,8 +1006,14 @@
     if (kind === 'm08') {
       if (!u._cid) {
         /* 我的課程：一門課一張卡；只有一門課時仍顯示列表，選單「課程」的行為固定（使用者 2026-11-10 同意） */
-        h += pjHead(T('影音課程', 'Video Courses'),  /* 20261125 使用者指示：專案合作學員端「自學課程」改稱「影音課程」 */  /* BugSmash #33 */ T('學校為你的班級安排的影音課程，點選課程查看單元與節的內容。', 'Video courses arranged for your class. Select a course to see its units and sections.'));
-        COURSES.forEach(function (C) {
+        h += pjHead(T('影音學習', 'Video Learning'),  /* 20261125 使用者指示：專案合作學員端「自學課程」改稱「影音課程」 */  /* BugSmash #33 */ T('學校為你的班級安排的影音課程，點選課程查看單元與節的內容。', 'Video courses arranged for your class. Select a course to see its units and sections.'));
+        /* 20261215 使用者指示：影音學習也加篩選：方案（同我的課程）、學習狀態（進行中／未開始／已完成，同卡片右上角標籤） */
+        var vp = u._vpl || 'all', vs = u._vst || 'all', vpls = loungePlans(u);
+        var vfo = function (v, txt) { return '<option value="' + v + '"' + (vs === v ? ' selected' : '') + '>' + txt + '</option>'; };
+        h += '<div class="pj-fbar">' + planSelHtml(vpls, vp, 'vpl') + '<select class="pj-fsel" data-pf="vst" aria-label="' + T('學習狀態', 'Status') + '">' + vfo('all', T('狀態：全部', 'Status: All')) + vfo('ing', T('進行中', 'In progress')) + vfo('new', T('未開始', 'Not started')) + vfo('done', T('已完成', 'Completed')) + '</select></div>';
+        var vlist = COURSES.filter(function (C) { var Pc = progress(u.rid, C.id), stv = Pc.pct >= 100 ? 'done' : (Pc.started ? 'ing' : 'new'); return (vs === 'all' || vs === stv) && (vp === 'all' || vpls.some(function (p) { return p.id === vp; })); });
+        if (!vlist.length) { h += '<div class="card muted" style="text-align:center;padding:28px 16px">' + T('沒有符合條件的課程', 'No courses match these filters') + '</div>'; }
+        vlist.forEach(function (C) {
           var Pc = progress(u.rid, C.id), nSec = C.chapters.reduce(function (a, ch) { return a + ch.sections.length; }, 0), nx = Pc.started && Pc.pct < 100 ? nextOpenItem(u.rid, C.id) : null;
           var stB = Pc.pct >= 100 ? ['badge-ok', T('已完成', 'Completed')] : (Pc.started ? ['badge-info', T('進行中', 'In progress')] : ['badge-muted', T('未開始', 'Not started')]);
           var nxSec = nx ? C.chapters[nx.ci].sections[nx.si] : null;
@@ -860,35 +1022,34 @@
             '<p class="small muted" style="margin:6px 0 0">' + T(C.chapters.length + ' 個單元・' + nSec + ' 節・' + Pc.total + ' 個項目・總時長 ', { en: C.chapters.length + ' units · ' + nSec + ' sections · ' + Pc.total + ' items · ', ja: '全' + C.chapters.length + '単元・' + nSec + '節・' + Pc.total + '項目・合計 ' }) + durLabel(courseDurSec(C)) + '</p>' +
             (C.placeholder ? '<p class="small muted" style="margin:4px 0 0">' + T('示範多門課程用的佔位課程，名稱與內容待定。', 'Placeholder to show multiple courses; name and content TBD.') + '</p>' : '') +
             '<div class="progress" style="margin-top:12px"><div style="width:' + Pc.pct + '%"></div></div>' +
-            '<div class="pj-meta"><span>' + T('已完成 ', 'Done ') + Pc.done + '／' + Pc.total + T(' 個項目', ' items') + (nxSec ? T('・接下來：', ' · Up next: ') + secNo(nx.ci, nx.si) + ' ' + esc(T(nxSec.zh, nxSec.en)) : '') + '</span><span>' + Pc.pct + '%</span></div>' +
+            '<div class="pj-meta"><span>' + T('已完成 ', 'Done ') + Pc.done + '／' + Pc.total + T(' 個項目', ' items') + (nxSec ? T('・接下來：', ' · Up next: ') + esc(T(nxSec.zh, nxSec.en)) : '') + '</span><span>' + Pc.pct + '%</span></div>' +
             '<div style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" data-pj="resume" data-c="' + C.id + '">' + (Pc.pct >= 100 ? T('複習', 'Review') : (Pc.started ? T('繼續學習', 'Continue') : T('開始學習', 'Start'))) + '</button></div></div></div>';
         });
       } else {
         /* 課程內容：章 › 節 › 項目，與後台 a03「課程內容」同結構；章、節各自可收合，另有全部展開／全部收合（4.4 §2-2） */
         var C = courseById(u._cid), Pc = progress(u.rid, C.id), nxt = Pc.pct < 100 ? nextOpenItem(u.rid, C.id) : null, op = u._open || (u._open = {});
         h += '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="courses" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回影音課程', 'Back to video courses') + '</button></div>';
-        h += pjHead(courseName(C.id), T('依自己的步調學習各單元，完成每個項目後進度會自動更新。', 'Study each unit and section at your own pace. Progress updates as you complete each item.'));
-        h += '<div class="card"><div class="pj-top" style="cursor:default"><span>' + T('學習進度', 'Progress') + '</span><span class="badge badge-info">' + esc(u.projectName.replace(/^.*．/, '')) + '</span></div>' +
-          '<div class="progress" style="margin-top:12px"><div style="width:' + Pc.pct + '%"></div></div>' +
-          '<div class="pj-kpis"><div><small>' + T('已完成項目', 'Items completed') + '</small><b>' + Pc.done + '／' + Pc.total + '</b></div><div><small>' + T('完成率', 'Completion') + '</small><b>' + Pc.pct + '%</b></div></div>' +
-          (Pc.started ? '' : '<p class="small muted" style="margin:0 0 10px">' + T('尚未開始，從 1-1 開始。', 'Not started yet. Begin with 1-1.') + '</p>') +
-          '<button type="button" class="btn btn-primary btn-sm" data-pj="resume" data-c="' + C.id + '">' + (Pc.pct >= 100 ? T('複習', 'Review') : (Pc.started ? T('繼續學習', 'Continue') : T('開始學習', 'Start'))) + '</button> ' +
-          (C.id === 'skuC05' ? '<a class="btn btn-outline btn-sm" href="m18_learning_dashboard.html">' + T('學習儀表板', 'Learning Dashboard') + '</a>' : '') + '</div>';
+        h += pjHead(courseName(C.id)); /* 20261214 使用者指示：以學生角度簡化——拿掉說明句 */
+        /* 20261214 使用者指示：學習進度簡化成一張小卡：進度數字（已完成／總數・完成率）＋進度條＋一顆主要按鈕；拿掉來源標籤、兩格 KPI（數字重複）、「尚未開始」提示與學習儀表板按鈕（側欄已有） */
+        h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>' + T('學習進度', 'Progress') + '</b> <span class="muted" style="margin-left:8px">' + Pc.done + '／' + Pc.total + T(' 項', ' items') + '・' + Pc.pct + '%</span></div>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-pj="resume" data-c="' + C.id + '">' + (Pc.pct >= 100 ? T('複習', 'Review') : (Pc.started ? T('繼續學習', 'Continue') : T('開始學習', 'Start'))) + '</button></div>' +
+          '<div class="progress" style="margin-top:12px"><div style="width:' + Pc.pct + '%"></div></div></div>';
         h += '<div class="pj-oh"><div class="section-title" style="margin:0">' + T('課程內容', 'Course content') + '</div><div class="pj-oh-b"><button type="button" class="btn btn-outline btn-sm" data-pj="expandall">' + T('全部展開', 'Expand all') + '</button><button type="button" class="btn btn-outline btn-sm" data-pj="collapseall">' + T('全部收合', 'Collapse all') + '</button></div></div><div class="card" id="pjOutline">';
         C.chapters.forEach(function (ch, ci) {
           var pc = Pc.chapters[ci], chOpen = op[ch.id] != null ? op[ch.id] : !!(nxt && nxt.ci === ci);
           var stc = pc.pct >= 100 ? '<span class="badge badge-ok">' + T('已完成', 'Completed') + '</span>' : (pc.done > 0 ? '<span class="badge badge-info">' + T('進行中', 'In progress') + '</span>' : '<span class="badge badge-muted">' + T('未開始', 'Not started') + '</span>');
-          h += '<div class="pj-ch' + (chOpen ? ' open' : '') + '"><div class="pj-top" data-pj="tog" data-id="' + ch.id + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + chapterLabel(ci) + '　' + esc(T(ch.zh, ch.en)) + '</span>' + stc + '</div>' +
+          h += '<div class="pj-ch' + (chOpen ? ' open' : '') + '"><div class="pj-top" data-pj="tog" data-id="' + ch.id + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + esc(T(ch.zh, ch.en)) + '</span>' + stc + '</div>' +
             '<div class="progress" style="margin-top:8px"><div style="width:' + pc.pct + '%"></div></div><div class="pj-meta"><span>' + T('已完成 ', 'Done ') + pc.done + '／' + pc.total + T(' 個項目', ' items') + '</span><span>' + pc.pct + '%</span></div><div class="pj-secs">';
           ch.sections.forEach(function (s, si) {
             var ps = pc.sections[si], sOpen = op[s.id] != null ? op[s.id] : !!(nxt && nxt.ci === ci && nxt.si === si);
-            h += '<div class="pj-sec' + (sOpen ? ' open' : '') + '"><div class="pj-sec-h" data-pj="tog" data-id="' + s.id + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + secNo(ci, si) + '　' + esc(T(s.zh, s.en)) + '</span><span class="small muted">' + ps.done + '／' + ps.total + '</span></div><div class="pj-items">';
+            h += '<div class="pj-sec' + (sOpen ? ' open' : '') + '"><div class="pj-sec-h" data-pj="tog" data-id="' + s.id + '"><span class="pj-tt"><span class="pj-car">' + IC.car + '</span>' + esc(T(s.zh, s.en)) + '</span><span class="small muted">' + ps.done + '／' + ps.total + '</span></div><div class="pj-items">';
             s.items.forEach(function (it) {
               var dn = !!Pc.itemsDone[it.id];
               h += '<div class="pj-item" data-pj="sec" data-ci="' + ci + '" data-si="' + si + '"><span class="pj-ic">' + (ICT[it.type] || IC.file) + '</span><span class="pj-it">' + typeName(it.type) + '・' + esc(T(it.zh, it.en)) + '</span><span class="small muted">' + itemMeta(it) + '</span>' + (dn ? '<span class="pj-dn" title="' + T('已完成', 'Completed') + '">' + IC.ok + '</span>' : '<span class="pj-td" title="' + T('未完成', 'To do') + '">' + IC.circ + '</span>') + '</div>';
             });
             h += '</div></div>';
           });
+          if (pc.quiz) { h += '<div class="pj-cq">' + cqRowHtml(pc.quiz) + '</div>'; } /* 20261216 使用者指示：L0 章末單元測驗（範例） */
           h += '</div></div>';
         });
         h += '</div>';
@@ -896,6 +1057,7 @@
       }
     } else if (kind === 'm02') {
       h += pjHead(T('預約 Mandarin Lounge', 'Book Mandarin Lounge'), T('每週可預約的口說練習場次，由 TLI 中心教師帶領。', 'Weekly speaking practice sessions led by TLI center teachers.'));
+      h += calSyncHtml();
       h += '<div class="card"><div class="pj-row"><span>' + T('本週剩餘', 'Left this week') + '</span><b>' + LG.remaining + '／' + LG.quota + T(' 次', '') + '</b></div>' +
         '<div class="progress" style="margin:4px 0 12px"><div style="width:' + Math.round(LG.used / Math.max(1, LG.quota) * 100) + '%"></div></div>' +
         '<a class="btn btn-primary" href="m14_chat_booking.html">' + T('預約場次', 'Book a session') + '</a></div>';
@@ -903,10 +1065,13 @@
       h += '<div class="section-title">' + T('即將開始的預約', 'Upcoming bookings') + '</div><div class="card">' + (up.length ? up.map(function (b) { return '<div class="pj-row"><span>' + esc(pjSessLine(b)) + '</span><b>' + pjTypeLbl(b.type) + '・' + esc(b.teacher) + T(' 老師', '') + '</b></div>'; }).join('') : '<p class="small muted" style="margin:0">' + T('目前沒有預約。', 'No bookings yet.') + '</p>') + '</div>';
     } else if (kind === 'm03') {
       /* 20261125 使用者指示：「我的課表」改為「學習行事曆」，以日曆呈現（參考教師端教學行事曆，去掉點名等學生用不到的功能）；畫面由 _learning_cal.js 繪製 */
-      h += pjHead(T('學習行事曆', 'Learning Calendar'), T('班級實體課與 Mandarin Lounge 場次都在這裡，點選課程可看詳細資訊。', 'Your class sessions and Mandarin Lounge sessions in one place. Select a session for details.'));
+      /* 20261215 使用者指示：同步按鈕（含上次同步時間）移到標題同一行右邊 */
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px"><div>' + pjHead(T('學習行事曆', 'Learning Schedule')) + '</div>' + calSyncHtml().replace('margin-bottom:12px', 'margin-bottom:0') + '</div>';
       h += g.TLI_LCAL ? '<div id="lcRoot"></div>' : '<p class="small muted">' + T('行事曆載入失敗。', 'Calendar failed to load.') + '</p>';
     } else if (kind === 'm04') {
       /* 20261202 使用者指示：改為課程卡片 → 課程頁（課程說明＋課程大綱＋進入教室），見上方 planListHtml／planDetailHtml */
+      h += planOverviewHtml(u, LG);
+    } else if (kind === 'm23') {
       h += u._plan ? planDetailHtml(u, u._plan, LG) : planListHtml(u, LG);
     } else if (kind === 'm07') {
       h += pjHead(T('我的', 'Me'), T('基本資料由學校名單帶入，如需更正請洽班級老師。', 'Basic details come from your school roster. Contact your teacher to correct them.'));
@@ -916,6 +1081,7 @@
       h += '<div class="section-title">' + T('偏好設定', 'Preferences') + '</div><div class="card pj-form"><label>' + T('介面語言', 'Interface language') + '</label><select id="pjLang"><option>English</option><option>繁體中文</option><option>简体中文</option><option>日本語</option></select>' +
         '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pjMail" checked style="width:auto"> ' + T('場次開始前寄 Email 提醒', 'Email me before a session starts') + '</label>' +
         '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm" data-pj="save">' + T('儲存', 'Save') + '</button><button type="button" class="btn btn-outline btn-sm" data-pj="logout">' + T('登出', 'Sign out') + '</button></div></div>';
+      h += '<div class="section-title">' + T('行事曆同步', 'Calendar sync') + '</div>' + calSyncHtml(); /* 20261214 #103 設定頁也有同一個開關 */
     }
     return h;
   }
@@ -924,7 +1090,7 @@
     var st = document.createElement('style'); st.textContent = PJ_CSS; document.head.appendChild(st);
     Array.prototype.forEach.call(main.children, function (c) { c.setAttribute('data-pj-hidden', '1'); });
     var box = document.createElement('div'); box.id = 'pjMain'; main.appendChild(box);
-    var titles = { m08: ['我的課程', 'My Courses', 'マイコース'], m02: ['預約 Mandarin Lounge', 'Book Mandarin Lounge', 'Mandarin Lounge の予約'], m03: ['學習行事曆', 'Learning Calendar', '学習カレンダー'], m04: ['我的學習計劃', 'My Learning Plan', 'マイ学習プラン'], m07: ['我的', 'Me', 'マイページ'] };
+    var titles = { m08: ['影音學習', 'Video Learning', '動画学習'], m23: ['我的課程', 'My Courses', 'マイコース'], m02: ['預約 Mandarin Lounge', 'Book Mandarin Lounge', 'Mandarin Lounge の予約'], m03: ['學習行事曆', 'Learning Schedule', '学習カレンダー'], m04: ['我的方案', 'My Program', 'マイプラン'], m07: ['我的', 'Me', 'マイページ'] };
     var V = null, vt = null;   /* V：目前開啟的節 {cid,ci,si,pct,playing}；vt：影片播放計時器 */
     function curC() { return courseById(V.cid); }
     function curSec() { return curC().chapters[V.ci].sections[V.si]; }
@@ -968,41 +1134,65 @@
       var C = curC(), ch = C.chapters[V.ci], s = curSec(), P = progress(u.rid, C.id), pch = P.chapters[V.ci], ps = pch.sections[V.si], allDone = ps.done >= ps.total, vi = vidItem(), h = '';
       var prev = stepSec(C, V.ci, V.si, -1), nx = stepSec(C, V.ci, V.si, 1);
       h += '<div class="pj-bk"><button type="button" class="btn btn-outline btn-sm" data-pj="back" style="display:inline-flex;align-items:center;gap:6px">' + IC.back + T('返回課程內容', 'Back to course') + '</button></div>';
-      h += '<div class="pj-ls-h"><div><h2>' + secNo(V.ci, V.si) + '　' + esc(T(s.zh, s.en)) + '</h2><small>' + esc(courseName(C.id)) + '・' + chapterLabel(V.ci) + '　' + esc(T(ch.zh, ch.en)) + '</small></div>' +
-        (allDone ? '<span class="badge badge-ok">' + T('本節已完成', 'Section completed') + '</span>' : '<span class="badge badge-muted">' + T('已完成 ', 'Done ') + ps.done + '／' + ps.total + T(' 個項目', ' items') + '</span>') + '</div>';
-      h += '<div class="pj-conds">' + s.items.map(function (it) { var dn = !!P.itemsDone[it.id]; return '<span class="pj-cond' + (dn ? ' ok' : '') + '">' + (dn ? IC.ok : IC.circ) + typeName(it.type) + '・' + esc(T(it.zh, it.en)) + '</span>'; }).join('') + '</div>';
+      /* 20261214 使用者指示：節頁標題下的小字（課程名稱・第 n 單元）與右上角「已完成 n／m 個項目」都拿掉；位置與進度看右側單元索引 */
+      h += '<div class="pj-ls-h"><div><h2>' + esc(T(s.zh, s.en)) + '</h2></div></div>'; /* 20261216 使用者同意（方案 A）：不自動加「第 n 單元」「n-n」，直接顯示後台填的章名／節名（章名自帶 Lesson 代號，例：L2 請給我會議連結） */ 
+      /* 20261214 使用者指示（影音學習節頁，以學生角度）：拿掉標題下的項目小標籤排（右上角已有「已完成 n／m 個項目」）、影片上方的區塊標題、影片畫面中的重複文字；完成條件改短；影片看完後直接給下一步按鈕；單元索引已完成的節文字淡化 */
       s.items.forEach(function (it, ii) {
         var dn = !!P.itemsDone[it.id];
-        h += '<div class="section-title">' + typeName(it.type) + '・' + esc(T(it.zh, it.en)) + '</div>';
+        if (it !== vi) h += '<div class="section-title"' + (it.type === 'material' ? ' id="pjMat"' : '') + '>' + (it.type === 'material' ? T('課程教材', 'Course materials') /* 20261214 使用者指示：教材項目的標題統一寫「課程教材」 */ : typeName(it.type) + '・' + esc(T(it.zh, it.en))) + '</div>';
         if (it === vi) {
-          h += '<div class="card"><div class="pj-vid"><div class="pj-vscreen"><b>' + esc(T(s.zh, s.en)) + '</b><small>' + secNo(V.ci, V.si) + '・' + esc(T(it.zh, it.en)) + '</small>' +
+          h += '<div class="card"><div class="pj-vid"><div class="pj-vscreen">' +
             '<button type="button" class="pj-playbtn" data-pj="play" aria-label="' + T('播放', 'Play') + '">' + IC.play + '</button><small id="pjVlabel"></small></div>' +
             '<div class="pj-vbar"><button type="button" class="pj-vbtn" data-pj="play" aria-label="' + T('播放', 'Play') + '">' + IC.play + '</button><input type="range" id="pjSeek" min="0" max="100" value="' + V.pct + '" aria-label="' + T('播放進度', 'Seek') + '"><span id="pjTime"></span></div></div>' +
-            '<p class="small muted" style="margin:10px 0 0">' + (dn ? T('已看完這支影片，此項目已完成。', 'You have finished this video. This item is completed.') : T('播放到結尾，或拖曳進度條到結尾，即完成此項目。', 'Play to the end, or drag the bar to the end, to complete this item.')) + '</p></div>';
+            (dn ? '<div class="pj-mk"><span class="pj-cond ok">' + IC.ok + T('已完成', 'Completed') + '</span>' + (s.items.some(function (x) { return x !== it && x.type === 'material' && !P.itemsDone[x.id]; }) ? '<a class="btn btn-primary btn-sm" href="#pjMat">' + T('前往課程教材', 'Go to course materials') + '</a>' : '' /* 20261216 使用者指示：影片看完後下方的「下一節」不需要出現（頁尾的上一節／下一節保留）；原寫法見 .bak_20261216 */) + '</div>' : '<p class="small muted" style="margin:10px 0 0">' + T('看完影片即完成。', 'Finish the video to complete this item.') + '</p>') + '</div>';
         } else if (it.type === 'material') {
           var f = materialFile(C, V.ci, V.si);
-          h += '<div class="card"><div class="pj-file">' + IC.file + '<div><b>' + esc(f.name) + '</b><small>' + f.fmt + T('・' + f.pages + ' 頁', { en: ' · ' + f.pages + ' pages', ja: '・' + f.pages + 'ページ' }) + '</small></div><button type="button" class="btn btn-outline btn-sm" data-pj="dl" style="display:inline-flex;align-items:center;gap:6px">' + IC.dl + T('下載', 'Download') + '</button></div>' +
+          h += '<div class="card"><div class="pj-file">' + IC.file + '<div><b>' + esc(f.name) + '</b><small>' + f.fmt + T('・' + f.pages + ' 頁', { en: ' · ' + f.pages + ' pages', ja: '・' + f.pages + 'ページ' }) + '</small></div><button type="button" class="btn btn-outline btn-sm" data-pj="hread" style="display:inline-flex;align-items:center;gap:6px">' + IC.book + T('閱讀', 'Read') + '</button></div>' +
             '<div class="pj-mk">' + (dn ? '<span class="pj-cond ok">' + IC.ok + T('已完成', 'Completed') + '</span>' : '<button type="button" class="btn btn-outline btn-sm" data-pj="mark" data-it="' + ii + '">' + T('標記為已完成', 'Mark as completed') + '</button>') +
             '<span class="small muted">' + T('教材讀完後請自行標記完成。', 'Mark the handout as completed after you read it.') + '</span></div></div>';
         } else {
           h += '<div class="card"><div class="pj-mk" style="margin-top:0">' + (dn ? '<span class="pj-cond ok">' + IC.ok + T('已完成', 'Completed') + '</span>' : '<button type="button" class="btn btn-outline btn-sm" data-pj="mark" data-it="' + ii + '">' + T('標記為已完成', 'Mark as completed') + '</button>') + '</div></div>';
         }
       });
-      h += '<div class="section-title">' + chapterLabel(V.ci) + T('　各節', ' · Sections') + '</div><div class="card">' + ch.sections.map(function (x, si) {
+      if (pch.quiz && V.si === ch.sections.length - 1) { h += cqCardHtml(pch.quiz); } /* 20261216 使用者指示：章末單元測驗放在該章最後一節的教材下方 */
+      h += '<div class="pj-sv-secs"><div class="section-title">' + esc(T(ch.zh, ch.en)) + T('・各節', ' · Sections') + '</div><div class="card">' + ch.sections.map(function (x, si) {
         var p2 = pch.sections[si], fin = p2.done >= p2.total, cur = si === V.si;
-        return '<div class="pj-lesson' + (cur ? ' cur' : '') + '" data-pj="sec" data-ci="' + V.ci + '" data-si="' + si + '"><span>' + secNo(V.ci, si) + '　' + esc(T(x.zh, x.en)) + '</span><span class="badge ' + (fin ? 'badge-ok' : (cur ? 'badge-info' : 'badge-muted')) + '">' + (fin ? T('已完成', 'Done') : (cur ? T('目前這節', 'Current') : p2.done + '／' + p2.total)) + '</span></div>';
-      }).join('') + '</div>';
+        return '<div class="pj-lesson' + (cur ? ' cur' : '') + '" data-pj="sec" data-ci="' + V.ci + '" data-si="' + si + '"><span>' + esc(T(x.zh, x.en)) + '</span><span class="badge ' + (fin ? 'badge-ok' : (cur ? 'badge-info' : 'badge-muted')) + '">' + (fin ? T('已完成', 'Done') : (cur ? T('目前這節', 'Current') : p2.done + '／' + p2.total)) + '</span></div>';
+      }).join('') + '</div></div>';
       h += '<div class="pj-foot">' + (prev ? '<button type="button" class="btn btn-outline" data-pj="go" data-ci="' + prev.ci + '" data-si="' + prev.si + '">' + IC.back + T('上一節', 'Previous section') + '</button>' : '<button type="button" class="btn btn-outline" data-pj="back">' + IC.back + T('返回課程內容', 'Back to course') + '</button>') +
         (nx ? '<button type="button" class="btn btn-primary" data-pj="go" data-ci="' + nx.ci + '" data-si="' + nx.si + '">' + T('下一節', 'Next section') + IC.next + '</button>' : '<button type="button" class="btn btn-primary" disabled>' + T('已是最後一節', 'Last section') + '</button>') + '</div>';
       return '<div class="pj-sv"><div>' + h + '</div>' + tocHtml(C, P) + '</div>';
     }
+    /* 20261216 使用者指示：影音課程章末單元測驗（範例 L0）。課程內容列一行、該章最後一節下方放測驗卡；點了開滿版作答（同教室頁單元測驗，內容沿用線上測驗頁嵌入模式），交卷或關閉後回到原畫面並更新進度 */
+    function cqCardHtml(q) {
+      var btn = q.passed ? '<button type="button" class="btn btn-outline btn-sm" data-pj="cquiz" data-q="' + q.id + '" data-v="result">' + T('查看成績', 'View score') + '</button><button type="button" class="btn btn-outline btn-sm" data-pj="cquiz" data-q="' + q.id + '" data-v="drill">' + T('再考一次', 'Retake') + '</button>'
+        : '<button type="button" class="btn btn-primary btn-sm" data-pj="cquiz" data-q="' + q.id + '">' + (q.done ? T('再考一次', 'Retake') : T('開始測驗', 'Start quiz')) + '</button>';
+      return '<div class="section-title" id="pjQuiz">' + T('單元測驗', 'Unit quiz') + '</div><div class="card"><div class="pj-file">' + ICT.quiz + '<div><b>' + esc(T(q.zh, q.en)) + '</b><small>' + T('限時 ' + q.timeLimit + ' 分鐘・' + q.passScore + ' 分及格・可重複作答', { en: q.timeLimit + '-minute limit · pass mark ' + q.passScore + ' · retakes allowed', ja: '制限時間 ' + q.timeLimit + ' 分・' + q.passScore + ' 点で合格・再受験可' }) + '</small></div><div class="pj-qbtns">' + btn + '</div></div>' +
+        '<div class="pj-mk">' + (q.passed ? '<span class="pj-cond ok">' + IC.ok + T('已完成', 'Completed') + '</span><span class="small muted">' + cqMeta(q) + '</span>' : '<span class="small muted">' + (q.done ? T('最佳 ' + q.score + ' 分，未達 ' + q.passScore + ' 分，可再考一次。', { en: 'Best score ' + q.score + ' — below the pass mark of ' + q.passScore + '. You can retake it.', ja: '最高 ' + q.score + ' 点で ' + q.passScore + ' 点に届いていません。再受験できます。' }) : T('測驗達 ' + q.passScore + ' 分才算完成。', { en: 'Score ' + q.passScore + ' or higher to complete this item.', ja: q.passScore + ' 点以上で完了になります。' })) + '</span>') + '</div></div>';
+    }
+    function openVodQuiz(qid, v) {
+      var q = vodQuizzes(u.rid).filter(function (x) { return x.id === qid; })[0]; if (!q) { return; }
+      var nm = T(q.zh, q.en), was = q.passed, ov = document.createElement('div'); ov.className = 'pj-qov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', nm);
+      ov.innerHTML = '<iframe src="m11_quiz.html?type=course&course=' + encodeURIComponent(qid) + (v === 'result' ? '&view=result' : (v === 'drill' ? '&drill=1' : '')) + '&from=vod&embed=1" title="' + esc(nm) + '"></iframe>';
+      document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+      var answering = false;
+      function close(force) {
+        if (!force && answering && !g.confirm(T('測驗還沒交卷，關閉後本次作答不會保留。確定要關閉嗎？', 'You have not submitted. Your answers will be lost. Close anyway?'))) { return; }
+        g.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey); ov.remove(); document.body.style.overflow = ''; draw();
+        var nq = vodQuizzes(u.rid).filter(function (x) { return x.id === qid; })[0]; if (!was && nq && nq.passed) { pjToast(T('已完成：', 'Completed: ') + nm); }
+      }
+      function onMsg(e) { var d = e.data || {}; if (!d.tliQuiz) { return; } if (d.type === 'answering') { answering = true; } if (d.type === 'done') { answering = false; } if (d.type === 'close') { close(true); } }
+      function onKey(e) { if (e.key === 'Escape') { close(false); } }
+      g.addEventListener('message', onMsg); document.addEventListener('keydown', onKey);
+      var fr = ov.querySelector('iframe'); fr.onload = function () { try { fr.focus(); } catch (e) {} };
+    }
     /* 右側章節索引：整門課的章 › 節，標示目前這節與已完成的節（BugSmash #8） */
     function tocHtml(C, P) {
       return '<nav class="pj-toc" aria-label="' + T('單元索引', 'Course outline') + '"><h3>' + T('單元索引', 'Course outline') + '</h3>' + C.chapters.map(function (ch, ci) {
-        return '<div class="pj-toc-ch">' + chapterLabel(ci) + '　' + esc(T(ch.zh, ch.en)) + '</div>' + ch.sections.map(function (x, si) {
+        return '<div class="pj-toc-ch">' + esc(T(ch.zh, ch.en)) + '</div>' + ch.sections.map(function (x, si) {
           var p2 = P.chapters[ci].sections[si], fin = p2.done >= p2.total, cur = ci === V.ci && si === V.si;
-          return '<div class="pj-toc-s' + (cur ? ' cur' : '') + (fin ? ' fin' : '') + '" data-pj="sec" data-ci="' + ci + '" data-si="' + si + '"' + (cur ? ' aria-current="true"' : '') + '><i>' + (fin ? IC.ok : IC.circ) + '</i><b>' + secNo(ci, si) + '</b><span>' + esc(T(x.zh, x.en)) + '</span></div>';
-        }).join('');
+          return '<div class="pj-toc-s' + (cur ? ' cur' : '') + (fin ? ' fin' : '') + '" data-pj="sec" data-ci="' + ci + '" data-si="' + si + '"' + (cur ? ' aria-current="true"' : '') + '><i>' + (fin ? IC.ok : IC.circ) + '</i><span>' + esc(T(x.zh, x.en)) + '</span></div>';
+        }).join('') + (P.chapters[ci].quiz ? (function (q) { return '<div class="pj-toc-s' + (q.passed ? ' fin' : '') + '" data-pj="cquiz" data-q="' + q.id + '"' + (q.passed ? ' data-v="result"' : '') + '><i>' + (q.passed ? IC.ok : IC.circ) + '</i><span>' + T('單元測驗', 'Unit quiz') + '</span></div>'; })(P.chapters[ci].quiz) : ''); /* 20261216：章末單元測驗 */
       }).join('') + '</nav>';
     }
     /* 電子書閱讀畫面的音檔播放（示範：計時器推進進度，時長為示範值） */
@@ -1026,7 +1216,7 @@
       if (V) { stopVid(); box.innerHTML = sectionHtml(); vidUpdate(); }
       else if (u._reader) { box.innerHTML = readerHtml(u); aUpdate(); var th = box.querySelector('.pj-th.on'); if (th && th.scrollIntoView) { th.parentNode.scrollTop = th.offsetTop - th.parentNode.offsetTop - 60; } }
       else if (u._book) { box.innerHTML = bookHtml(u); }
-      else { box.innerHTML = pjBuild(kind, u); if (kind === 'm03' && g.TLI_LCAL) { g.TLI_LCAL.mount(box.querySelector('#lcRoot'), u); } }
+      else { box.innerHTML = pjBuild(kind, u); if (box.querySelector('#pjCourseMat')) { materialsMount(box.querySelector('#pjCourseMat'), CLASS_MAT_CID, [], { bare: true, note: T('整門課共用的上課教材；電子書線上閱讀，其他素材線上播放或查看，不提供下載。', 'Course-wide class materials. E-books are read online; other materials are played or viewed online. Downloads are not available.') /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */, fullscreen: true }); } if (kind === 'm03' && g.TLI_LCAL) { g.TLI_LCAL.mount(box.querySelector('#lcRoot'), u); } }
       var tt = document.querySelector('.topbar-title'); if (tt) { tt.removeAttribute('data-i18n'); tt.removeAttribute('data-en'); tt.textContent = T(titles[kind][0], { en: titles[kind][1], ja: titles[kind][2] }); }
     }
     function setAllOpen(on) {
@@ -1035,10 +1225,18 @@
       draw();
     }
     /* 深連結：?course=<課程id> 直接開該課程內容（學習儀表板「繼續學習」使用） */
+    if (kind === 'm23') { var qpl = qs('plan'); if (qpl && planCourses(u).some(function (c) { return c.key === qpl; })) { u._plan = qpl; } } /* 20261211：我的方案點課程直接開課程頁 */
     if (kind === 'm08') { var qc = qs('course'); if (qc && COURSES.some(function (c) { return c.id === qc; })) { u._cid = qc; } }
+    /* 20261216 依 1215 會議：學期班課堂頁「觀看補充影片」帶 ?wk=W0n，直接開影音課程對應週次的那一節 */
+    if (kind === 'm08' && u._cid && qs('wk')) { var qwk = qs('wk'), qC = courseById(u._cid), qhit = null; qC.chapters.forEach(function (ch, a) { ch.sections.forEach(function (s, b) { if (s.wk === qwk) { qhit = [a, b]; } }); }); if (qhit) { V = { cid: u._cid, ci: qhit[0], si: qhit[1], pct: 0, playing: false }; var qvi = qC.chapters[qhit[0]].sections[qhit[1]].items.filter(function (it) { return it.type === 'video'; })[0]; if (qvi && progress(u.rid, u._cid).itemsDone[qvi.id]) { V.pct = 100; } } }
     draw();
     if (g.TLI_I18N && g.TLI_I18N.onRefresh) { g.TLI_I18N.onRefresh(draw); }
     box.addEventListener('input', function (e) { if (u._reader && e.target && e.target.id === 'pjAseek') { u._reader.apct = +e.target.value; aUpdate(); } });
+    box.addEventListener('change', function (e) { /* 20261215 我的課程篩選（類別、等級） */
+      var pf = e.target && e.target.getAttribute && e.target.getAttribute('data-pf'); if (!pf) { return; }
+      var PF_KEY = { grp: '_pgrp', lv: '_plv', pl: '_ppl', vpl: '_vpl', vst: '_vst' }; /* 20261215：加方案（我的課程）、方案與狀態（影音學習） */
+      if (PF_KEY[pf]) { u[PF_KEY[pf]] = e.target.value; draw(); }
+    });
     /* 選音檔：跳到該音檔在目前版本的起始頁（4.8 TM-8），播放從頭開始 */
     box.addEventListener('change', function (e) {
       if (!u._reader || !e.target || !e.target.classList.contains('pj-aud')) { return; }
@@ -1049,14 +1247,16 @@
     box.addEventListener('input', function (e) { if (V && e.target && e.target.id === 'pjSeek') { V.pct = +e.target.value; if (V.pct >= 95 && V.pct < 100) { V.pct = 100; } if (V.pct >= 100) { stopVid(); doneItem(vidItem()); } else { vidUpdate(); } } });
     box.addEventListener('keydown', function (e) { /* 20261202：課程卡片、單元標題用鍵盤操作 */
       if (e.key !== 'Enter' && e.key !== ' ') { return; }
-      var el = e.target && e.target.closest ? e.target.closest('[data-pj="plan"],[data-pj="ptog"]') : null; if (!el || el !== e.target) { return; }
+      var el = e.target && e.target.closest ? e.target.closest('[data-pj="plan"],[data-pj="ptog"],[data-pj="ppast"]') : null; if (!el || el !== e.target) { return; }
       e.preventDefault(); el.click();
     });
     box.addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-pj]') : null; if (!el) { return; }
+      if ((e.composedPath ? e.composedPath() : []).some(function (n) { return n.id === 'pjCourseMat'; })) { return; } /* 課程教材區由 materialsMount 自己處理點擊 */
       var a = el.getAttribute('data-pj');
       if (a === 'course') { u._cid = el.getAttribute('data-c'); u._open = {}; u._book = null; u._reader = null; draw(); window.scrollTo(0, 0); }
       else if (a === 'resume') { var cid = el.getAttribute('data-c'), it = nextOpenItem(u.rid, cid); if (it) { openSection(cid, it.ci, it.si); } }
+      else if (a === 'calsync') { calSyncRun(); draw(); } /* 20261214 #103 */
       else if (a === 'courses') { u._cid = null; u._book = null; u._reader = null; draw(); window.scrollTo(0, 0); }
       /* 電子書：教材資源「閱讀」→ 電子書頁 →（選輔助語言）閱讀畫面 */
       else if (a === 'book') { u._book = { rid: el.getAttribute('data-r'), script: null }; u._reader = null; draw(); window.scrollTo(0, 0); }
@@ -1070,7 +1270,8 @@
       else if (a === 'pgnext') { u._reader.page += 1; draw(); }
       else if (a === 'aplay') { aToggle(); }
       /* 20261202 我的學習計劃：課程卡片 → 課程頁；課程大綱單元收合 */
-      else if (a === 'plan') { u._plan = el.getAttribute('data-k'); u._popen = {}; draw(); window.scrollTo(0, 0); }
+      else if (a === 'ppast') { var pp = el.parentNode, on3 = pp.classList.toggle('open'); el.setAttribute('aria-expanded', on3); u._ppast = on3; }
+      else if (a === 'plan') { if (e.target.closest('a')) { return; } u._plan = el.getAttribute('data-k'); u._popen = {}; draw(); window.scrollTo(0, 0); }
       else if (a === 'pview') { u._pview = el.getAttribute('data-v'); draw(); }
       else if (a === 'plans') { u._plan = null; draw(); window.scrollTo(0, 0); }
       else if (a === 'ptog') { var pu = el.parentNode, on = pu.classList.toggle('open'); el.setAttribute('aria-expanded', on); u._popen = u._popen || {}; u._popen[pu.getAttribute('data-id')] = on; }
@@ -1079,12 +1280,15 @@
       else if (a === 'expandall') { setAllOpen(true); }
       else if (a === 'collapseall') { setAllOpen(false); }
       else if (a === 'sec' || a === 'go') { openSection(V ? V.cid : u._cid, +el.getAttribute('data-ci'), +el.getAttribute('data-si')); }
+      else if (a === 'cquiz') { openVodQuiz(el.getAttribute('data-q'), el.getAttribute('data-v')); } /* 20261216 影音課程單元測驗 */
       else if (a === 'back') { closeSection(); }
       else if (a === 'play') { playToggle(); }
       else if (a === 'dl') { var fl = materialFile(curC(), V.ci, V.si); downloadBlob(fl.name, handoutPdf(fl)); pjToast(T('已下載 ', 'Downloaded ') + fl.name); }
-      else if (a === 'resdl') {
+      /* 20261215 使用者指示：大部分教材不能下載，節頁的課程教材按鈕改「閱讀」：置中彈窗內線上開啟教材（示意 PDF） */
+      else if (a === 'hread') { openHandout(materialFile(curC(), V.ci, V.si)); }
+      else if (a === 'resdl' || a === 'resplay' || a === 'resview') { /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
         var rid = el.getAttribute('data-r'), rr = courseResources(courseById(u._cid)).filter(function (x) { return x.id === rid; })[0]; if (!rr) { return; }
-        pjToast(T('示範：下載 ', 'Demo: downloading ') + T(rr.zh, rr.en || rr.zh));   /* 只有資源教材（素材）可下載；電子書走「閱讀」 */
+        if (a === 'resdl') { pjToast(T('示範：下載 ', 'Demo: downloading ') + T(rr.zh, rr.en || rr.zh)); } else { resOpen(rr); } /* 可下載的素材才有下載鈕 */
       }
       else if (a === 'mark') { doneItem(curSec().items[+el.getAttribute('data-it')]); }
       else if (a === 'save') { pjToast(T('已儲存', 'Saved')); }
@@ -1094,7 +1298,7 @@
   function pjNav(u) {
     /* [改連到的頁, 繁中, 英文, 日文]；文字交給 xl() 依語系切換（2026-11-19：原本寫死，切換語系後停在中文） */
     /* 20261125 使用者指示：選單「Mandarin Lounge」改為「預約與報名」（同 1B 一般學員），頁內分頁一階段只顯示 Mandarin Lounge（m14） */
-    var map = { 'm02_booking.html': ['m14_chat_booking.html', '預約與報名', 'Book & Enroll', '予約・申込'], 'm03_schedule.html': [null, '學習行事曆', 'Learning Calendar', '学習カレンダー'], 'm04_course_detail.html': [null, '我的學習計劃', 'My Program', 'マイ学習プラン'], 'm18_learning_dashboard.html': [null, '學習儀表板', 'Learning Dashboard', '学習ダッシュボード'] };
+    var map = { 'm02_booking.html': ['m14_chat_booking.html', '預約與報名', 'Book & Enroll', '予約・申込'], 'm03_schedule.html': [null, '學習行事曆', 'Learning Schedule', '学習カレンダー'], 'm04_course_detail.html': [null, '我的方案', 'My Program', 'マイプラン'], 'm08_self_paced.html': [null, '影音學習', 'Video Learning', '動画学習'], 'm18_learning_dashboard.html': [null, '學習儀表板', 'Learning Dashboard', '学習ダッシュボード'] };
     document.querySelectorAll('.side-nav a.side-link, .bottom-nav a').forEach(function (a) {
       var href = a.getAttribute('href') || '';
       /* 成績單、證書、我的（個人資料）屬一階段 B，1A 專案合作學員不顯示 */
@@ -1111,8 +1315,46 @@
       var qa = document.createElement('a'); qa.className = 'side-link'; qa.href = 'm11_quiz.html'; qa.setAttribute('data-pj-quiz', '1');
       qa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="m11.title">' + T('線上測驗', { en: 'Online Tests', ja: 'オンラインテスト' }) + '</span>';
       mc.parentNode.insertBefore(qa, mc.nextSibling);
+      /* 20261211 使用者指示（與客戶討論後）：側欄、手機底部選單新增「我的課程」（m23），放在「影音學習」前面；原「我的課程」（影音）改名「影音學習」，圖示改播放符號與課程區分 */
+      var PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>';
+      document.querySelectorAll('.side-nav a.side-link[href*="m08_self_paced"], .bottom-nav a[href*="m08_self_paced"]').forEach(function (vl) {
+        if (vl.parentNode.querySelector('a[data-pj-courses]')) { return; }
+        var ca = vl.cloneNode(true); ca.setAttribute('href', 'm23_my_courses.html'); ca.setAttribute('data-pj-courses', '1'); ca.classList.remove('active');
+        var cs2 = ca.querySelector('span'); if (cs2) { cs2.removeAttribute('data-i18n'); cs2.setAttribute('data-en', 'My Courses'); cs2.setAttribute('data-ja', 'マイコース'); cs2.dataset.zh = '我的課程'; cs2.textContent = T('我的課程', { en: 'My Courses', ja: 'マイコース' }); }
+        if (/m23_my_courses\.html/.test(g.location.pathname)) { ca.classList.add('active'); }
+        vl.parentNode.insertBefore(ca, vl);
+        var sv = vl.querySelector('svg'); if (sv) { sv.outerHTML = PLAY; }
+      });
       if (/m11_quiz\.html/.test(g.location.pathname)) { mc.classList.remove('active'); qa.classList.add('active'); var seg = document.querySelector('.nav-segment'); if (seg) { seg.style.display = 'none'; } }
     }
+    /* 20261211 使用者指示：依學生使用情境調整選單順序＝首頁、我的課程、學習行事曆、預約與報名、影音學習、線上測驗、學習儀表板、我的方案。
+       做法：把這幾個連結依新順序放回它們原本佔的位置，其他（隱藏的成績單、證書等）不動；側欄與手機底部選單都套用 */
+    /* 20261215 使用者指示（BugSmash #5，選 A 方案）：學習儀表板移到上一區＝首頁、我的課程、學習行事曆、學習儀表板；下一區＝預約與報名、影音學習、線上測驗；我的方案、回官網在最下面 */
+    var ORDER = ['m01_home', 'm23_my_courses', 'm03_schedule', 'm18_learning_dashboard', 'm14_chat_booking|m02_booking', 'm08_self_paced', 'm11_quiz', 'm04_course_detail'];
+    ['.side-nav', '.bottom-nav'].forEach(function (sel) {
+      var box = document.querySelector(sel); if (!box) { return; }
+      var links = Array.prototype.slice.call(box.querySelectorAll(':scope > a')), slots = [], items = [];
+      links.forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        for (var i = 0; i < ORDER.length; i++) { if (new RegExp(ORDER[i]).test(h)) { items.push({ a: a, k: i }); return; } }
+      });
+      items.forEach(function (it) { var ph = document.createComment('s'); it.a.parentNode.insertBefore(ph, it.a); slots.push(ph); });
+      items.slice().sort(function (x, y) { return x.k - y.k; }).forEach(function (it, i) { slots[i].parentNode.insertBefore(it.a, slots[i]); });
+      slots.forEach(function (ph) { ph.parentNode.removeChild(ph); });
+    });
+    pjNavSections();
+  }
+  /* 20261215 使用者指示（BugSmash #5，選 A 方案，Audrey：首頁、我的課程、學習行事曆、學習儀表板一區，預約、測驗、影音、活動依學習方式另一區）：
+     側欄加分區標題「學習總覽」「學習方式」，我的方案前加分隔線。標題只是文字，選單維持全部展開、不做收合。手機底部選單不加標題。英文、日文標題為暫譯（待確認）
+     20261215 使用者指示：「學習方式」改名「學習活動」；首頁移到標題外面（放最上面、不屬於任何分區），「學習總覽」標題改放在我的課程上方 */
+  function pjNavSections() {
+    var nav = document.querySelector('.side-nav'); if (!nav || nav.querySelector('[data-pj-sec]')) { return; }
+    if (!document.getElementById('pjNavSecCss')) { var st = document.createElement('style'); st.id = 'pjNavSecCss'; st.textContent = '.pj-nav-sec{font-size:12px;font-weight:600;color:#667085;letter-spacing:.04em;padding:14px 12px 4px;}.pj-nav-hr{border:0;border-top:1px solid #E4E7EC;margin:10px 12px;}'; document.head.appendChild(st); }
+    function lab(zh, en, ja) { var d = document.createElement('div'); d.className = 'pj-nav-sec'; d.setAttribute('data-pj-sec', '1'); d.setAttribute('data-en', en); d.setAttribute('data-ja', ja); d.dataset.zh = zh; d.textContent = T(zh, { en: en, ja: ja }); return d; }
+    var first = nav.querySelector('a.side-link[href*="m23_my_courses"]'), book = nav.querySelector('a.side-link[href*="m14_chat_booking"], a.side-link[href*="m02_booking"]'), plan = nav.querySelector('a.side-link[href*="m04_course_detail"]');
+    if (first) { first.parentNode.insertBefore(lab('學習總覽', 'Learning Overview', '学習の概要'), first); }
+    if (book) { book.parentNode.insertBefore(lab('學習活動', 'Learning Activities', '学習活動'), book); }
+    if (plan) { var hr = document.createElement('hr'); hr.className = 'pj-nav-hr'; hr.setAttribute('data-pj-sec', '1'); plan.parentNode.insertBefore(hr, plan); }
   }
   /* 側欄拿掉「我的」後，登出改放右上帳號選單（選單會隨語系重繪，故在開啟時補上） */
   function pjAcctLogout() {
@@ -1130,8 +1372,8 @@
   function projectMember() {
     var u = me(); if (u.mode !== 'project') { return; }
     pjNav(u); pjAcctLogout();
-    var m = /(m0[2-478])_[^\/]*\.html/.exec(g.location.pathname);
-    if (m && /^m(02|03|04|07|08)$/.test(m[1])) { pjMount(m[1], u); }
+    var m = /(m0[2-478]|m23)_[^\/]*\.html/.exec(g.location.pathname);
+    if (m && /^m(02|03|04|07|08|23)$/.test(m[1])) { pjMount(m[1], u); }
   }
 
   /* 20261125：班級上課課表（示意）。原在教師端 _teaching_cal.js，學員首頁「學習資源」與「我的課表」也要顯示實體課（使用者 2026-11-25），改放這裡共用。
@@ -1219,8 +1461,70 @@
     var r = rosterById(rid); if (!r || !classUnitQuiz(n)) { return null; }
     var rec = (unitQuizStore()[rid] || {})[classUnitQuiz(n).id]; if (rec) { return { done: true, score: rec.score, date: rec.date, spent: rec.spent, attempts: rec.attempts || 1, real: true }; }
     var idx = students(r.classId).map(function (x) { return x.id; }).indexOf(rid), ss = classSessions(r.classId).filter(function (x) { return x.n === n && !x.off; })[0];
-    if (!ss || ss.date >= TODAY || (idx + n) % 4 === 3) { return { done: false, date: ss ? ss.date : null }; }
+    if (!ss || ss.date >= TODAY || (idx + n) % 4 === 3 || n === 6) { return { done: false, date: ss ? ss.date : null }; } /* 20261215：第 6 堂示範測驗今天才開始，示範資料沒有作答紀錄 */
     return { done: true, score: 62 + (idx * 7 + n * 5) % 35, date: ss.date, spent: 95 + (idx * 37 + n * 23) % 150 }; /* spent＝作答秒數（示意） */
+  }
+  /* 20261215 使用者指示：單元測驗由老師在教室頁按「開始」開放作答，按開始時填結束時間（年月日時分，必填、沒有預設）；按「立即結束」或到了結束時間就關閉。
+     學員端（教室頁、線上測驗頁）跟著連動（使用者選擇）：未開始＝不能作答；進行中＝可作答；已結束＝只能查看結果。時間為學校當地時間（亞利桑那 UTC-7）。
+     原型存 localStorage tli_uqctrl_v1（key＝班級id_堂次）。示意資料：第 2 堂已結束（該堂下課時結束）、第 3 堂進行中（結束時間為今天後兩天 23:59），其他未開始。 */
+  var UQC_KEY = 'tli_uqctrl_v1';
+  function uqcStore() { try { return JSON.parse(localStorage.getItem(UQC_KEY)) || {}; } catch (e) { return {}; } }
+  function nowLocalStr() { var d = new Date(NOW_UTC - 7 * 3600000); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+  function uqcSeed(cid, n) {
+    var ss = classSessions(cid).filter(function (x) { return x.n === n && !x.off; })[0];
+    if (n === 2 && ss) { return { state: 'closed', start: ss.date + 'T' + ss.start, end: ss.date + 'T' + ss.end }; }
+    if (n === 3 && ss) { return { state: 'open', start: ss.date + 'T' + ss.start, end: addDays(TODAY, 2) + 'T23:59' }; }
+    if (n === 6 && ss) { return { state: 'open', start: TODAY + 'T08:50', end: TODAY + 'T09:20', mins: 30 }; } /* 20261215 使用者指示：倒數範例＝老師今天 08:50 按開始、30 分鐘後結束 */
+    return { state: 'none' };
+  }
+  /* 20261215 使用者再指示：未開始時有「開始」「區間設定」兩個按鈕。開始＝立即開放，結束方式選「幾分鐘後結束」（老師輸入分鐘數，是開放作答的期間，與測驗的每次作答限時分開）或指定結束時間；
+     區間設定＝預先排定開始與結束時間（state 'sched'），到了開始時間自動開放、到了結束時間自動關閉，開放前可修改或取消。 */
+  function ctrlCalc(r) {
+    r = JSON.parse(JSON.stringify(r || { state: 'none' })); var now = nowLocalStr();
+    if (r.state === 'sched' && r.start && r.start <= now) { r.state = 'open'; r.auto = true; } /* 區間開始時間到了自動開放 */
+    if (r.state === 'open' && r.end && r.end <= now) { r.state = 'closed'; r.auto = true; } /* 到了結束時間自動結束 */
+    return r;
+  }
+  function ctrlSet(key, rec) { var s = uqcStore(); s[key] = rec; try { localStorage.setItem(UQC_KEY, JSON.stringify(s)); } catch (e) {} }
+  function unitQuizCtrl(cid, n) { var k = cid + '_' + n, s = uqcStore(); return ctrlCalc(Object.prototype.hasOwnProperty.call(s, k) ? s[k] : uqcSeed(cid, n)); }
+  function setUnitQuizCtrl(cid, n, rec) { ctrlSet(cid + '_' + n, rec); }
+  /* 期初／階段／期末測驗（使用者 20261215：也要老師開始；學員在「線上測驗 › 階段考」線上作答）。開放控制同單元測驗，key＝班級id_t_測驗代號。
+     示意：期初測驗（第 1 堂）已結束（該堂下課時結束）、已有作答成績，其他未開始。題目資料尚未提供，學員作答用示範題。 */
+  function classTestCtrl(cid, k) {
+    var key = cid + '_t_' + k, s = uqcStore(); if (Object.prototype.hasOwnProperty.call(s, key)) { return ctrlCalc(s[key]); }
+    var ss = classSessions(cid).filter(function (x) { return x.n === CLASS_TESTS[k] && !x.off; })[0];
+    return ctrlCalc(k === 'pre' && ss && ss.date < TODAY ? { state: 'closed', start: ss.date + 'T' + ss.start, end: ss.date + 'T' + ss.end } : { state: 'none' });
+  }
+  function setClassTestCtrl(cid, k, rec) { ctrlSet(cid + '_t_' + k, rec); }
+  /* 學員的期初／階段／期末測驗結果：交卷後存在 tli_unitquiz_v1（id＝ct_測驗代號，與單元測驗同一份紀錄）；期初測驗的示範成績依學員順序產生（示意） */
+  function classTestState(rid, k) {
+    var r = rosterById(rid); if (!r || !CLASS_TESTS[k]) { return null; }
+    var rec = (unitQuizStore()[rid] || {})['ct_' + k]; if (rec) { return { done: true, score: rec.score, date: rec.date, spent: rec.spent, attempts: rec.attempts || 1, real: true }; }
+    var n = CLASS_TESTS[k], ss = classSessions(r.classId).filter(function (x) { return x.n === n && !x.off; })[0];
+    if (k !== 'pre' || !ss || ss.date >= TODAY) { return { done: false }; }
+    var idx = students(r.classId).map(function (x) { return x.id; }).indexOf(rid);
+    if ((idx + n) % 4 === 3) { return { done: false }; }
+    return { done: true, score: 62 + (idx * 7 + n * 5) % 35, date: ss.date, spent: 300 + (idx * 37) % 400 };
+  }
+  function uqcFmt(v) { return v ? v.replace('T', ' ').replace(/-/g, '/') : ''; }
+  /* 20261215 使用者指示：學員端單元測驗作答中顯示距離關閉還剩多久，每秒倒數，歸零時停用作答按鈕。
+     原型的「現在」固定在 2027-03-15 09:00，倒數從開頁起算（重新整理會從頭算）。標記：[data-uq-cd]＝倒數文字，[data-uq-box] 內的 [data-uq-go]＝歸零時停用的按鈕 */
+  var CD_T0 = Date.now(), cdTimer = null;
+  function localUtc(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) + 7, +s.slice(14, 16)); }
+  function quizLeftSec(end) { return Math.max(0, Math.floor((localUtc(end) - (NOW_UTC + Date.now() - CD_T0)) / 1000)); }
+  function cdFmt(sec) { var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (d ? T(d + ' 天 ', d + 'd ') : '') + (d || h ? pad(h) + ':' : '') + pad(m) + ':' + pad(s); }
+  function quizCdHtml(end) { return '<span class="uq-cd" data-uq-cd="' + end + '">' + T('還剩 ', '') + '<b style="color:#B42318;font-variant-numeric:tabular-nums;">' + cdFmt(quizLeftSec(end)) + '</b>' + T(' 結束作答', ' left to answer') + '</span>'; }
+  function quizCdMount() {
+    if (cdTimer) { return; }
+    cdTimer = setInterval(function () {
+      document.querySelectorAll('[data-uq-cd]').forEach(function (el) {
+        if (el.getAttribute('data-done')) { return; }
+        var left = quizLeftSec(el.getAttribute('data-uq-cd')), b = el.querySelector('b'); if (b) { b.textContent = cdFmt(left); }
+        if (left > 0) { return; }
+        el.setAttribute('data-done', '1'); el.textContent = T('測驗已結束', 'Test closed');
+        var box = el.closest('[data-uq-box]'); if (box) { box.querySelectorAll('[data-uq-go]').forEach(function (a) { var sp = document.createElement('span'); sp.className = a.className.replace('btn-primary', 'btn-outline').replace('btn-accent', 'btn-outline'); sp.setAttribute('aria-disabled', 'true'); sp.style.cssText = 'opacity:.55;cursor:not-allowed;'; sp.textContent = T('已結束', 'Closed'); a.parentNode.replaceChild(sp, a); }); }
+      });
+    }, 1000);
   }
   /* Mandarin Lounge 本場課綱與課前預習資料（示意）。原寫在教師端 t16；20261130 學員端 Lounge 教室改成同教師端的滿版版面（使用者指示），兩端改讀這裡同一份。內容由誰設定待確認。 */
   function loungePlanPoints() {
@@ -1237,8 +1541,28 @@
     var list = M.onsitePrepItems ? M.onsitePrepItems(M.ONSITE_WL1 || 'seed_wl1', s.n) /* 20261130 改接新課程第 n 單元 */ : [];
     return list.map(function (x) {
       if (x.kind === 'book') { return { id: 'pre-' + s.id + '-' + x.id, kind: 'book', bookId: x.bookId }; }
-      return { id: 'pre-' + s.id + '-' + x.id, type: x.type, zh: x.zh, en: x.en || x.zh, note: T('預習・', 'Preview · ') + typeName(x.type) }; });
+      var sec = classItemSec(s.n, x.id); /* 20261216 使用者指示（本堂內容方案 A）：已分在「課前準備」段，副標不再寫「預習」，只留類型；一堂有兩節以上時加節名稱 */
+      return { id: 'pre-' + s.id + '-' + x.id, type: x.type, zh: x.zh, en: x.en || x.zh, dl: x.dl /* 20261216 */, note: typeName(x.type) + (sec ? '・' + sec : '') }; });
   }
+  /* 20261216 使用者指示（方案 A）：教室頁「本堂內容」依時間分三段——課前準備 → 上課教材 → 測驗與補充，每個素材只列一次。學員端 m16、教師端 t16 共用。
+     上課教材＝本堂單元（含各節）沒勾課前準備的素材；節名稱只在「主題」列出一次，一堂有兩節以上時才在素材副標加節名稱 */
+  function classSecNames(n) { return classUnitGroups(n).filter(function (g) { return g.no; }).map(function (g) { return T(g.zh, g.en || g.zh); }); }
+  function classItemSec(n, id) {
+    var gs = classUnitGroups(n).filter(function (g) { return g.no; }); if (gs.length < 2) { return ''; }
+    var hit = gs.filter(function (g) { return g.items.some(function (it) { return it.id === id; }); })[0]; return hit ? T(hit.zh, hit.en || hit.zh) : '';
+  }
+  function classLessonItems(s) {
+    return classUnitItems(s.n).filter(function (it) { return it.kind !== 'quiz' && !it.prep; }).map(function (it) { var sec = classItemSec(s.n, it.id); return { id: 'ls-' + s.id + '-' + it.id, type: it.type, zh: it.zh, en: it.en || it.zh, note: typeName(it.type) + (sec ? '・' + sec : '') }; });
+  }
+  /* 「測驗與補充」段的補充影片列（影音學習），版面同素材列 */
+  /* 20261216 使用者指示：學期班第 n 堂的補充影片（影音課程 skuC05 中週次 wk＝W0n 的節）。教室頁「補充教材」段與我的課程「課程大綱」共用；沒有對應節回 null */
+  function classVid(n) {
+    var wk = 'W' + ('0' + n).slice(-2), C = COURSES.filter(function (c) { return c.id === 'skuC05'; })[0], hit = null;
+    if (!C) { return null; }
+    C.chapters.forEach(function (ch) { ch.sections.forEach(function (s) { if (s.wk === wk) { hit = { wk: wk, ch: ch, s: s, href: 'm08_self_paced.html?course=skuC05&amp;wk=' + wk }; } }); });
+    return hit;
+  }
+  function classVidRowHtml(sub, href) { return '<div class="pj-file cr-vid" style="border-top:none;margin-top:6px">' + ICT.video + '<div><b>' + T('補充影片', 'Supplementary video') + '</b><small>' + esc(sub) + '</small></div><a class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;flex:none" href="' + href + '">' + IC.play + T('觀看', 'Watch') + '</a></div>'; }
 
   /* 20261130 使用者指示：教室頁「課程進度」每堂下方可展開，列出後台該單元的資源（影片、音頻、圖片、教材、測驗），與後台課程內容同一份（M.onsiteUnit）。
      學員端 m16、教師端 t16 共用；本堂預設展開，其他堂點「資源」展開。測驗那一列的說明與按鈕由頁面提供（opts.quiz(q, n) → {sub, btn}）。
@@ -1277,7 +1601,7 @@
     var all = opts && opts.all;
     var gs = classUnitGroups(x.n).map(function (g) { return { g: g, its: g.items.filter(function (it) { return it.kind !== 'quiz'; }) }; }).filter(function (o) { return o.its.length || (all && o.g.no); });
     if (!gs.length) { return all ? '' : '<div class="um-empty">' + T('本堂沒有教材。', 'No materials for this session.') + '</div>'; }
-    return gs.map(function (o) { return (o.g.no ? '<div class="um-sec"><span>' + o.g.no + '</span>' + esc(T(o.g.zh, o.g.en || o.g.zh)) + '</div>' : '') + (o.its.length ? '<div class="um-g' + (o.g.no ? ' um-in' : '') + '" data-um="' + x.n + '" data-sid="' + esc(x.id) + '" data-ids="' + esc(o.its.map(function (it) { return it.id; }).join(',')) + '"></div>' : ''); }).join('');
+    return gs.map(function (o) { return (o.g.no ? '<div class="um-sec"><span>•</span>' + esc(T(o.g.zh, o.g.en || o.g.zh)) + '</div>' : '') + (o.its.length ? '<div class="um-g' + (o.g.no ? ' um-in' : '') + '" data-um="' + x.n + '" data-sid="' + esc(x.id) + '" data-ids="' + esc(o.its.map(function (it) { return it.id; }).join(',')) + '"></div>' : ''); }).join('');
   }
   function classUnitMatMount(root) {
     if (!root) { return; }
@@ -1329,7 +1653,7 @@
      樣式與操作同自學課程影片播放器（播放／暫停、進度條拖曳、時間），播放為示意；影片長度未提供時以 5 分鐘示意。 */
   var VOV_CSS = '.pj-vov{position:fixed;inset:0;z-index:2147483000;background:rgba(16,24,40,.72);display:flex;align-items:center;justify-content:center;padding:16px}.pj-vov-in{width:min(900px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3)}' +
     '.pj-vov-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}.pj-vov-hd b{font-size:15px;overflow-wrap:anywhere;min-width:0}.pj-vov-hd .btn{flex:none}.pj-vov .pj-vid{border-radius:0}.pj-vov-nt{font-size:12px;color:var(--c-muted);padding:8px 14px 12px;margin:0}';
-  function openVideo(name, sub, durSec) {
+  function openVideo(name, sub, durSec, isAudio) { /* 20261216：音檔也用這個播放器（isAudio＝true 時說明改音檔） */
     if (!document.getElementById('pjCssShared')) { var s0 = document.createElement('style'); s0.id = 'pjCssShared'; s0.textContent = PJ_CSS + FS_CSS; document.head.appendChild(s0); }
     if (!document.getElementById('pjVovCss')) { var st = document.createElement('style'); st.id = 'pjVovCss'; st.textContent = VOV_CSS; document.head.appendChild(st); }
     var tot = durSec || 300, pct = 0, playing = false, tm = null, last = document.activeElement;
@@ -1337,7 +1661,7 @@
     ov.innerHTML = '<div class="pj-vov-in"><div class="pj-vov-hd"><b>' + esc(name) + '</b><button type="button" class="btn btn-outline btn-sm" data-v="x">✕ ' + T('關閉', 'Close') + '</button></div>' +
       '<div class="pj-vid"><div class="pj-vscreen"><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '<button type="button" class="pj-playbtn" data-v="p" aria-label="' + T('播放', 'Play') + '">' + IC.play + '</button><small data-v="lb"></small></div>' +
       '<div class="pj-vbar"><button type="button" class="pj-vbtn" data-v="p" aria-label="' + T('播放', 'Play') + '">' + IC.play + '</button><input type="range" min="0" max="100" value="0" aria-label="' + T('播放進度', 'Seek') + '"><span data-v="t"></span></div></div>' +
-      '<p class="pj-vov-nt">' + T('示意播放；影片僅提供線上觀看，不提供下載。', 'Sample playback. Videos can be watched online only; download is not available.') + '</p></div>';
+      '<p class="pj-vov-nt">' + (isAudio ? T('示意播放；音檔僅提供線上收聽，不提供下載。', 'Sample playback. Audio can be played online only; download is not available.') : T('示意播放；影片僅提供線上觀看，不提供下載。', 'Sample playback. Videos can be watched online only; download is not available.')) + '</p></div>';
     var sk = ov.querySelector('input[type=range]');
     function upd() {
       sk.value = pct; ov.querySelector('[data-v="t"]').textContent = mmss(tot * pct / 100) + ' / ' + mmss(tot);
@@ -1359,10 +1683,34 @@
     document.body.appendChild(ov); document.body.style.overflow = 'hidden'; upd();
     ov.querySelector('.pj-playbtn').focus();
   }
-  function resBtn(r) { /* 影片＝播放（開啟播放器），其他素材＝下載 */
-    return r.type === 'video'
+  /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟）。圖片：置中彈窗顯示示意圖；文件：用教材線上閱讀彈窗開示意 PDF */
+  function openImage(name) {
+    if (!document.getElementById('pjVovCss')) { var st = document.createElement('style'); st.id = 'pjVovCss'; st.textContent = VOV_CSS; document.head.appendChild(st); }
+    var last = document.activeElement, ov = document.createElement('div'); ov.className = 'pj-vov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', name);
+    ov.innerHTML = '<div class="pj-vov-in"><div class="pj-vov-hd"><b>' + esc(name) + '</b><button type="button" class="btn btn-outline btn-sm" data-v="x">✕ ' + T('關閉', 'Close') + '</button></div>' +
+      '<div style="aspect-ratio:4/3;max-height:70vh;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#F2F4F7;color:#667085;border-top:1px solid var(--c-border,#E4E7EC)"><span style="width:56px;height:56px;display:inline-flex">' + ICT.image + '</span><b style="font-size:15px;color:#344054">' + esc(name) + '</b></div>' +
+      '<p class="pj-vov-nt">' + T('示意圖片；僅提供線上查看，不提供下載。', 'Sample image. It can be viewed online only; download is not available.') + '</p></div>';
+    function close() { document.removeEventListener('keydown', onKey); ov.remove(); document.body.style.overflow = ''; if (last && last.focus) { try { last.focus(); } catch (e) {} } }
+    function onKey(e) { if (e.key === 'Escape') { close(); } }
+    ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-v="x"]'))) { close(); } });
+    document.addEventListener('keydown', onKey); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    ov.querySelector('[data-v="x"]').focus();
+  }
+  function resOpen(r) {
+    var nm = T(r.zh, r.en || r.zh);
+    if (r.type === 'video' || r.type === 'audio') { openVideo(nm, r.note || typeName(r.type), r.durSec, r.type === 'audio'); }
+    else if (r.type === 'image') { openImage(nm); }
+    else { openHandout({ name: nm, fmt: 'PDF', pages: 1, course: '', chapter: '', section: nm, heading: T('示意內容', 'Sample content'), lines: [T('（示意）文件內容待 TLI 提供；僅提供線上查看，不提供下載。', '(Sample) Content to be provided by TLI. View online only; download is not available.')] }); }
+  }
+  /* 20261216 使用者指示：後台設為可下載的素材，學員端在「播放／查看」旁多一個「下載」按鈕：教室頁素材帶 dl；影音學習教材資源依素材名稱查共用主檔 */
+  var LIB_OF_TYPE = { video: 'videos', audio: 'audio', image: 'images', material: 'materials' };
+  function resCanDl(r) { return r.dl === true || !!(r.asset && M.libAssetDownloadable && M.libAssetDownloadable(LIB_OF_TYPE[r.type], r.asset)); }
+  function resBtn(r) { /* 影片＝播放（開啟播放器）；20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
+    var main = (r.type === 'video' || r.type === 'audio')
       ? '<button type="button" class="btn btn-outline btn-sm" data-pj="resplay" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.play + T('播放', 'Play') + '</button>'
-      : '<button type="button" class="btn btn-outline btn-sm" data-pj="resdl" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.dl + T('下載', 'Download') + '</button>';
+      : '<button type="button" class="btn btn-outline btn-sm" data-pj="resview" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.eye + T('查看', 'View') + '</button>';
+    if (resCanDl(r)) { main = '<span style="display:inline-flex;gap:6px;flex:none">' + main + '<button type="button" class="btn btn-outline btn-sm" data-pj="resdl" data-r="' + r.id + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.dl + T('下載', 'Download') + '</button></span>'; } /* 20261216 使用者指示：後台設為可下載的素材，學員端在「播放／查看」旁多一個「下載」按鈕 */
+    return main;
   }
   function materialsMount(box, cid, extra, opts) {
     if (!box) { return; }
@@ -1408,7 +1756,7 @@
             resBtn(r) + '</div>'; /* 20261203：影片改「播放」 */
         }
       });
-      var nt = o.note == null ? T('電子書僅提供線上閱讀；其他教材與素材可下載。', 'E-books are read online only; other materials can be downloaded.') : o.note;
+      var nt = o.note == null ? T('電子書線上閱讀，其他教材與素材線上播放或查看，不提供下載。', 'E-books are read online; other materials are played or viewed online. Downloads are not available.') : o.note; /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
       var body = (nt ? '<p class="small muted" style="margin:0 0 6px">' + nt + '</p>' : '') + (h || '<p class="small muted" style="margin:0">' + (o.empty || T('目前沒有教材。', 'No materials yet.')) + '</p>'); /* opts.empty：自訂空狀態文字（20261130 課前準備） */
       return o.bare ? body : '<div class="card">' + body + '</div>';
     }
@@ -1494,26 +1842,26 @@
       else if (a === 'zin') { zoomStep(1); }
       else if (a === 'zout') { zoomStep(-1); }
       else if (a === 'zfit') { setZoom(1); }
-      else if (a === 'resdl') {
+      else if (a === 'resdl' || a === 'resview') { /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */
         var rid = el.getAttribute('data-r'), rr = ex.concat(cid ? courseResources(courseById(cid)) : []).filter(function (x) { return x.id === rid; })[0]; if (!rr) { return; }
-        pjToast(T('示範：下載 ', 'Demo: downloading ') + T(rr.zh, rr.en || rr.zh));
+        if (a === 'resdl') { pjToast(T('示範：下載 ', 'Demo: downloading ') + T(rr.zh, rr.en || rr.zh)); } else { resOpen(rr); } /* 可下載的素材才有下載鈕 */
       }
-      else if (a === 'resplay') { /* 20261203 */
+      else if (a === 'resplay') { /* 20261203；20261216 音檔也走這裡 */
         var vid = el.getAttribute('data-r'), vr = ex.concat(cid ? courseResources(courseById(cid)) : []).filter(function (x) { return x.id === vid; })[0]; if (!vr) { return; }
-        openVideo(T(vr.zh, vr.en || vr.zh), vr.note || typeName(vr.type), vr.durSec);
+        resOpen(vr);
       }
     });
     return { redraw: draw };
   }
 
   g.TLI_PL = {
-    materialsMount: materialsMount, classUnitItems: classUnitItems, classResToggle: classResToggle, classResPanel: classResPanel, classResMount: classResMount, /* 20261130 */ classUnitMatHtml: classUnitMatHtml, classUnitMatMount: classUnitMatMount, /* 20261203 */ calBtnHtml: calBtnHtml, CLASS_ORDER: CLASS_ORDER, CLASS_SEED_SLEAVE: CLASS_SEED_SLEAVE, rollSeedMark: rollSeedMark, classAttendance: classAttendance, CLASS_TESTS: CLASS_TESTS, classTestName: classTestName, classTestOf: classTestOf, classTestDate: classTestDate, CLASS_MAT_CID: CLASS_MAT_CID, classPlan: classPlan, classUnitQuiz: classUnitQuiz, unitQuizState: unitQuizState, saveUnitQuiz: saveUnitQuiz, classPlanTitle: classPlanTitle, classPlanSecsHtml: classPlanSecsHtml, classPlanPoints: classPlanPoints, classPrepItems: classPrepItems, loungePlanPoints: loungePlanPoints, loungePrepItems: loungePrepItems, SHOW_UNIT_QUIZ: SHOW_UNIT_QUIZ, CLASS_N: CLASS_N, CLASS_SCHED: CLASS_SCHED, CLASS_SEED_TLEAVE: CLASS_SEED_TLEAVE, classSessions: classSessions,
+    calSyncMount: calSyncMount, calSyncHtml: calSyncHtml, materialsMount: materialsMount, classUnitItems: classUnitItems, classResToggle: classResToggle, classResPanel: classResPanel, classResMount: classResMount, /* 20261130 */ classUnitMatHtml: classUnitMatHtml, classUnitMatMount: classUnitMatMount, /* 20261203 */ classSecNames: classSecNames, classLessonItems: classLessonItems, classVidRowHtml: classVidRowHtml, classVid: classVid, /* 20261216 */ calBtnHtml: calBtnHtml, CLASS_ORDER: CLASS_ORDER, CLASS_SEED_SLEAVE: CLASS_SEED_SLEAVE, rollSeedMark: rollSeedMark, classAttendance: classAttendance, CLASS_TESTS: CLASS_TESTS, classTestName: classTestName, classTestOf: classTestOf, classTestDate: classTestDate, CLASS_MAT_CID: CLASS_MAT_CID, classPlan: classPlan, classUnitQuiz: classUnitQuiz, unitQuizState: unitQuizState, saveUnitQuiz: saveUnitQuiz, unitQuizCtrl: unitQuizCtrl, setUnitQuizCtrl: setUnitQuizCtrl, classTestCtrl: classTestCtrl, setClassTestCtrl: setClassTestCtrl, classTestState: classTestState, quizCdHtml: quizCdHtml, quizCdMount: quizCdMount, /* 20261215 倒數 */ uqcFmt: uqcFmt, nowLocalStr: nowLocalStr, /* 20261215 單元測驗開始／結束 */ classPlanTitle: classPlanTitle, classPlanSecsHtml: classPlanSecsHtml, classPlanPoints: classPlanPoints, classPrepItems: classPrepItems, loungePlanPoints: loungePlanPoints, loungePrepItems: loungePrepItems, SHOW_UNIT_QUIZ: SHOW_UNIT_QUIZ, vodQuizzes: vodQuizzes, /* 20261216 影音課程單元測驗 */ CLASS_N: CLASS_N, CLASS_SCHED: CLASS_SCHED, CLASS_SEED_TLEAVE: CLASS_SEED_TLEAVE, classSessions: classSessions,
     today: TODAY, week: WEEK, weekStart: weekStart, nowUtc: NOW_UTC, T: T, esc: esc, wd: wd, mdLabel: mdLabel, addDays: addDays, pad: pad, qs: qs, xl: xl,
     partner: partner, quotaCfg: quotaCfg, toolName: toolName, projectName: projectName, classes: classes, classById: classById, teacherById: teacherById, teacherRosters: teacherRosters, rosterById: rosterById,
     rosterByEmail: rosterByEmail, students: students, teacherOfClass: teacherOfClass, teacherForRoster: teacherForRoster, isExistingMember: isExistingMember,
     COURSES: COURSES, UNITS: COURSES[0].chapters, TOTAL_ITEMS: TOTAL_ITEMS, courseName: courseName, classCourseName: classCourseName, dataName: dataName, unitName: unitName, chapterLabel: chapterLabel, secNo: secNo, typeName: typeName, nextOpenItem: nextOpenItem,
     me: me, signInStudent: signInStudent, signInTeacher: signInTeacher, teacherMe: teacherMe, activate: activate, isFresh: isFresh,
-    progress: progress, behind: behind, lounge: lounge, seedHistory: seedHistory, sessionsFor: sessionsFor, teacherSessions: teacherSessions, openSession: openSession, replaceOpened: replaceOpened, closeOpened: closeOpened, book: book, cancel: cancel, cancellable: cancellable,
+    progress: progress, behind: behind, lounge: lounge, seedHistory: seedHistory, LEVELS: LEVELS, levelName: levelName, sessLevel: sessLevel, levelMatch: levelMatch, classLevel: classLevel, loungePlans: loungePlans, sessionsFor: sessionsFor, teacherSessions: teacherSessions, openSession: openSession, replaceOpened: replaceOpened, closeOpened: closeOpened, book: book, cancel: cancel, cancellable: cancellable,
     bookings: bookings, myBookings: myBookings, csv: csv, download: download
   };
 })(window);

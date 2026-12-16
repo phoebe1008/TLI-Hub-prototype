@@ -140,7 +140,7 @@ var videoTools = [
 ];
 
 /* ---- 8. 產品分類：固定五類（來源 a02「課程管理」；程度測驗已於 2026-10-05 客戶會議恢復為一階段 B，測驗走 a22 測驗管理，不掛產品分類） ---- */
-/* 產品分類的三個大類（固定；2026-11-08 使用者指示）：子分類（productCategories）各歸屬其一，order 為大類內的排序，三大類下都可自行新增子分類 */
+/* 產品分類的大類（固定；2026-11-08 使用者指示，原為三個；20261215 預排課拆成預約、排課，現為課程／預約／排課／活動四個）：子分類（productCategories）各歸屬其一，order 為大類內的排序，各大類下都可自行新增子分類 */
 /* 資源庫四類的可選項目（供產品「使用資源」挑選用）。id 前綴與名稱沿用 a18 資源庫的示範資料（img／vid／aud／mat + 序號）；
    20261110 使用者要求六類改四類：教材庫、作業庫、測驗庫合併為「文件庫」（key 沿用 materials、只收文件類檔案 PDF、DOC、DOCX、PPT、PPTX、ZIP），
    原作業 4 筆、測驗 7 筆接在原教材 10 筆之後（mat10～mat20）；
@@ -151,18 +151,27 @@ var resourceLibraries = [
  {key:'audio', formats:'MP3,M4A,WAV,OGG',    label:'音頻庫', items:['L02 生詞朗讀音檔','聽力測驗 Lv.3 題組 A','四聲練習音檔','課文朗讀：第一冊 L01–L05','HSK 聽力模擬 第一套','TOCFL 聽力模擬 初級','繞口令練習音檔','新聞聽力：時事選讀','商用會話聽力：電話應對','兒童華語歌謠'], prefix:'aud'},
  {key:'materials', formats:'PDF,DOC,DOCX,PPT,PPTX,ZIP',label:'文件庫', items:['實用視聽華語 第一冊','新版實用視聽華語 第二冊','當代中文課程 第一冊','遠東生活華語 初級','TOCFL 模擬試題本 入門級','HSK 標準教程 三級','商務華語會話教材','兒童華語繪本 第一輯','文化專題選讀（中高級）','量詞與語法手冊','四聲練習','口語任務','寫作任務','口說錄音作業','L4 隨堂測驗','L5-1 隨堂測驗','用語測驗','發音辨識','結構練習','聽寫練習','總複習'], prefix:'mat'}
 ];
+/* 20261216 使用者指示：後台設為可下載的素材，學員端在「播放／查看」旁多一個「下載」按鈕。素材預設不可下載；原型後台不存檔，示範用：以下素材設為可下載（示意），
+   資源庫（a18）、課程編輯挑素材（a02）、學員端與教師端教室頁（課前準備、本堂內容、課程教材）、影音學習教材資源都讀這份 */
+var resourceDownloadable = {materials:['mat9']};   /* mat9＝量詞與語法手冊（課程教材「量詞與語法速查」用這份，示意） */
+function libAssetDownloadable(libKey, idOrName){
+  var ids = resourceDownloadable[libKey] || []; if (ids.indexOf(idOrName) >= 0) return true;
+  var lib = resourceLibraries.filter(function(l){ return l.key === libKey; })[0]; if (!lib) return false;
+  var i = lib.items.indexOf(idOrName); return i >= 0 && ids.indexOf(lib.prefix + i) >= 0;
+}
 var productCategoryGroups = [
  {id:'g_course', name:'課程', order:1},
- {id:'g_appt',   name:'預約', order:2},
- {id:'g_event',  name:'活動', order:3}
+ {id:'g_book',   name:'預約', order:2},   /* 20261215 使用者指示：「預排課」拆成「預約」與「排課」兩個大類；預約目前只有 Mandarin Lounge */
+ {id:'g_appt',   name:'排課', order:3},   /* 20261215：原「預排課」改稱「排課」，含一對一、學期班、小組班（id 沿用 g_appt） */
+ {id:'g_event',  name:'活動', order:4}
 ];
 var productCategories = [
  {id:'c_1to1', groupId:'g_appt', name:'一對一課程', desc:'教師一對一授課，依約時段預約上課。', order:1, status:'啟用'},
- {id:'c_group', groupId:'g_appt', name:'團體直播班', desc:'固定班級、多人共學，依課表排定上課時間；含實體、線上與混合班。', order:2, status:'啟用'},
- {id:'c_selfpace', groupId:'g_course', name:'自學課程', desc:'不綁時段的隨選學習內容，含影音課程包。', order:1, status:'啟用'},
+ {id:'c_group', groupId:'g_appt', name:'學期班', desc:'固定班級、多人共學，依課表排定上課時間；上課方式可為實體、線上或混合。', order:2, status:'啟用'},
+ {id:'c_small', groupId:'g_appt', name:'小組班', desc:'', order:3, status:'啟用'}, /* 20261214 使用者指示：預排課新增「小組班」分類；「團體班」分類改稱「學期班」。小組班說明待補 */
+ {id:'c_selfpace', groupId:'g_course', name:'影音課程', desc:'不綁時段的隨選學習內容，含影音課程包。', order:1, status:'啟用'},   /* 20261215 使用者指示：子分類「自學課程」改名「影音課程」（id 不變） */
  {id:'c_event', groupId:'g_event', name:'活動', desc:'單場次的體驗課、工作坊、講座與相關活動費。', order:1, status:'啟用'},
- {id:'c_onsite', groupId:'g_appt', name:'實體課', desc:'在校區教室實體上課的課程。', order:3, status:'啟用'},
- {id:'c_chat', groupId:'g_appt', name:'Mandarin Lounge 團體場次', desc:'會員權益型的會話練習，只有 Mandarin Lounge 團體場次（每場 30 分鐘、6–10 人）。', order:4, status:'啟用'}
+ {id:'c_chat', groupId:'g_book', name:'Mandarin Lounge', desc:'會員權益型的會話練習，會員依額度預約 Mandarin Lounge 團體場次；每場時長與人數範圍由各產品設定。', order:1, status:'啟用'}   /* 20261215 移到「預約」大類，排序改 1 */
 ];
 
 /* ---- 9. 產品（來源 a02「課程管理」＋a04「銷售方案設定」SKU 明細合併，消除兩頁各自一套產品清單的問題）
@@ -185,7 +194,7 @@ var products = [
  {id:'sku10', code:'AP-0013', name:'華語師資培訓認證班 32 小時', categoryId:'c_group', teachLangId:'zh', deliveryModeId:'live', needsVideoRoom:true, mode:'', classType:'師資班', duration:'32 小時／期', unit:'期', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'團體直播', line:'師資班', legacyCategory:'師資認證班', desc:'師資培訓認證班，實體加線上混合排課。', enabled:true},
  {id:'sku12', code:'AP-0014', name:'台語會話 10 堂', categoryId:'c_group', teachLangId:'tw', deliveryModeId:null, needsVideoRoom:false, mode:'實體校', classType:'團體班', duration:'60 分鐘／堂，共 10 堂', unit:'堂', levelRange:'初級會話', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'', line:'方言', legacyCategory:'台語班', desc:'台語會話課程，小組上課。', enabled:true},
 
- {id:'skuC05', code:'SS-0006', name:'自學影音課程包（中文基礎）', nameEn:'Self-Paced Video Course Pack (Chinese Basics)' /* 20261201 使用者指示：產品名稱分語系（繁中 name、英文 nameEn）；英文名為示意，待 TLI 提供正式名稱 */, categoryId:'c_selfpace', teachLangId:'zh', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:['實用視聽華語 第一冊'], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的中文基礎自學影音課程包。', enabled:true},
+ {id:'skuC05', code:'SS-0006', name:'職場與生活華語（一）', nameEn:'Mandarin for Work & Life I' /* 20261201 使用者指示：產品名稱分語系（繁中 name、英文 nameEn）；英文名為示意，待 TLI 提供正式名稱。20261216 使用者指示：影音課程改名「職場與生活華語（一）」（與學期班同名，英文沿用學期班），原名「自學影音課程包（中文基礎）」 */, categoryId:'c_selfpace', teachLangId:'zh', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:['實用視聽華語 第一冊'], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的影音課程，章節與學期班「職場與生活華語（一）」相同（L0～L10），每節有教學影片與學習講義。', enabled:true},
  {id:'p_self02', code:'SS-0007', name:'英語自學影音課程包', categoryId:'c_selfpace', teachLangId:'en', deliveryModeId:'ondemand', needsVideoRoom:false, mode:'線上', classType:'', duration:'不限（隨選觀看）', unit:'套', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'自學影音', desc:'隨選觀看的英語自學影音課程包。', enabled:true},
 
  {id:'skuC06', code:'EV-0001', name:'文化主題線上工作坊－茶道體驗', categoryId:'c_event', teachLangId:'zh', deliveryModeId:'live', needsVideoRoom:true, mode:'線上', classType:'', duration:'90 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'活動', tax:'應稅', courseType:'團體直播', desc:'線上文化體驗工作坊，單場次活動。', enabled:true},
@@ -193,8 +202,8 @@ var products = [
  {id:'sku13', code:'EV-0003', name:'活動費－結業茶會', categoryId:'c_event', teachLangId:'zh', deliveryModeId:null, needsVideoRoom:false, mode:'實體校', classType:'', duration:'不限', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'活動', tax:'應稅', courseType:'', line:'中文', legacyCategory:'學期班', desc:'學期班結業茶會活動。', enabled:false},
 
  {id:'skuC09', code:'AP-0015', name:'中文 Mandarin Lounge（會員權益）', categoryId:'c_chat', teachLangId:'zh', deliveryModeId:'booking', needsVideoRoom:true, mode:'線上', classType:'團體班', duration:'不限', unit:'期', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'Mandarin Lounge', desc:'會員權益型的 Mandarin Lounge，供會員預約加入練習會話。', enabled:true},
- {id:'skuC10', code:'AP-0016', name:'Mandarin Lounge 團體會話', categoryId:'c_chat', teachLangId:'zh', deliveryModeId:'booking', needsVideoRoom:true, mode:'線上', classType:'團體班', duration:'50 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'Mandarin Lounge', desc:'Mandarin Lounge 團體會話，每場 6–10 人，由在地教師帶領，學員於額度內預約。', enabled:true},
- {id:'p_chat02', code:'AP-0017', name:'英語 Mandarin Lounge 團體場次（30 分鐘／場）', categoryId:'c_chat', teachLangId:'en', deliveryModeId:'booking', needsVideoRoom:true, mode:'線上', classType:'團體班', duration:'30 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'', desc:'團體場次，每場 30 分鐘、6–10 人，會員依額度報名練習口說。', enabled:true},
+ {id:'skuC10', code:'AP-0016', name:'Mandarin Lounge 團體會話', categoryId:'c_chat', sessMin:50, minPax:6, maxPax:10, teachLangId:'zh', deliveryModeId:'booking', needsVideoRoom:true, mode:'線上', classType:'團體班', duration:'50 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'Mandarin Lounge', desc:'Mandarin Lounge 團體會話，每場 6–10 人，由在地教師帶領，學員於額度內預約。', enabled:true},
+ {id:'p_chat02', code:'AP-0017', name:'英語 Mandarin Lounge 團體場次（30 分鐘／場）', categoryId:'c_chat', sessMin:30, minPax:6, maxPax:10, teachLangId:'en', deliveryModeId:'booking', needsVideoRoom:true, mode:'線上', classType:'團體班', duration:'30 分鐘／場', unit:'場', levelRange:'不分級', levelId:null, materials:[], feeCat:'學費', tax:'免稅', courseType:'', desc:'團體場次，每場 30 分鐘、6–10 人，會員依額度報名練習口說。', enabled:true},
 
  /* 程度測驗：2026-10-05 客戶會議恢復為一階段 B，題庫與證書在 a22 管理，不設 c_leveltest 產品分類 */
 
@@ -322,11 +331,11 @@ var orgCustomers = [
 
 /* ---- 12b. 學程（20261203 使用者指示新增；後台左側選單「學程管理」（課程管理上方，a02_products.html?view=programs）維護） ----
    分層：課程（只管學習內容）→ 學程（引入課程；設定授課型態、目標、特色、介紹）→ 銷售方案（a04；銷售期間、使用期限、班別）。
-   學程不設效期，狀態＝製作中／發布／停用；「發布」＝可被銷售方案引用，不等於對外販售，上下架只用在銷售方案（使用者 2026-12-03）。
+   學程不設效期，狀態＝草稿／已發佈／封存（20261214 使用者指示改與課程同一組，原製作中／發布／停用）；「已發佈」＝可被銷售方案引用，不等於對外販售，上下架只用在銷售方案（使用者 2026-12-03）。
    上課方式、班型、稅別都在課程管理設定，學程不設（使用者 2026-12-03 先搬到學程、後改回課程）。
    官網賣什麼看方案、介紹內容取自學程（使用者 2026-12-03）。
    示範資料以「職場與生活華語（一）」為例（使用者指示）；目標、特色、介紹文字取自客戶 xlsx「總體目標」頁（同 a02 seed_wl1）；其餘欄位為示意。 */
-var PROGRAM_STATUSES = ['製作中', '發布', '停用'];
+var PROGRAM_STATUSES = ['草稿', '已發佈', '封存'];
 /* 20261203 使用者指示：學程的名稱、介紹、學習目標、學習特色都要設定五個語系（繁中 zh、簡中 cn、英文 en、日文 ja、德文 de），要在官網顯示的語系都要填。
    沒填的語系前台改顯示英文（同 a02 其他產品的回退語系規則）。示範資料只有繁中與英文（取自客戶 xlsx「總體目標」頁），其餘語系沒有依據，留白，不自行翻譯。
    name＝繁中名稱的鏡像字串（列表、搜尋、其他頁面沿用）；names 是五語系名稱。 */
@@ -341,18 +350,20 @@ var programCourseExtra = {
  seed_wl1: {code:'AP-0038', name:'職場與生活華語（一）', nameEn:'Mandarin for Work & Life I', classType:'團體班'}
 };
 var programs = [
- {id:'pg1', code:'PG-0001', status:'發布',
+ {id:'pg1', code:'PG-0001', status:'已發佈',
   name:'職場與生活華語（一）',
   names:programL5({zh:'職場與生活華語（一）', en:'Mandarin for Work & Life I'}),
+  /* 20261215 使用者指示：學程包含兩門課程，介紹、學習目標、學習特色不要和課程「職場與生活華語（一）」一樣，改成兩門課合起來的寫法（AI 依原型資料擬的範例，非客戶文案）。
+     依據：班級課 20 堂、零基礎到 CEFR A1（客戶 xlsx「總體目標」頁／W01–W20 課綱）；Mandarin Lounge 30 分鐘、6–10 人、TLI 中心教師帶領、有每週額度（docs/glossary.md）。英文同為 AI 擬稿，簡中／日文／德文仍留白 */
   courseIds:['seed_wl1','skuC09'],   /* 20261203 使用者指示：再包一個 Mandarin Lounge 課程；選中文 Mandarin Lounge（會員權益）是推論（學程是華語），另有 skuC10、p_chat02，待確認 */
-  intro:programL5({zh:'<p>專為在華語環境中工作與生活的外籍人士設計，結合職場與生活情境，協助零基礎學員循序建立實用華語溝通能力，目標達到 CEFR A1 程度。</p>',
-    en:'<p>Designed for international professionals and expatriates, this program develops practical Mandarin skills through workplace and everyday scenarios, guiding beginners toward CEFR A1 proficiency.</p>'}),
-  goal:programL5({zh:'<ul><li>掌握基礎華語詞彙與句型</li><li>能進行簡單職場與生活對話</li><li>建立華語溝通信心與跨文化適應能力</li></ul>',
-    en:'<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'}),
-  feat:programL5({zh:'<ul><li><b>情境式學習：</b>結合真實職場與生活情境</li><li><b>互動式練習：</b>強化聽說與實際應用</li><li><b>任務式活動：</b>培養實用溝通能力</li></ul>',
-    en:'<ul><li><b>Scenario-Based:</b> Real-world workplace and daily situations</li><li><b>Interactive Practice:</b> Listening, speaking, and practical application</li><li><b>Task-Based Activities:</b> Developing everyday communication skills</li></ul>'}),
+  intro:programL5({zh:'<p>包含兩門課程：「職場與生活華語（一）」學期班共 20 堂，帶零基礎學員學到 CEFR A1 程度；另外搭配 Mandarin Lounge 線上口說場次，由 TLI 中心教師帶 6–10 人小組，每場 30 分鐘，讓學員在課堂外多練習開口。</p>',
+    en:'<p>This program combines two courses. The Mandarin for Work & Life I class runs for 20 lessons and takes beginners to CEFR A1. Mandarin Lounge adds 30-minute online speaking sessions, where a TLI teacher leads small groups of 6–10, so learners get more speaking practice outside class.</p>'}),
+  goal:programL5({zh:'<ul><li>完成 20 堂學期班課程，達到 CEFR A1 程度</li><li>把課堂學到的詞彙與句型，帶到 Mandarin Lounge 實際開口使用</li><li>能用華語應付工作與生活中的簡單對話</li></ul>',
+    en:'<ul><li>Complete the 20-lesson class and reach CEFR A1</li><li>Use the vocabulary and sentence patterns from class in Mandarin Lounge conversations</li><li>Handle simple conversations at work and in daily life in Mandarin</li></ul>'}),
+  feat:programL5({zh:'<ul><li><b>上課加口說練習：</b>學期班學內容，Mandarin Lounge 練開口</li><li><b>小組口說：</b>Lounge 每場 6–10 人，由 TLI 中心教師帶領</li><li><b>自己選場次：</b>依每週額度預約 Lounge 場次</li></ul>',
+    en:'<ul><li><b>Class plus Speaking Practice:</b> Learn in class, practise speaking in Mandarin Lounge</li><li><b>Small-Group Speaking:</b> 6–10 learners per Lounge session, led by a TLI teacher</li><li><b>Choose Your Sessions:</b> Book Lounge sessions within your weekly allowance</li></ul>'}),
   updatedAt:'2026-12-03T09:00:00.000Z'},
- {id:'pg2', code:'PG-0002', status:'製作中',
+ {id:'pg2', code:'PG-0002', status:'草稿',
   name:'職場與生活華語（二）（示意）',
   names:programL5({zh:'職場與生活華語（二）（示意）', en:'Mandarin for Work & Life II (sample)'}),
   courseIds:[],
@@ -458,7 +469,7 @@ var packages = [
     班別（sessions）放在方案：同一學程不同日期的班別拆成不同方案，只有時段不同就同一方案多班別（暫用 SA 建議，尚未向客戶確認）。
     價格、報名期間、使用期限為示意；班別時段取自學員端班級課示意（Section B 週三 09:00–12:00、2027-02-03 起、共 20 週：使用者 2026-11-25 指示；名額 30＝a02 該課程 cap）；
     第二個班別（週四 13:00–16:00）為示意。 */
- {id:'pk7', name:'職場與生活華語（一）學期班 2027 春季（示意）', type:'pkg', nameEn:'Mandarin for Work & Life I, Spring 2027 (sample)', nameJa:'', desc:'示意方案：引用「職場與生活華語（一）」學程，同一方案底下開不同時段的班別。',
+ {id:'pk7', name:'職場與生活華語（一）學期班 2027 春季（示意）', type:'pkg', nameEn:'Mandarin for Work & Life I, Spring 2027 (sample)', nameJa:'', desc:'示意方案：引用「職場與生活華語（一）」產品，同一方案底下開不同時段的班別。' /* 20261215 使用者指示：後台「學程」改稱「產品」 */,
   salesMode:'advisor', requireLogin:true,
   programId:'pg1',
   courseTypes:[], items:[], price:null, currency:'NTD',
@@ -519,16 +530,21 @@ var videoLibrary = [
 /* ---- 16. 測驗庫（20260930 新增，來源 a03「產品詳情」CONTENT_QUIZZES；供自學課程單元挑選單元測驗用，
    source：'self' 平台自建／'wordwall' 外部 Wordwall 資源 ---- */
 var quizzes = [
- {id:'qz_u1', name:'第 1 單元：機場入境與問候・單元測驗', en:'Unit 1: Airport Arrival & Greetings · Unit Quiz', source:'self'},
- {id:'qz_u2', name:'第 2 單元：校園生活會話・單元測驗', en:'Unit 2: Campus Life Conversation · Unit Quiz', source:'self'},
- {id:'qz_u3', name:'第 3 單元：商務會議開場・單元測驗', en:'Unit 3: Business Meeting Opening · Unit Quiz', source:'self'},
- {id:'qz_u4', name:'第 4 單元：電話聯繫用語・單元測驗', en:'Unit 4: Phone Contact Phrases · Unit Quiz', source:'self'},
- {id:'qz_u5', name:'第 5 單元：Email 商務書信・單元測驗', en:'Unit 5: Business Email Writing · Unit Quiz', source:'self'},
- {id:'qz_u6', name:'第 6 單元：產品簡報練習・單元測驗', en:'Unit 6: Product Presentation Practice · Unit Quiz', source:'self'},
- {id:'qz_u7', name:'第 7 單元：價格協商情境・單元測驗', en:'Unit 7: Price Negotiation Scenario · Unit Quiz', source:'self'},
- {id:'qz_u8', name:'第 8 單元：期中口說總複習・單元測驗', en:'Unit 8: Midterm Speaking Review · Unit Quiz', source:'self'},
- {id:'qz_w02', name:'W02 自我介紹・單元測驗', en:'W02 自我介紹・單元測驗', source:'self'},   /* 20261126 實體課單元測驗（onsiteSyllabus）；英文名稱未提供 */
- {id:'qz_w03', name:'W03 請給我會議連結（上）・單元測驗', en:'W03 請給我會議連結（上）・單元測驗', source:'self'},
+ /* 20261216 使用者指示：影音課程改照「職場與生活華語（一）」11 個 Lesson，單元測驗名稱同步（題目仍為示意，沿用舊題號） */
+ {id:'qz_u1', name:'L0 禮貌問候・單元測驗', en:'L0 Greetings and Polite Expressions · Unit Quiz', source:'self'},
+ {id:'qz_u2', name:'L1 自我介紹・單元測驗', en:'L1 Self-Introduction · Unit Quiz', source:'self'},
+ {id:'qz_u3', name:'L2 請給我會議連結・單元測驗', en:'L2 Please Send Me the Meeting Link · Unit Quiz', source:'self'},
+ {id:'qz_u4', name:'L3 我今天不舒服・單元測驗', en:'L3 I Don’t Feel Well Today · Unit Quiz', source:'self'},
+ {id:'qz_u5', name:'L4 這個蛋糕多少錢？・單元測驗', en:'L4 How Much Is This Cake? · Unit Quiz', source:'self'},
+ {id:'qz_u6', name:'L5 這台電腦是公司的・單元測驗', en:'L5 This Computer Belongs to the Company · Unit Quiz', source:'self'},
+ {id:'qz_u7', name:'L6 工作與生活・單元測驗', en:'L6 Work and Life · Unit Quiz', source:'self'},
+ {id:'qz_u8', name:'L7 我的房間在二樓・單元測驗', en:'L7 My Room Is on the Second Floor · Unit Quiz', source:'self'},
+ {id:'qz_u9', name:'L8 明天下午三點可以嗎？・單元測驗', en:'L8 Would tomorrow at 3:00 PM work for you? · Unit Quiz', source:'self'},
+ {id:'qz_u10', name:'L9 從公司到銀行怎麼去？・單元測驗', en:'L9 How Do I Get from the Company to the Bank? · Unit Quiz', source:'self'},
+ {id:'qz_u11', name:'L10 我昨天在公司受傷了・單元測驗', en:'L10 I Was Injured at Work Yesterday · Unit Quiz', source:'self'},
+ {id:'qz_w02', name:'自我介紹・課次測驗', en:'自我介紹・課次測驗', source:'self'},   /* 20261126 實體課單元測驗（onsiteSyllabus）；英文名稱未提供 */
+ {id:'qz_w03', name:'請給我會議連結（上）・單元測驗', en:'請給我會議連結（上）・單元測驗', source:'self'},
+ {id:'qz_w06', name:'我今天不舒服（下）・單元測驗', en:'我今天不舒服（下）・單元測驗', source:'self'},   /* 20261215 使用者指示：學員端單元考加一份有倒數的範例（第 6 堂）；題目尚未提供，沿用示範題；英文名稱未提供 */
  {id:'qz_ww01', name:'機場情境互動練習（Wordwall・配對遊戲）', en:'Airport Scenario Interactive Practice (Wordwall · Matching Game)', source:'wordwall'},
  {id:'qz_ww02', name:'商務會話綜合練習（Wordwall・隨機轉盤）', en:'Business Conversation Practice (Wordwall · Random Wheel)', source:'wordwall'}
 ];
@@ -549,6 +565,7 @@ var certExams = [
    後台 a03「課程內容」與會員區自學課程（專案合作 _project_learning.js）讀同一份，前後台章節一致。
    項目類型沿用 4.1 素材六類：圖片／影片／音頻／教材／作業／測驗。
    章層的 quizId／passCondition 是 a03 既有的「單元測驗＋通過條件」設定（使用者 2026-11-10 決定先不動），前台目前不顯示測驗。
+   20261216 使用者指示：影音課程補一份單元測驗範例——只有 L0 禮貌問候綁單元測驗（qz_u1，通過條件「影片看完＋測驗及格」），前台影音學習顯示並可作答；L1～L10 改為未綁定、看完影片即可（原本 L0～L10 都綁 qz_u1～qz_u11）。
    章節名稱、時長、頁數皆為示範資料。 ---- */
 var selfPacedItemTypes = [
  {id:'image',    zh:'圖片', en:'Image'},
@@ -559,15 +576,20 @@ var selfPacedItemTypes = [
  {id:'quiz',     zh:'測驗', en:'Quiz'}
 ];
 var SELF_PACED_OUTLINE_SRC = {
- skuC05: [
-  ['發音與聲調','Pronunciation and Tones',[['四個聲調','The Four Tones'],['聲母與韻母','Initials and Finals'],['變調規則','Tone Changes']]],
-  ['問候與自我介紹','Greetings and Introductions',[['打招呼','Saying Hello'],['介紹自己','Introducing Yourself'],['介紹朋友','Introducing a Friend']]],
-  ['數字、日期與時間','Numbers, Dates and Time',[['數字 1～100','Numbers 1–100'],['日期與星期','Dates and Days of the Week'],['時間的說法','Telling the Time']]],
-  ['家人與朋友','Family and Friends',[['家庭成員','Family Members'],['描述外表與個性','Looks and Personality']]],
-  ['飲食與點餐','Food and Ordering',[['常見食物','Common Foods'],['在餐廳點餐','Ordering at a Restaurant'],['選擇口味','Choosing Flavors']]],
-  ['問路與交通','Directions and Transport',[['問路','Asking for Directions'],['搭乘大眾運輸','Taking Public Transport']]],
-  ['購物與價格','Shopping and Prices',[['詢問價格','Asking the Price'],['尺寸與顏色','Sizes and Colors'],['討價還價','Bargaining']]],
-  ['週末與計畫','Weekend and Plans',[['談論週末','Talking about the Weekend'],['邀約與安排','Making Plans']]]
+ skuC05: [  /* 20261216 使用者指示（1215 會議）：影音課程範例改照學期班「職場與生活華語（一）」的章節，只是教材是影音。
+     一個 Lesson 一章（L0～L10 共 11 章）；L2～L10 分上、下兩節，L0、L1 各一節，共 20 節＝學期班 W01～W20（第三欄為對應週次，供學期班課堂連回影音、講義學習重點用）。
+     章名直接帶 Lesson 代號（前台不再自動加「第 n 單元」，使用者 12/16 同意方案 A）；英文取共用主檔 onsiteWl1Rows。舊範例（8 章：發音與聲調…）見 .bak_20261216 */
+  ['L0 禮貌問候','L0 Greetings and Polite Expressions',[['禮貌問候','Greetings and Polite Expressions','W01']]],
+  ['L1 自我介紹','L1 Self-Introduction',[['自我介紹','Self-Introduction','W02']]],
+  ['L2 請給我會議連結','L2 Please Send Me the Meeting Link',[['請給我會議連結（上）','Please Send Me the Meeting Link (Part 1)','W03'],['請給我會議連結（下）','Please Send Me the Meeting Link (Part 2)','W04']]],
+  ['L3 我今天不舒服','L3 I Don’t Feel Well Today',[['我今天不舒服（上）','I Don’t Feel Well Today (Part 1)','W05'],['我今天不舒服（下）','I Don’t Feel Well Today (Part 2)','W06']]],
+  ['L4 這個蛋糕多少錢？','L4 How Much Is This Cake?',[['這個蛋糕多少錢？（上）','How Much Is This Cake? (Part 1)','W07'],['這個蛋糕多少錢？（下）','How Much Is This Cake? (Part 2)','W08']]],
+  ['L5 這台電腦是公司的','L5 This Computer Belongs to the Company',[['這台電腦是公司的（上）','This Computer Belongs to the Company (Part 1)','W09'],['這台電腦是公司的（下）','This Computer Belongs to the Company (Part 2)','W10']]],
+  ['L6 工作與生活','L6 Work and Life',[['工作與生活（上）','Work and Life (Part 1)','W11'],['工作與生活（下）','Work and Life (Part 2)','W12']]],
+  ['L7 我的房間在二樓','L7 My Room Is on the Second Floor',[['我的房間在二樓（上）','My Room Is on the Second Floor (Part 1)','W13'],['我的房間在二樓（下）','My Room Is on the Second Floor (Part 2)','W14']]],
+  ['L8 明天下午三點可以嗎？','L8 Would tomorrow at 3:00 PM work for you?',[['明天下午三點可以嗎？（上）','Would tomorrow at 3:00 PM work for you? (Part 1)','W15'],['明天下午三點可以嗎？（下）','Would tomorrow at 3:00 PM work for you? (Part 2)','W16']]],
+  ['L9 從公司到銀行怎麼去？','L9 How Do I Get from the Company to the Bank?',[['從公司到銀行怎麼去？（上）','How Do I Get from the Company to the Bank? (Part 1)','W17'],['從公司到銀行怎麼去？（下）','How Do I Get from the Company to the Bank? (Part 2)','W18']]],
+  ['L10 我昨天在公司受傷了','L10 I Was Injured at Work Yesterday',[['我昨天在公司受傷了（上）','I Was Injured at Work Yesterday (Part 1)','W19'],['我昨天在公司受傷了（下）','I Was Injured at Work Yesterday (Part 2)','W20']]]
  ]
 };
 /* 展開成完整四層物件：每節示範兩個項目（教學影片＋學習講義），影片時長沿用原會員區公式（5:00～7:29） */
@@ -575,12 +597,13 @@ function buildSelfPacedOutline(pid){
   var src = SELF_PACED_OUTLINE_SRC[pid];
   if (!src) return [];
   return src.map(function(c, ci){
-    return {id:pid+'-c'+(ci+1), zh:c[0], en:c[1], status:'已發布', quizId:'qz_u'+(ci+1), passCondition:'both',
+    return {id:pid+'-c'+(ci+1), zh:c[0], en:c[1], status:'已發布', quizId:(ci===0 ? 'qz_u1' : ''), passCondition:(ci===0 ? 'both' : 'video'), /* 20261216 使用者指示：只有 L0 綁單元測驗（範例） */
       sections: c[2].map(function(s, si){
         var base = pid+'-'+(ci+1)+'-'+(si+1), sec = 300 + ((ci*41 + (si+1)*37) % 150);
-        return {id:base, zh:s[0], en:s[1], items:[
-          {id:base+'-v', type:'video', zh:'教學影片', en:'Teaching video', asset:(ci+1)+'-'+(si+1)+' '+s[0]+'.mp4', durSec:sec, preview:(ci===0 && si===0)},
-          {id:base+'-m', type:'material', zh:'學習講義', en:'Study handout', asset:(ci+1)+'-'+(si+1)+' '+s[0]+' 講義.pdf', pages:2 + ((ci+si)%3), preview:false}
+        var fn = (s[2] ? s[2] : (ci+1)+'-'+(si+1))+' '+s[0];   /* 20261216：檔名改用對應週次（W01…） */
+        return {id:base, zh:s[0], en:s[1], wk:s[2] || '', items:[
+          {id:base+'-v', type:'video', zh:'教學影片', en:'Teaching video', asset:fn+'.mp4', durSec:sec, preview:(ci===0 && si===0)},
+          {id:base+'-m', type:'material', zh:'學習講義', en:'Study handout', asset:fn+' 講義.pdf', pages:2 + ((ci+si)%3), preview:false}
         ]};
       })
     };
@@ -693,8 +716,8 @@ var onsiteQuizQuestions = {
 };
 var onsiteSyllabus = [
   {wk:'W01', lv:'L0', theme:'發音', unit:'禮貌問候', goal:'能辨識並模仿基本華語發音，使用簡單問候與禮貌用語。', secs:['聲母、韻母、結合韻母','四聲、輕聲','「一／不」變調','三聲變調']},
-  {wk:'W02', lv:'L1', theme:'家庭與溝通', quiz:{id:'qz_w02', name:'W02 自我介紹・單元測驗', retake:true}, unit:'自我介紹', goal:'能介紹姓名、國籍、職務及家人，確認他人身分並交換基本個人資訊。', secs:['S＋是／不是＋N','S＋是＋N＋嗎？','是不是…？','姓／叫；什麼']},
-  {wk:'W03', lv:'L2（上）', theme:'日常生活與網路活動', quiz:{id:'qz_w03', name:'W03 請給我會議連結（上）・單元測驗', retake:true}, unit:'請給我會議連結', goal:'能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。', secs:['S＋(不)＋V＋O','有／沒有＋O','要＋V＋O','V＋給＋IO＋DO','什麼']},
+  {wk:'W02', lv:'L1', theme:'家庭與溝通', quiz:{id:'qz_w02', name:'自我介紹・課次測驗', retake:true}, unit:'自我介紹', goal:'能介紹姓名、國籍、職務及家人，確認他人身分並交換基本個人資訊。', secs:['S＋是／不是＋N','S＋是＋N＋嗎？','是不是…？','姓／叫；什麼']},
+  {wk:'W03', lv:'L2（上）', theme:'日常生活與網路活動', quiz:{id:'qz_w03', name:'請給我會議連結（上）・單元測驗', retake:true}, unit:'請給我會議連結', goal:'能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。', secs:['S＋(不)＋V＋O','有／沒有＋O','要＋V＋O','V＋給＋IO＋DO','什麼']},
   {wk:'W04', lv:'L2（下）', theme:'日常生活與網路活動', unit:'請給我會議連結', goal:'能說明日常習慣，使用「有／沒有、要、給」處理數位聯繫與日常需求。', secs:['S＋(不)＋V＋O','有／沒有＋O','要＋V＋O','V＋給＋IO＋DO','什麼']},
   {wk:'W05', lv:'L3（上）', theme:'健康與就醫', unit:'我今天不舒服', goal:'能描述身體感受與簡單症狀，詢問與確認身體狀況。', secs:['S＋(也)＋(不)＋SV','很／不太／有一點＋SV','SV不SV？','誰＋SV？']},
   {wk:'W06', lv:'L3（下）', theme:'健康與就醫', unit:'我今天不舒服', goal:'能描述身體感受與簡單症狀，詢問與確認身體狀況。', secs:['S＋(也)＋(不)＋SV','很／不太／有一點＋SV','SV不SV？','誰＋SV？']},
@@ -745,7 +768,7 @@ function onsitePrepItems(id, n){ /* 20261130：n＝只取第 n 單元（新課�
   if (!st && id === ONSITE_WL1) st = {chapters:onsiteWl1Seed(), resources:[]}; /* 新課程沒存過時用示範資料 */
   function asset(x, key, title){
     var t = (title && typeof title === 'object') ? title : {zh:title || ''};
-    out.push({id:key, kind:'asset', type:ONSITE_LIB_TYPE[x.libKey] || 'material', zh:t.zh || libAssetName(x.libKey, x.assetId), en:t.en || ''});
+    out.push({id:key, kind:'asset', type:ONSITE_LIB_TYPE[x.libKey] || 'material', zh:t.zh || libAssetName(x.libKey, x.assetId), en:t.en || '', dl:libAssetDownloadable(x.libKey, x.assetId) /* 20261216 */});
   }
   if (st){
     (st.chapters || []).forEach(function(c, ci){
@@ -769,6 +792,10 @@ function onsitePrepItems(id, n){ /* 20261130：n＝只取第 n 單元（新課�
    舊 W01–W20 二十門（onsiteSyllabus、seed_wNN）前台不再使用，後台保留。
    onsiteWl1Rows：由 a02_products.html 搬來（客戶「GateWay_60小時課程進度表」20 週），每列 [週次, 課次, 課程主題, 單元名稱, 核心目標, Lesson, Course Theme, Unit Title, Learning Objectives]。 */
 var ONSITE_WL1 = 'seed_wl1';
+/* 20261214 使用者指示：等級統一用課程管理（a02）「課程程度」這一套：零基礎、CEFR A1–C2。
+   後台課程程度／目標程度、教師端 Mandarin Lounge「適合等級」、學員端預約與學習行事曆的等級篩選都讀這一份。
+   選項依據同 a02（20261202：客戶 GateWay 60 小時課程進度表「目標程度：CEFR A1」、課程介紹「協助零基礎學員」，推論，待 TLI 確認）。每列：[代碼, 中文, 英文] */
+var courseLevels = [['pre','零基礎','Absolute beginner'],['A1','CEFR A1','CEFR A1'],['A2','CEFR A2','CEFR A2'],['B1','CEFR B1','CEFR B1'],['B2','CEFR B2','CEFR B2'],['C1','CEFR C1','CEFR C1'],['C2','CEFR C2','CEFR C2']];
 var onsiteWl1Rows = [
   ["W01","L0","發音","禮貌問候","能辨識並模仿基本華語發音，使用簡單問候與禮貌用語。","L0","Pronunciation","Greetings and Polite Expressions","Recognize and produce basic Mandarin sounds, greetings and polite expressions."],
   ["W02","L1","家庭與溝通","自我介紹","能介紹姓名、國籍、職務及家人，確認他人身分並交換基本個人資訊。","L1","Family and Communication","Self-Introduction","Introduce one’s name, nationality, job and family; confirm identity and exchange basic personal information."],
@@ -799,10 +826,13 @@ onsiteCourseSeed.seed_wl1 = {items:[
  {u:1, libKey:'images', assetId:'img0', zh:'L01 打招呼情境圖'},
  {u:2, libKey:'videos', assetId:'vid4', zh:'老師講解：自我介紹', prep:true},
  {u:2, libKey:'images', assetId:'img3', zh:'家庭成員關係圖'},
- {u:2, unitLevel:true, libKey:'quizzes', assetId:'qz12', quizId:'qz_w02', zh:'W02 自我介紹・單元測驗'},
+ {u:2, unitLevel:true, libKey:'quizzes', assetId:'qz12', quizId:'qz_w02', zh:'自我介紹・課次測驗'},
  {u:3, libKey:'videos', assetId:'vid8', zh:'商用會話：會議開場'},
  {u:3, libKey:'audio',  assetId:'aud8', zh:'商用會話聽力：電話應對'},
- {u:3, unitLevel:true, libKey:'quizzes', assetId:'qz13', quizId:'qz_w03', zh:'W03 請給我會議連結（上）・單元測驗'}
+ {u:3, libKey:'quizzes', assetId:'qz13', quizId:'qz_w03', zh:'請給我會議連結（上）・單元測驗'},
+ {u:6, libKey:'quizzes', assetId:'qz14', quizId:'qz_w06', zh:'我今天不舒服（下）・單元測驗'}, /* 20261215 使用者指示：第 6 堂加示範單元測驗（學員端倒數範例） */ /* 20261214 使用者指示：W03 的測驗改放在 3-1 節下面；W02 自我介紹的測驗改稱「課次測驗」 */
+ {u:7, libKey:'videos', assetId:'vid0', zh:'L03 點餐會話 講解', prep:true},
+ {u:7, libKey:'images', assetId:'img4', zh:'餐廳菜單示意圖', prep:true}, /* 20261216 使用者指示：3/17（Section B 第 7 堂，W07「這個蛋糕多少錢？」）也要有課前準備範例；素材取自資源庫，示意 */
 ]};
 /* 新課程的單元（沒存過時的示範內容）：單元＝「週次 課次 課程主題」、每單元 1 節＝「單元名稱」，同 a02 */
 function onsiteWl1Seed(){
@@ -830,6 +860,12 @@ var onsiteWl1Info = {
   en:'<ul><li>Use essential Mandarin vocabulary and sentence patterns</li><li>Engage in simple workplace and daily conversations</li><li>Build communication confidence and cross-cultural awareness</li></ul>'}
 };
 /* 20261201 使用者指示：單元「核心目標」改簡易文字編輯器（後台 a02_ss_editor.js），內容為 HTML。前台顯示只保留換行、粗體、清單、文字顏色，其餘標籤拿掉 */
+/* 20261214 使用者指示：「核心目標」文字改成靶心圖示（文字留在 title／aria-label，滑鼠移上去與讀屏看得到），學員課程頁、學員教室頁、教師教室頁一致。label＝核心目標（依語系傳入） */
+function goalMark(label){ var l = String(label || '').replace(/["<>&]/g, ''); return '<span class="goal-lb"><span class="goal-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12l7-7"/><path d="M16 5h3v3"/></svg></span><b>' + l + '</b></span>'; } /* 20261214 使用者指示：改回「圖示＋文字」（靶心圖示後面接「核心目標」），三頁一致 */ /* 20261214 使用者指示：同心圓看起來不像靶心，改「靶心＋箭」 */
+/* 圖示＋內容的共用樣式（各頁自己的 .pj-goal／.plan-goal 加上 goal-row） */
+var GOAL_CSS = '.goal-row{display:flex;align-items:flex-start;gap:8px}.goal-row>.goal-lb{flex:none;display:inline-flex;align-items:center;gap:5px;font-weight:700}.goal-lb .goal-ic{display:inline-flex;width:18px;height:18px;color:var(--c-primary,#1F4E8C)}.goal-lb .goal-ic svg{width:18px;height:18px}.goal-row>.goal-tx{min-width:0;flex:1}.goal-row>.goal-tx>p:first-child{margin-top:0}.goal-row>.goal-tx>p:last-child{margin-bottom:0}';
+function goalCss(){ if (typeof document === 'undefined' || document.getElementById('goalCss')) { return; } var s = document.createElement('style'); s.id = 'goalCss'; s.textContent = GOAL_CSS; document.head.appendChild(s); }
+function goalHtml(cls, label, inner){ goalCss(); return '<div class="' + cls + ' goal-row">' + goalMark(label) + '<div class="goal-tx">' + inner + '</div></div>'; }
 function richHtml(s){
   return String(s == null ? '' : s).replace(/<(\/?)([a-z0-9]+)([^>]*)>/gi, function(m, c, t, a){
     t = t.toLowerCase(); if (t === 'font') t = 'span';
@@ -847,8 +883,10 @@ function onsiteQuizOf(x){
   return q ? {id:q.id, name:q.name, en:q.en, retake:true} : null;
 }
 /* 第 n 單元（＝前台第 n 堂）：前台教室頁用。items＝單元層項目＋各節項目（依後台順序），quiz＝第一個可線上作答的測驗 */
-function onsiteUnit(n){
-  var ch = onsiteWl1Chapters()[n - 1]; if (!ch) return null;
+function onsiteUnit(n){ return onsiteUnitFrom(onsiteWl1Chapters()[n - 1], n); }
+/* 20261215：後台 a02 預約編輯頁「預覽」用編輯中的單元資料（尚未儲存的也算）畫學員端課程大綱，轉換規則與前台相同，所以拆成 onsiteUnitFrom */
+function onsiteUnitFrom(ch, n){
+  if (!ch) return null;
   var t = onsiteTxt(ch.title, 'zh'), tEn = onsiteTxt(ch.title, 'en'), m = t.split(/\s+/), s0 = (ch.sections || [])[0], items = [], groups = [], g = null;
   /* 20261130 使用者指示（前台少了一層）：groups＝單元層項目＋各節（節號 n-k、節名稱），同後台「單元 → 節 → 項目」 */
   function add(x){ addItem(x); g.items.push(items[items.length - 1]); }
@@ -859,7 +897,7 @@ function onsiteUnit(n){
   g = {no:'', zh:'', en:'', items:[]}; groups.push(g); (ch.items || []).forEach(add);
   (ch.sections || []).forEach(function(s, k){ g = {no:n + '-' + (k + 1), zh:onsiteTxt(s.title, 'zh'), en:onsiteTxt(s.title, 'en'), items:[]}; groups.push(g); (s.items || []).forEach(add); });
   var qz = items.filter(function(x){ return x.kind === 'quiz' && x.quiz; })[0];
-  return {wk:m[0] || '', lv:m[1] || '', theme:m.slice(2).join(' '), title:t, titleEn:tEn, unit:s0 ? onsiteTxt(s0.title, 'zh') : t, unitEn:s0 ? onsiteTxt(s0.title, 'en') : '',
+  return {wk:m[0] || '', lv:m[1] || '', theme:m.slice(2).join(' '), title:t.replace(/^W\d+\s+/, ''), titleEn:tEn.replace(/^W\d+\s+/, ''), /* 20261214 使用者指示：前台不顯示 W## 週次前綴（W01 是週次） */ unit:s0 ? onsiteTxt(s0.title, 'zh') : t, unitEn:s0 ? onsiteTxt(s0.title, 'en') : '',
     goal:onsiteTxt(ch.goal, 'zh'), goalEn:onsiteTxt(ch.goal, 'en'), items:items, groups:groups, quiz:qz ? qz.quiz : null};
 }
 var projectClasses = [
@@ -1408,10 +1446,12 @@ global.TLI_MASTERS = {
   onsiteQuizQuestions: onsiteQuizQuestions,
   onsiteCourseSeed: onsiteCourseSeed,
   onsiteCourseSaved: onsiteCourseSaved,
-  richHtml: richHtml,
+  richHtml: richHtml, goalMark: goalMark, goalHtml: goalHtml, /* 20261214 核心目標靶心圖示 */
   onsiteCourseSave: onsiteCourseSave,
   onsitePrepItems: onsitePrepItems,
-  ONSITE_WL1: ONSITE_WL1, onsiteWl1Rows: onsiteWl1Rows, onsiteWl1Seed: onsiteWl1Seed, onsiteUnit: onsiteUnit, /* 20261130 */ onsiteWl1Info: onsiteWl1Info, /* 20261202 */
+  resourceDownloadable: resourceDownloadable, libAssetDownloadable: libAssetDownloadable, /* 20261216 */
+  courseLevels: courseLevels, /* 20261214 */
+  ONSITE_WL1: ONSITE_WL1, onsiteWl1Rows: onsiteWl1Rows, onsiteWl1Seed: onsiteWl1Seed, onsiteUnit: onsiteUnit, onsiteUnitFrom: onsiteUnitFrom, /* 20261130；onsiteUnitFrom 20261215 */ onsiteWl1Info: onsiteWl1Info, /* 20261202 */
   libAssetName: libAssetName,
   projectRoster: projectRoster,
   orgCustomers: orgCustomers,

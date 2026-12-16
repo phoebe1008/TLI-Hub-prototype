@@ -65,27 +65,49 @@ padding:8px 10px;font-size:12.5px;margin-bottom:14px;}
   
   <form id="f" novalidate>
     <div class="note" id="timeoutNote" role="status"></div>
-    <div class="err" id="err" role="alert" data-i18n="a00.err">請輸入帳號、密碼與雙因子驗證碼</div>
-    <div class="field">
-      <label for="acct" data-i18n="a00.acct">帳號（Email）</label>
-      <input type="text" id="acct" autocomplete="username" placeholder="name@company.com">
-    </div>
-    <div class="field">
-      <label for="pw" data-i18n="a00.pw">密碼</label>
-      <div class="pwwrap">
-        <input type="password" id="pw" autocomplete="current-password">
-        <button type="button" id="pwToggle">顯示</button>
+    <div class="err" id="err" role="alert"></div>
+    <!-- 20261214 使用者指示（BugSmash #6）：雙因子驗證碼做在下一層（第 2 步），不與帳密同頁；並提供「設定雙因子驗證」（綁定驗證 App）入口。驗證碼規則文件未定義，見 docs/04 -->
+    <div id="stepCred">
+      <div class="field">
+        <label for="acct" data-i18n="a00.acct">帳號（Email）</label>
+        <input type="text" id="acct" autocomplete="username" placeholder="name@company.com">
       </div>
+      <div class="field">
+        <label for="pw" data-i18n="a00.pw">密碼</label>
+        <div class="pwwrap">
+          <input type="password" id="pw" autocomplete="current-password">
+          <button type="button" id="pwToggle">顯示</button>
+        </div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="remember"><span data-i18n="a00.remember">保持登入</span></label>
+        <button type="button" class="linkbtn" id="forgot" data-i18n="a00.forgot">忘記密碼？</button>
+      </div>
+      <button type="submit" class="btn" id="btnNext" data-i18n="a00.next">下一步</button>
     </div>
-    <div class="field">
-      <label for="mfa" data-i18n="a00.mfa">雙因子驗證碼</label>
-      <input type="text" id="mfa" inputmode="numeric" autocomplete="one-time-code">
+    <div id="stepMfa" hidden>
+      <p class="desc" id="mfaWho"></p>
+      <div class="field">
+        <label for="mfa" data-i18n="a00.mfa">雙因子驗證碼</label>
+        <input type="text" id="mfa" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位數">
+      </div>
+      <div class="row">
+        <button type="button" class="linkbtn" id="mfaBack" data-i18n="a00.mfaBack">返回上一步</button>
+        <button type="button" class="linkbtn" id="mfaSetup" data-i18n="a00.mfaSetup">設定雙因子驗證</button>
+      </div>
+      <button type="submit" class="btn" data-i18n="a00.submit">登入</button>
     </div>
-    <div class="row">
-      <label><input type="checkbox" id="remember"><span data-i18n="a00.remember">保持登入</span></label>
-      <button type="button" class="linkbtn" id="forgot" data-i18n="a00.forgot">忘記密碼？</button>
+    <div id="stepSetup" hidden>
+      <p class="desc" data-i18n="a00.setupDesc">第一次登入或更換手機時，請用驗證 App（例：Google Authenticator）掃描下方 QR code，或手動輸入金鑰，再輸入 App 顯示的 6 位數驗證碼完成綁定。</p>
+      <div style="display:flex;justify-content:center;margin:0 0 10px;" id="setupQr"></div>
+      <p class="desc" style="text-align:center;margin:0 0 12px;"><span data-i18n="a00.setupKey">手動輸入金鑰</span>：<b id="setupKey" style="letter-spacing:.06em;"></b><br><span style="color:var(--g500)" data-i18n="a00.setupSample">（示意圖，非真實 QR code）</span></p>
+      <div class="field">
+        <label for="setupCode" data-i18n="a00.setupCode">App 顯示的驗證碼</label>
+        <input type="text" id="setupCode" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位數">
+      </div>
+      <div class="row"><button type="button" class="linkbtn" id="setupBack" data-i18n="a00.mfaBack">返回上一步</button></div>
+      <button type="submit" class="btn" data-i18n="a00.setupDone">完成設定並登入</button>
     </div>
-    <button type="submit" class="btn" data-i18n="a00.submit">登入</button>
   </form>
 
   <form id="fo" novalidate hidden>
@@ -118,6 +140,7 @@ padding:8px 10px;font-size:12.5px;margin-bottom:14px;}
 </main>
 
 <script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_mfa_qr.js"></script>
 <script src="../assets/_i18n_dict.js"></script>
 <script>
 /* 本頁專屬英文詞條；繁中為預設，簡中由 _i18n.js 機械轉換，語系選擇存 tli_ui_lang，與後台各頁共用 */
@@ -125,6 +148,14 @@ Object.assign(TLI_I18N_DICT.en, {
 "a00.brand":"TLI Hub Admin",
 "a00.title":"Admin Sign In",
 "a00.err":"Please enter your account, password and two-factor code",
+"a00.next":"Next",
+"a00.mfaBack":"Back",
+"a00.mfaSetup":"Set up two-factor authentication",
+"a00.setupDesc":"On first sign-in or after changing phones, scan the QR code below with an authenticator app (e.g. Google Authenticator), or enter the key manually, then enter the 6-digit code shown in the app.",
+"a00.setupKey":"Manual key",
+"a00.setupSample":"(Sample image, not a real QR code)",
+"a00.setupCode":"Code shown in the app",
+"a00.setupDone":"Finish setup and sign in",
 "a00.mfa":"Two-factor code",
 "a00.foDesc1":"Enter your account email and we will send you a one-time password.",
 "a00.foTitle":"Forgot password",
@@ -194,15 +225,35 @@ Object.assign(TLI_I18N_DICT.en, {
     return /^a\d{2}_[a-z0-9_]+\.html(\?[^#]*)?$/i.test(n) ? n : 'a02_products.html';
   }
 
-  $('f').onsubmit = function(e){
-    e.preventDefault();
-    if(!$('acct').value.trim() || !$('pw').value || !$('mfa').value.trim()){
-      $('err').classList.add('show');
-      return;
-    }
+  /* 20261214 BugSmash #6：第 1 步帳密 → 第 2 步雙因子驗證碼（或設定雙因子）→ 登入 */
+  var step = 'cred';
+  function showStep(s){
+    step = s;
+    $('stepCred').hidden = s !== 'cred'; $('stepMfa').hidden = s !== 'mfa'; $('stepSetup').hidden = s !== 'setup';
     $('err').classList.remove('show');
+    if(s === 'mfa'){ $('mfaWho').textContent = t('帳號：','Account: ') + $('acct').value.trim(); $('mfa').focus(); }
+    if(s === 'setup'){ var a = $('acct').value.trim(); $('setupQr').innerHTML = TLI_MFA.qrSvg(a); $('setupKey').textContent = TLI_MFA.secret(a); $('setupCode').focus(); }
+  }
+  function showErr(zh, en){ $('err').textContent = t(zh, en); $('err').classList.add('show'); }
+  function signIn(){
     try{ sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({acct:$('acct').value.trim(), t:Date.now()})); }catch(x){}
     location.href = target();
+  }
+  $('mfaBack').onclick = function(){ showStep('cred'); };
+  $('setupBack').onclick = function(){ showStep('mfa'); };
+  $('mfaSetup').onclick = function(){ showStep('setup'); };
+  $('f').onsubmit = function(e){
+    e.preventDefault();
+    if(step === 'cred'){
+      if(!$('acct').value.trim() || !$('pw').value){ showErr('請輸入帳號與密碼','Please enter your account and password'); return; }
+      showStep('mfa'); return;
+    }
+    if(step === 'mfa'){
+      if(!$('mfa').value.trim()){ showErr('請輸入雙因子驗證碼','Please enter the two-factor code'); return; }
+      signIn(); return;
+    }
+    if(!$('setupCode').value.trim()){ showErr('請輸入 App 顯示的驗證碼完成設定','Enter the code shown in the app to finish setup'); return; }
+    signIn();
   };
 
   /* 20261111：閒置自動登出（assets/_idle_logout.js）導回本頁時帶 ?timeout=<閒置分鐘數>，顯示原因 */

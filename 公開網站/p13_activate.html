@@ -163,7 +163,7 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
   <div class="expiredwrap">
     <div class="expiredicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 7 12 12 15 14"/></svg></div>
     <div class="expiredtitle" data-en="This activation link has expired">這個開通連結已過期</div>
-    <div class="expireddesc" id="expDesc" data-en="Request a new activation email. We will send it to the email address on your roster.">按下方按鈕，我們會寄一封新的開通信到名單上的 Email。</div>
+    <div class="expireddesc" id="expDesc" data-en="Request a new activation email. We will send it to the email address on your roster.">按下方按鈕，我們會寄一封新的開通信到你的 Email。</div>
     <div class="resendrow"><button type="button" class="btn orange" id="btnResend" data-en="Resend activation email">重新寄送開通信</button></div>
     <div class="donedesc" id="resendDone" style="display:none;margin-top:14px;"></div>
     <div class="hint" id="resendNew" style="display:none;margin-top:8px;"><a href="#" id="openNew" data-en="Open the new activation link (demo)">開啟新的開通連結（示範）</a></div>
@@ -184,7 +184,8 @@ opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-ali
 <div class="pane" id="paneEntry">
   <h1 class="sth" data-en="Activate your account">開通你的帳號</h1>
   <div class="stdesc" data-en="Enter the activation code from your activation email or from your company. Before you finish, you can open the same link or code as many times as you need. The link is valid for 14 days.">請輸入啟用信或公司提供的啟用碼。完成開通前，同一個連結或啟用碼可以重複使用；啟用信連結 14 天內有效。</div>
-  <div class="seg2" role="tablist">
+  <!-- 20261214 使用者指示：一階段 A 只有 Email 一種開通方式，上方 Email 頁籤不顯示；1B 加入「企業代碼＋員工編號」後兩個頁籤才出現 -->
+  <div class="seg2" role="tablist" data-phase="1B">
     <button type="button" class="on" id="emEmail" data-en="Email">Email</button>
     <button type="button" id="emOrg" data-phase="1B" data-en="Company code + employee ID">企業代碼＋員工編號</button>
   </div>
@@ -303,7 +304,7 @@ function ctxHtml(){
   return rows.map(function(r){ return '<div class="ctx-row"><span>'+PL.esc(r[0])+'</span><span>'+PL.esc(r[1])+'</span></div>'; }).join('');
 }
 /* 20261201：含 Email 的整句（日文語序不同，不用拼接） */
-function finMailText(m){ return T('我們已寄出開通完成通知信到你的信箱（'+m+'），如果不是你本人操作，請立即聯絡 TLI。', {en:'We have sent an activation confirmation to your inbox ('+m+'). If this was not you, contact TLI right away.', ja:'有効化完了のお知らせを受信箱（'+m+'）に送信しました。心当たりがない場合は、すぐに TLI にご連絡ください。'}); }
+function finMailText(m){ /* 20261214 使用者指示（BugSmash #35）：「如果不是你本人操作，請立即聯絡 TLI」改放開通完成通知信，頁面只留已寄出 */ return T('我們已寄出開通完成通知信到你的信箱（'+m+'）。', {en:'We have sent an activation confirmation to your inbox ('+m+').', ja:'有効化完了のお知らせを受信箱（'+m+'）に送信しました。'}); }
 function resendText(m){ return T('已寄出新的開通信到 '+m+'，連結 14 天內有效。', {en:'A new activation email was sent to '+m+'. The link is valid for 14 days.', ja:'新しい有効化メールを '+m+' に送信しました。リンクの有効期限は14日間です。'}); }
 function showPane(id){ document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.id===id); }); }
 function renderCtx(){ if(R && $('expNote')){ $('expNote').textContent = R.expiresAt ? T('連結有效至 ',{en:'Valid until ',ja:'有効期限：'})+R.expiresAt : ''; } }
@@ -331,7 +332,7 @@ function finish(kind){
   var dest = isTeacher ? '../教師端/t08_my_classes.html?rid='+R.id : '../會員區/m01_home.html?activated=project';
   $('finTitle').textContent = T('帳號已開通','Your account is active');
   $('finDesc').textContent = (isTeacher ? T('你可以在教師端查看班級學生的學習進度。','You can now see your students’ learning progress in the teacher portal.')
-                                       : T('你已加入 '+CLS.name+'，可以開始自學課程並預約 Mandarin Lounge。', {en:'You have joined '+CLS.name+' and can start the self-paced course and book Mandarin Lounge.', ja:CLS.name+' に参加しました。自学コースの受講と Mandarin Lounge の予約を始められます。'}));
+                                       : T('你已加入 '+CLS.name+'，可以開始影音課程並預約 Mandarin Lounge。', {en:'You have joined '+CLS.name+' and can start the video course and book Mandarin Lounge.', ja:CLS.name+' に参加しました。動画コースの受講と Mandarin Lounge の予約を始められます。'}));
   $('finNote').textContent = P.name+'・'+PL.projectName()+'・'+CLS.name;
   $('finMail').textContent = kind==='login' ? '' : finMailText(R.email);
   var go=$('finGo'); go.href=dest; go.textContent = isTeacher ? T('前往我的班級','Go to My Classes') : T('前往首頁','Go to Home');
@@ -437,7 +438,7 @@ function acctCtxHtml(a){
 function renderAcct(){
   if(!A) return;
   if($('aCtx')) $('aCtx').innerHTML=acctCtxHtml(A);
-  var d=$('aExpDesc'); if(d) d.textContent = A.email ? T('按下方按鈕，我們會寄一封新的開通信到名單上的 Email（'+A.email+'）。', {en:'Request a new activation email. It will go to the email on your roster ('+A.email+').', ja:'下のボタンを押すと、名簿のメールアドレス（'+A.email+'）に新しい有効化メールを送信します。'}) : T('這個帳號沒有 Email，請向公司人資索取新的啟用碼。','This account has no email. Ask your HR for a new activation code.');
+  var d=$('aExpDesc'); if(d) d.textContent = A.email ? T('按下方按鈕，我們會寄一封新的開通信到 Email（'+A.email+'）。', {en:'Request a new activation email. It will go to the email on your roster ('+A.email+').', ja:'下のボタンを押すと、名簿のメールアドレス（'+A.email+'）に新しい有効化メールを送信します。'}) : T('這個帳號沒有 Email，請向公司人資索取新的啟用碼。','This account has no email. Ask your HR for a new activation code.');
   var b=$('btnAResend'); if(b) b.style.display = A.email ? '' : 'none';
 }
 function aMeterRender(){ renderRules('aPw','aRules'); }

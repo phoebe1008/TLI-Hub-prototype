@@ -482,7 +482,10 @@ function getZoomEmailDemo(){
 var MEETING_ID_MAP = {l1:'839 2201 5567', l2:'921 4432 1180', l3:'745 8890 3321', l4:'602 1178 4459', l5:'318 7742 9903'};
 function openZoomModal(){
   var email = getZoomEmailDemo();
-  document.getElementById('zoomStatusText').textContent = T('正在以 Zoom 登入',{en:'Signing in to Zoom as',ja:'Zoom にログイン中：',de:'Zoom-Anmeldung als'})+' '+maskEmail(email)+' '+T('進入會議…',{en:'and joining the meeting…',ja:'会議に参加しています…',de:'und Beitritt zum Meeting…'});
+  /* 20261214 BugSmash #40：按鈕寫 Teams、彈窗卻寫 Zoom——彈窗標題與登入文字改依本堂工具（LESSON.tool）切換 */
+  var isTeams = (LESSON.tool || (LESSON.lr && LESSON.lr.tool)) === 'teams', ttl = document.querySelector('#zoomOverlay h3');
+  if (ttl){ if (isTeams){ ttl.removeAttribute('data-i18n'); ttl.textContent = T('開啟 Teams 教室',{en:'Open Teams Classroom'}); } else { ttl.setAttribute('data-i18n','m16.zoom.title'); ttl.textContent = T('開啟 Zoom 教室',{en:'Open Zoom Classroom',ja:'Zoom 教室を開く',de:'Zoom-Klassenzimmer öffnen'}); } }
+  document.getElementById('zoomStatusText').textContent = isTeams ? T('正在以 Teams 登入',{en:'Signing in to Teams as'})+' '+maskEmail(email)+' '+T('進入會議…',{en:'and joining the meeting…'}) : T('正在以 Zoom 登入',{en:'Signing in to Zoom as',ja:'Zoom にログイン中：',de:'Zoom-Anmeldung als'})+' '+maskEmail(email)+' '+T('進入會議…',{en:'and joining the meeting…',ja:'会議に参加しています…',de:'und Beitritt zum Meeting…'});
   document.getElementById('zoomMeetingId').textContent = MEETING_ID_MAP[LESSON.id] || '000 0000 0000';
   document.getElementById('zoomOverlay').classList.remove('hidden');
 }
@@ -511,7 +514,7 @@ if (qs('type')==='class' && window.TLI_CR && TLI_PL.me().mode==='project') {
     openRoom: openZoomModal,
     feedbackUrl: 'm17_feedback.html?lesson=' + encodeURIComponent(LESSON.id),
     reminders: reminderLines,
-    back: _pm ? { href: qs('from') === 'list' ? 'm03_schedule.html?view=list&lf=lng' : 'm03_schedule.html?view=week&d=' + LESSON.lr.date /* 20261203 使用者指示：從學習行事曆列表進來回列表 */, label: T('回學習行事曆', { en: 'Back to Learning Calendar' }) }
+    back: _pm ? { href: qs('from') === 'list' ? 'm03_schedule.html?view=list&lf=lng' : 'm03_schedule.html?view=week&d=' + LESSON.lr.date /* 20261203 使用者指示：從學習行事曆列表進來回列表 */, label: T('回學習行事曆', { en: 'Back to Learning Schedule' }) }
               : { href: 'm03_schedule.html?class=' + encodeURIComponent(LESSON.id), label: T('回課表', { en: 'Back to Schedule', ja: '時間割に戻る', de: 'Zurück zum Stundenplan' }) }
   });
 } else {

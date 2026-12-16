@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="../assets/_phase_core.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLI Connect 會員區－Mandarin Lounge</title>
+<style>
+:root{
+  --c-primary:#1B4E8C;--c-primary-dark:#123A68;--c-accent:#E8792B;--c-accent-dark:#CF691F;--c-secondary:#0F9B79;
+  --c-bg:#F5F7FA;--c-border:#E4E7EC;--c-muted:#667085;--c-text:#101828;
+  --radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);--shadow-lg:0 8px 24px rgba(16,24,40,.16);
+  --topbar-h:52px;--bottomnav-h:64px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;overflow-x:hidden;}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.55;font-size:15px;-webkit-tap-highlight-color:transparent;}
+a{color:inherit;text-decoration:none;}
+img,svg{display:block;}
+button{font-family:inherit;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px;}
+.app{min-height:100vh;position:relative;}
+.topbar{position:sticky;top:0;z-index:60;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;}
+.topbar-logo-wrap{width:26px;height:22px;overflow:hidden;position:relative;flex:none;}
+.topbar-logo-wrap img{position:absolute;left:0;top:0;height:22px;width:auto;max-width:none;}
+.topbar-title{font-size:16.5px;font-weight:700;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;align-items:center;gap:6px;position:relative;}
+.bell-btn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--c-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c-muted);}
+.bell-btn svg{width:16px;height:16px;}
+.bell-btn .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--c-accent);border:1.5px solid #fff;}
+.bell-panel{display:none;position:absolute;right:0;top:40px;width:264px;background:#fff;border:1px solid var(--c-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:6px 0;z-index:90;}
+.bell-panel.open{display:block;}
+.bell-panel h4{margin:0;padding:8px 14px 6px;font-size:12.5px;color:var(--c-muted);font-weight:700;}
+.bell-item{padding:9px 14px;font-size:12.5px;border-top:1px solid var(--c-border);display:flex;gap:8px;}
+.bell-item .b-dot{width:6px;height:6px;border-radius:50%;background:var(--c-accent);margin-top:5px;flex:none;}
+.bell-item p{margin:0;color:var(--c-text);}
+.bell-item span{color:var(--c-muted);font-size:11px;}
+.side-nav{display:none;}
+@media(min-width:1024px){
+  .side-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:310px;background:#fff;border-right:1px solid var(--c-border);padding:18px 12px;z-index:50;overflow-y:auto;}
+  .side-brand{display:flex;align-items:center;padding:0 8px 18px;}
+  .side-brand a{display:flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap;}
+  .side-brand img{height:17px;width:auto;}
+  /* 20261112 TLI × CONNECT 聯名標示 */
+  .side-brand .cobrand-x{font-size:14px;font-weight:300;line-height:1;color:#98A2B3;}
+  .side-brand .cobrand-name{font-size:14px;font-weight:800;letter-spacing:.08em;line-height:1;color:var(--c-primary,#1B4E8C);}
+  .side-identity{padding:0 8px 14px;margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--c-text);border-bottom:1px solid var(--c-border);}
+  .side-link{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--c-muted);margin-bottom:2px;}
+  .side-link svg{width:19px;height:19px;flex:none;}
+  .side-link.active{background:#E6EEF8;color:var(--c-primary);}
+  .side-link:hover:not(.active){background:var(--c-bg);}
+  .app.has-side .topbar{margin-left:310px;}
+  .app.has-side .content{margin-left:310px;}
+}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--c-border);display:flex;height:var(--bottomnav-h);padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(16,24,40,.06);}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--c-muted);font-weight:600;min-height:44px;}
+.bottom-nav a svg{width:20px;height:20px;}
+.bottom-nav a.active{color:var(--c-primary);}
+@media(min-width:1024px){.bottom-nav{display:none;}}
+.content{max-width:840px;margin:0 auto;padding:18px 16px calc(var(--bottomnav-h) + 24px);}
+@media(min-width:1024px){.content{padding:26px 32px 40px;}}
+.page-h{font-size:19px;font-weight:700;margin:2px 0 4px;}
+.page-sub{color:var(--c-muted);font-size:13px;margin:0 0 18px;}
+.section-title{font-size:15px;font-weight:700;margin:22px 0 12px;}
+.section-title.first{margin-top:4px;}
+.card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;}
+.card + .card{margin-top:12px;}
+.muted{color:var(--c-muted);}
+.small{font-size:12px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;min-height:44px;}
+.btn-primary{background:var(--c-primary);color:#fff;}
+.btn-primary:hover{background:var(--c-primary-dark);}
+.btn-accent{background:var(--c-accent);color:#fff;}
+.btn-accent:hover{background:var(--c-accent-dark);}
+.btn-outline{background:#fff;border:1px solid var(--c-border);color:var(--c-text);}
+.btn-outline:hover{background:var(--c-bg);}
+.btn:disabled{background:var(--c-border)!important;color:#98A2B3!important;cursor:not-allowed;}
+.btn-sm{padding:7px 12px;font-size:12.5px;min-height:36px;}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+.badge-info{background:#E6EEF8;color:var(--c-primary);}
+.badge-warn{background:#FCEBDC;color:var(--c-accent-dark);}
+.badge-ok{background:#E4F5F0;color:#0B6B52;}
+.badge-muted{background:var(--c-border);color:var(--c-muted);}
+.badge-danger{background:#FBEAEA;color:#B42318;}
+.badge-invite{background:#F3E8FD;color:#6B21A8;}
+.noshow-line{color:#B42318;margin:0 0 12px;font-size:12.5px;display:flex;gap:6px;align-items:flex-start;}
+.noshow-line svg{flex:none;margin-top:1px;}
+.hidden{display:none!important;}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:13px;display:flex;gap:9px;align-items:flex-start;}
+.banner-info{background:#E6EEF8;color:var(--c-primary-dark);border:1px solid #C7DAF0;}
+.banner svg{flex:none;margin-top:1px;}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--c-border);}
+.list-row:first-child{border-top:none;padding-top:0;}
+.list-row .icon-box{width:38px;height:38px;border-radius:9px;background:var(--c-bg);display:flex;align-items:center;justify-content:center;flex:none;color:var(--c-primary);}
+.list-row .icon-box svg{width:18px;height:18px;}
+.list-row .body{flex:1;min-width:0;}
+.list-row .body h4{margin:0;font-size:13.5px;font-weight:700;}
+.list-row .body p{margin:2px 0 0;font-size:12px;color:var(--c-muted);}
+.list-row .trail{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.mytab-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.mytab-btn{background:#fff;border:1px solid var(--c-border);border-radius:20px;padding:7px 14px;font-size:12.5px;font-family:inherit;color:var(--c-text);cursor:pointer;}
+.mytab-btn.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary);}
+.mybucket-label{font-size:11.5px;color:var(--c-muted);font-weight:700;margin:14px 0 6px;}
+.mybucket-label:first-child{margin-top:0;}
+.toast{position:fixed;left:50%;bottom:calc(var(--bottomnav-h) + 18px);transform:translateX(-50%);background:#101828;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:120;box-shadow:var(--shadow-lg);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;}
+.toast.hidden{display:none;}
+@media(min-width:1024px){.toast{bottom:24px;}}
+.content{max-width:840px;}
+.nav-segment{display:flex;gap:4px;border-bottom:1px solid var(--c-border);margin:0 0 16px;overflow-x:auto;}
+.nav-segment-link{padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--c-muted);white-space:nowrap;border-bottom:2px solid transparent;flex:none;}
+.nav-segment-link.active{color:var(--c-primary);border-color:var(--c-primary);}
+.nav-segment-link:hover:not(.active){color:var(--c-text);}
+.sheet-overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:110;display:flex;align-items:flex-end;justify-content:center;}
+.sheet-overlay.hidden{display:none;}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px;max-height:88vh;overflow-y:auto;}
+@media(min-width:640px){.sheet-overlay{align-items:center;}.sheet{border-radius:16px;}}
+.sheet h3{margin:0 0 6px;font-size:16px;}
+.quota-card .q-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;}
+.quota-card .q-big{font-size:28px;font-weight:700;line-height:1.1;}
+.quota-card .q-big small{font-size:13px;color:var(--c-muted);font-weight:600;margin-left:4px;}
+.progress{height:8px;border-radius:6px;background:var(--c-border);overflow:hidden;margin-top:10px;}
+.progress>div{height:100%;background:var(--c-secondary);border-radius:6px;}
+.progress.warn>div{background:var(--c-accent);}
+.q-meta{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--c-muted);margin-top:10px;}
+.q-meta b{color:var(--c-text);}
+.banner-warn{background:#FCEBDC;color:#9A4A0F;border:1px solid #F5CBA1;}
+.next-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.next-box h4{margin:0 0 3px;font-size:14.5px;}
+.next-box p{margin:0;font-size:12.5px;color:var(--c-muted);}
+.tool-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px;}
+.tool-bar input[type=search]{flex:1;min-width:150px;border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:9px 11px;font-size:13.5px;font-family:inherit;min-height:40px;}
+.select-sm{border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;min-height:40px;}
+.mytab-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.date-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;}
+.date-strip::-webkit-scrollbar{height:0;}
+.dchip{flex:none;min-width:62px;text-align:center;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--c-border);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--c-text);}
+.dchip small{display:block;font-weight:500;color:var(--c-muted);font-size:11px;}
+.dchip.on{border-color:var(--c-primary);background:#E6EEF8;color:var(--c-primary);}
+/* BugSmash #45（使用者 2026-11-19 指示，一階段 A）：月／週／列表 檢視切換＋前一／後一（月／週） */
+.cal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.vseg{display:inline-flex;border:1px solid var(--c-border);border-radius:20px;overflow:hidden;background:#fff;}
+.vseg button{border:none;background:none;padding:7px 16px;font-size:12.5px;font-family:inherit;color:var(--c-text);cursor:pointer;}
+.vseg button+button{border-left:1px solid var(--c-border);}
+.vseg button.on{background:var(--c-primary);color:#fff;}
+.cal-nav{display:flex;align-items:center;gap:6px;}
+.cal-nav .cal-lbl{min-width:118px;text-align:center;font-weight:700;font-size:13.5px;}
+.cal-nav button{border:1px solid var(--c-border);background:#fff;border-radius:var(--radius-sm);padding:6px 10px;font-size:12.5px;font-family:inherit;color:var(--c-text);cursor:pointer;white-space:nowrap;}
+.cal-nav button:disabled{opacity:.4;cursor:default;}
+.wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px;}
+.wk-grid .dchip{min-width:0;padding:8px 2px;}
+.dchip.none{color:var(--c-muted);background:#F7F8FA;cursor:default;}
+.cnt .bkd{color:var(--c-success,#0B6B52);font-weight:700}
+.dchip .cnt{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--c-primary);}
+.dchip.none .cnt{color:var(--c-muted);font-weight:500;}
+.mo-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px;}
+.mo-grid .mo-h{text-align:center;font-size:11.5px;color:var(--c-muted);padding:2px 0 4px;}
+.mo-grid .mo-d{min-height:52px;border:1px solid var(--c-border);border-radius:var(--radius-sm);background:#fff;padding:5px 4px;text-align:left;font-family:inherit;font-size:12.5px;color:var(--c-text);cursor:pointer;}
+.mo-grid .mo-d b{font-weight:600;}
+.mo-grid .mo-d .cnt{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--c-primary);}
+.mo-grid .mo-d.none{background:#F7F8FA;color:var(--c-muted);cursor:default;}
+.mo-grid .mo-d.on{border-color:var(--c-primary);background:#E6EEF8;}
+.mo-grid .mo-blank{min-height:52px;}
+.sel-note{font-size:12.5px;color:var(--c-muted);margin:2px 0 8px;}
+.sel-note a{color:var(--c-primary);cursor:pointer;text-decoration:underline;margin-left:6px;}
+.sess{display:flex;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--c-border);}
+.sess:first-child{border-top:none;padding-top:2px;}
+.sess .s-time{flex:none;width:92px;}
+.sess .s-time b{display:block;font-size:15px;}
+.sess .s-time span{display:block;font-size:13px;color:var(--c-muted);margin-top:2px;}
+.sess .s-body{flex:1;min-width:0;}
+.sess .s-body h4{margin:0 0 3px;font-size:13.5px;overflow-wrap:anywhere;}
+.sess .s-body p{margin:0;font-size:12px;color:var(--c-muted);}
+/* BugSmash #41：場次資訊改用小圖示＋文字（老師、時長、上課工具、名額、台北時間） */
+.sess .s-body p.s-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;margin:2px 0;}
+.s-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.s-meta svg{width:14px;height:14px;flex:none;color:var(--c-muted);}
+.s-meta .full{color:#B42318;}
+.sess .s-act{flex:none;text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.sess .s-act.row{flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;} /* 20261214 使用者指示：「我的所有預約」進入教室、取消同一排 */
+@media(max-width:520px){
+  .sess{flex-wrap:wrap;}
+  .sess .s-time{width:auto;flex:none;}
+  .sess .s-body{flex:1 1 150px;}
+  .sess .s-act{flex:1 0 100%;flex-direction:row;justify-content:space-between;align-items:center;}
+}
+.badge-grp{background:#F3E8FD;color:#6B21A8;}
+.badge-lv{background:#EEF2F6;color:#344054;} /* 20261214 場次等級 */
+.badge-full{background:#FBEAEA;color:#B42318;}
+.opt-line{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--c-border);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;margin-top:8px;}
+.opt-line.on{border-color:var(--c-primary);background:#F7FAFF;}
+.opt-line input{width:18px;height:18px;flex:none;}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:12px 0;}
+.dl dt{color:var(--c-muted);}
+.dl dd{margin:0;font-weight:600;}
+.empty-box{text-align:center;padding:22px 12px;color:var(--c-muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="app has-side">
+  <nav class="side-nav" aria-label="主導覽" data-i18n-aria-label="member.nav.aria">
+    <div class="side-brand"><a href="../公開網站/p01_home.html" aria-label="TLI 官網" data-i18n-aria-label="member.logoAria"><img src="../assets/tli-logo.svg" alt="TLI"><span class="cobrand-x" aria-hidden="true">×</span><span class="cobrand-name">CONNECT</span></a></div>
+    <div class="side-identity">Emma Johnson｜<span data-i18n="member.role.student">學員</span></div>
+    <a class="side-link" href="m01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg><span data-i18n="member.nav.home">首頁</span></a>
+    <a class="side-link active" href="m02_booking.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v6M9 17h6"/></svg><span data-i18n="member.nav.booking">預約與報名</span></a>
+    <a class="side-link" href="m03_schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="member.nav.schedule">課表</span></a>
+    <a class="side-link" href="m08_self_paced.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span data-i18n="member.nav.learning">我的課程</span></a>
+    <a class="side-link" href="m18_learning_dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span data-en="Learning Dashboard">學習儀表板</span></a>
+    <a class="side-link" href="m20_transcripts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg><span data-en="Transcripts">成績單</span></a>
+    <a class="side-link" href="m19_certificates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg><span data-en="Certificates">證書</span></a>
+    <a class="side-link" href="m04_course_detail.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg><span data-i18n="member.nav.myPlan">我的學習計劃</span></a>
+    <a class="side-link" href="m07_profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span data-i18n="member.nav.me">我的</span></a>
+    <a class="side-link" href="../公開網站/p01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="member.nav.backToSite">回官網</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="topbar-left"><a class="topbar-logo-wrap" href="../公開網站/p01_home.html" aria-label="TLI 官網" data-i18n-aria-label="member.logoAria"><img src="../assets/tli-logo.svg" alt="TLI"></a><div class="topbar-title" data-en="Mandarin Lounge">Mandarin Lounge</div></div>
+    <div class="topbar-actions">
+      <button class="bell-btn" onclick="toggleBell()" aria-label="通知" data-i18n-aria-label="member.notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="bell-panel" id="bellPanel">
+        <h4 data-i18n="member.notifications">通知</h4>
+        <div class="bell-item"><span class="b-dot"></span><div><p data-i18n="m07.notif.tzUpdated">你的上課時區設定已更新</p><span><span data-i18n="member.today">今天</span> 09:20</span></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="nav-segment" aria-label="次選單">
+      <a class="nav-segment-link" href="m02_booking.html" data-en="Group and event enrollment">團體與活動報名</a>
+      <a class="nav-segment-link active" href="m14_chat_booking.html">Mandarin Lounge</a>
+      <a class="nav-segment-link" href="m10_events.html" data-en="Events">活動</a>
+    </nav>
+
+    <div class="page-h">Mandarin Lounge</div>
+    <!-- 20261214 使用者指示：拿掉頁面說明（團體場次、每場 30 分鐘…），subTxt 保留空節點避免其他程式報錯 -->
+    <p class="page-sub" id="subTxt" style="display:none"></p>
+
+    <div class="card quota-card" id="quotaCard"></div>
+    <div class="banner banner-warn hidden" id="quotaBanner" style="margin-top:12px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div id="quotaBannerText"></div>
+    </div>
+
+    <!-- 20261214 使用者指示（BugSmash #97）：整區移除「我的下一場」，由「我的所有預約」取代（進入教室、取消都在列表內）；20261211 指示：「我的預約」改名「我的所有預約」 -->
+    <!-- 20261214 使用者指示：預約頁先不放「同步到 Google 日曆」按鈕（學習行事曆、設定仍有） -->
+    <div class="section-title" data-en="All my bookings">我的所有預約</div>
+    <div class="card">
+      <div class="mytab-row" id="myTabs"></div>
+      <div id="myList"></div>
+    </div>
+
+    <div class="section-title" data-en="Available sessions">可預約場次</div>
+    <div class="cal-bar"><div class="vseg" id="viewSeg" role="tablist" aria-label="檢視方式"></div><div class="cal-nav" id="calNav"></div></div>
+    <div id="dateStrip"></div>
+    <!-- 20261214 使用者指示（BugSmash #101）：加「方案」「等級」篩選，拿掉排序（依時間／依剩餘名額）；方案只有一個也顯示，預設第一個 -->
+    <div class="tool-bar">
+      <select class="select-sm" id="planSel" aria-label="方案"></select>
+      <select class="select-sm" id="levelSel" aria-label="等級"></select>
+      <input type="search" id="q" data-en-ph="Search teacher or topic" placeholder="搜尋老師或主題" aria-label="搜尋">
+      <label class="small muted" style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="onlyOpen"><span data-en="Open seats only">只看有名額</span></label>
+    </div>
+    <div class="card"><div id="sessList"></div>
+      <div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm hidden" id="moreBtn" data-en="Show more">顯示更多</button></div>
+    </div>
+
+    <div class="sheet-overlay hidden" id="ov" onclick="if(event.target===this)closeSheet()">
+      <div class="sheet" id="sheetBody"></div>
+    </div>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="m01_home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg><span data-i18n="member.nav.home">首頁</span></a>
+    <a href="m02_booking.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v6M9 17h6"/></svg><span data-i18n="member.nav.booking">預約與報名</span></a>
+    <a href="m03_schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="member.nav.schedule">課表</span></a>
+    <a href="m08_self_paced.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span data-i18n="member.nav.learning">我的課程</span></a>
+    <a href="m07_profile.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span data-i18n="member.nav.me">我的</span></a>
+  </nav>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<script>window.TLI_I18N_PAGE_LANGS=['zh-TW','zh-CN','en','ja'];/* BugSmash #35（使用者 2026-11-19 決定）：學生系統語系為繁、簡、英、日；官網維持五語 */</script>
+<script src="../assets/_shared_masters.js"></script>
+<script src="../assets/_i18n_dict.js"></script>
+<script src="../assets/_i18n_dict_member.js"></script>
+<script src="../assets/_i18n_dict_ja.js"></script>
+<script src="../assets/_i18n_dict_de.js"></script>
+<script src="_project_learning.js"></script>
+<script src="../assets/_i18n.js"></script>
+<script>
+var PL = TLI_PL, T = PL.T, U = PL.me();
+/* 1A 專案合作學員只有 Mandarin Lounge，不顯示直營才有的團體與活動報名、活動分頁。
+   20261125 使用者指示：選單改「預約與報名」（同 1B），上方分頁保留，一階段只顯示「Mandarin Lounge」一個分頁 */
+if(U.mode==='project'){ document.querySelectorAll('.nav-segment-link:not(.active)').forEach(function(a){ a.style.display='none'; }); }
+if(U.mode==='project'){ var _st=document.getElementById('subTxt'); _st.textContent='團體場次，每場 30 分鐘、6–10 人，由 TLI 中心教師帶領。每週有預約額度。'; _st.setAttribute('data-en','Group speaking sessions of 30 minutes, 6 to 10 learners each, led by TLI center teachers. A weekly quota applies.'); }
+function $(i){ return document.getElementById(i); }
+function showToast(msg){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt=setTimeout(function(){ t.classList.add('hidden'); },2600); }
+function toggleBell(){ var b=$('bellPanel'); if(b) b.classList.toggle('open'); }
+var SESS = [], state = {date:'all', plan:'', lv:'all', q:'', open:false, shown:12, my:'up', view:'week', wk:PL.week, mo:PL.today.slice(0,7)};
+
+function tzName(){ return U.mode==='project' ? T('亞利桑那時間（UTC-7）','Arizona time (UTC-7)') : T('台北時間','Taipei time'); }
+function endTime(t){ var p=t.split(':'); var m=(+p[0])*60+(+p[1])+30; return PL.pad(Math.floor(m/60)%24)+':'+PL.pad(m%60); }
+function typeName(t){ return T('團體場次','Group session'); }
+/* 客戶回饋（BugSmash #39，2026-11-17）：日期在上、時間在下，時間格式 18:30~19:00 */
+function timeBlock(x){
+  return '<b>'+dateLabel(x.date)+'</b><span>'+x.time+'~'+endTime(x.time)+'</span>';
+}
+function dateLabel(d){ return PL.mdLabel(d)+' '+PL.wd(d); }
+/* 客戶回饋（BugSmash #32）：台北移到後面，寫成「（台北時間）」 */
+function secondTz(x){ return U.mode==='project' ? PL.mdLabel(x.tpDate)+' '+x.tpTime+T('（台北時間）',' (Taipei time)') : ''; }
+
+function refreshData(){ SESS = PL.sessionsFor(U); }
+function lg(){ return PL.lounge(U.rid, U.perWeek); }
+
+function renderQuota(){
+  var L = lg(), pct = L.quota ? Math.round(L.used/L.quota*100) : 0;
+  $('quotaCard').innerHTML =
+    '<div class="q-top"><div><div class="small muted" style="font-weight:700;">'+T('本週剩餘預約次數','Sessions left this week')+'（'+PL.mdLabel(L.week)+'–'+PL.mdLabel(L.weekEnd)+'）</div>'+
+    '<div class="q-big">'+L.remaining+'<small>／ '+L.quota+' '+T('次','sessions')+'</small></div></div>'+
+    '<div class="small muted" style="text-align:right;">'+T('已預約 ','Booked ')+L.used+T(' 次',' sessions')+'<br>'+T('取消預約會退回額度','Cancelling returns the quota')+'</div></div>'+
+    '<div class="progress'+(L.remaining===0?' warn':'')+'"><div style="width:'+pct+'%"></div></div>'+
+    ''; /* 20261214 使用者指示（BugSmash #99、#100）：移除「時間顯示…額度由…專案設定」整行；時區顯示方式待統一規劃（#93、#96） */
+  $('quotaBanner').classList.toggle('hidden', L.remaining>0);
+  $('quotaBannerText').textContent = T('本週額度已用完，本週內無法再預約新場次。取消既有預約可以退回額度，或等下週重新計算。','Your weekly quota is used up, so you cannot book more sessions this week. Cancel an existing booking to get a session back, or wait for next week.');
+}
+
+function myUpcoming(){ return PL.myBookings(U.rid).filter(function(b){ return b.status==='booked' && b.utc>PL.nowUtc; }).sort(function(a,b){ return a.utc-b.utc; }); }
+function enterHref(b){ return 'm16_classroom.html?lesson='+encodeURIComponent(b.id)+'&type=chat&state=before'; }
+function renderNext(){
+  if(!$('nextCard')) return; /* 20261214 BugSmash #97：「我的下一場」已移除 */
+  var n = myUpcoming()[0];
+  if(!n){ $('nextCard').innerHTML = '<div class="empty-box">'+T('目前沒有預約的場次。從下方挑一個時段預約。','No session booked yet. Pick a time below.')+'</div>'; return; }
+  $('nextCard').innerHTML = '<div class="next-box"><div><h4>'+dateLabel(n.date)+' '+n.time+'–'+endTime(n.time)+'</h4><p>'+typeName(n.type)+'・'+PL.toolName(n.tool)+'・'+PL.esc(n.teacher)+(n.topic?'・'+PL.esc(T(n.topic,n.topicEn)):'')+(U.mode==='project'?'<br>'+T('台北 ','Taipei ')+PL.mdLabel(n.tpDate)+' '+n.tpTime:'')+'</p></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary btn-sm" href="'+enterHref(n)+'">'+T('進入教室','Enter classroom')+'</a>'+(PL.cancellable(n)?'<button type="button" class="btn btn-outline btn-sm" onclick="askCancel(\''+n.id+'\')">'+T('取消預約','Cancel')+'</button>':'')+'</div></div>';
+}
+
+/* 客戶回饋（BugSmash #45，使用者 2026-11-19 指示直接處理、放一階段 A）：
+   以週或月為呈現單位，可切換 月／週／列表；週、月有「前一／後一」按鈕。預設「週」（週一到週日，同每週額度的計算週）。
+   週、月：下方列表只列該期間的場次；點某一天只看那天，再點一次取消。列表：列出全部可預約場次。 */
+function monthLabel(ym){ var p = ym.split('-'); return T(p[0]+' 年 '+(+p[1])+' 月', {en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0], ja:p[0]+'年'+(+p[1])+'月'}); }
+function addMonths(ym, n){ var p = ym.split('-'), m = (+p[0])*12 + (+p[1]-1) + n; return Math.floor(m/12)+'-'+PL.pad(m%12+1); }
+function inPeriod(d){
+  if(state.view==='week') return d >= state.wk && d <= PL.addDays(state.wk, 6);
+  if(state.view==='month') return d.slice(0,7) === state.mo;
+  return true;
+}
+function dayCount(d){ return SESS.filter(function(s){ return s.date===d; }).length; }
+/* 20261214 使用者指示：場次數前面多顯示已約場次（有預約才顯示），例：已約 1・2 場 */
+function dayBooked(d){ return SESS.filter(function(s){ return s.date===d && s.mineBooking; }).length; }
+function cntTxt(n, d){ var bk = d ? dayBooked(d) : 0; return n ? (bk ? '<span class="bkd">'+T('已約 '+bk+' 場','Booked '+bk)+'</span> / ' : '')+n+T(' 場',' sess.') : T('無場次','None'); } /* 20261214 使用者指示：「已約 1 場 / 2 場」，已約用綠色（同「已預約」標籤）區別 */
+function setView(v){ state.view=v; state.date='all'; state.shown=12; renderTabs(); renderList(); }
+function movePeriod(n){
+  if(state.view==='week') state.wk = PL.addDays(state.wk, 7*n); else state.mo = addMonths(state.mo, n);
+  state.date='all'; state.shown=12; renderTabs(); renderList();
+}
+function pickDay(d){ if(!dayCount(d)) return; state.date = state.date===d ? 'all' : d; state.shown=12; renderTabs(); renderList(); }
+function renderTabs(){
+  var views = [['month',T('月','Month')],['week',T('週','Week')],['list',T('列表','List')]];
+  $('viewSeg').setAttribute('aria-label', T('檢視方式','View'));
+  $('viewSeg').innerHTML = views.map(function(v){ return '<button type="button" role="tab" aria-selected="'+(state.view===v[0])+'" class="'+(state.view===v[0]?'on':'')+'" onclick="setView(\''+v[0]+'\')">'+v[1]+'</button>'; }).join('');
+  var nav = '', body = '';
+  if(state.view==='week'){
+    var atFirst = state.wk <= PL.week;
+    nav = '<button type="button" onclick="movePeriod(-1)"'+(atFirst?' disabled':'')+'>‹ '+T('前一週','Prev week')+'</button><span class="cal-lbl">'+PL.mdLabel(state.wk)+'–'+PL.mdLabel(PL.addDays(state.wk,6))+'</span><button type="button" onclick="movePeriod(1)">'+T('後一週','Next week')+' ›</button>';
+    body = '<div class="wk-grid">';
+    for(var i=0;i<7;i++){ var d = PL.addDays(state.wk, i), n = dayCount(d);
+      body += '<button type="button" class="dchip'+(state.date===d?' on':'')+(n?'':' none')+'" onclick="pickDay(\''+d+'\')"'+(n?'':' aria-disabled="true"')+'>'+PL.mdLabel(d)+'<small>'+PL.wd(d)+'</small><span class="cnt">'+cntTxt(n,d)+'</span></button>'; }
+    body += '</div>';
+  } else if(state.view==='month'){
+    var atFirstM = state.mo <= PL.today.slice(0,7);
+    nav = '<button type="button" onclick="movePeriod(-1)"'+(atFirstM?' disabled':'')+'>‹ '+T('前一月','Prev month')+'</button><span class="cal-lbl">'+monthLabel(state.mo)+'</span><button type="button" onclick="movePeriod(1)">'+T('後一月','Next month')+' ›</button>';
+    var first = state.mo+'-01', start = PL.weekStart(first), last = PL.addDays(addMonths(state.mo,1)+'-01', -1), end = PL.addDays(PL.weekStart(last), 6);
+    body = '<div class="mo-grid">' + [['一','Mon'],['二','Tue'],['三','Wed'],['四','Thu'],['五','Fri'],['六','Sat'],['日','Sun']].map(function(w){ return '<div class="mo-h">'+T(w[0],w[1])+'</div>'; }).join('');
+    for(var d2 = start; d2 <= end; d2 = PL.addDays(d2,1)){
+      if(d2.slice(0,7)!==state.mo){ body += '<div class="mo-blank"></div>'; continue; }
+      var n2 = dayCount(d2);
+      body += '<button type="button" class="mo-d'+(state.date===d2?' on':'')+(n2?'':' none')+'" onclick="pickDay(\''+d2+'\')"'+(n2?'':' aria-disabled="true"')+'><b>'+(+d2.slice(8))+'</b>'+(n2?'<span class="cnt">'+cntTxt(n2,d2)+'</span>':'')+'</button>';
+    }
+    body += '</div>';
+  }
+  if(state.view!=='list') body += '<div class="sel-note">'+(state.date==='all'
+    ? T('點日期只看當天的場次。','Tap a date to see only that day.')
+    : T('只看 ','Showing ')+PL.mdLabel(state.date)+' '+PL.wd(state.date)+'<a onclick="pickDay(\''+state.date+'\')">'+T('看整'+(state.view==='week'?'週':'月'),'Show whole '+(state.view==='week'?'week':'month'))+'</a>')+'</div>';
+  $('calNav').innerHTML = nav;
+  $('dateStrip').innerHTML = body;
+  /* 20261214 BugSmash #101：方案（預設第一個；沒有方案的身分不顯示）、等級（預設全部） */
+  var plans = PL.loungePlans(U), ps = $('planSel'); if(!state.plan && plans.length) state.plan = plans[0].id;
+  ps.classList.toggle('hidden', !plans.length);
+  ps.setAttribute('aria-label', T('方案','Plan')); ps.innerHTML = plans.map(function(p){ return '<option value="'+p.id+'">'+T('方案：','Plan: ')+PL.esc(p.name)+'</option>'; }).join(''); ps.value = state.plan;
+  var ls = $('levelSel'); ls.setAttribute('aria-label', T('等級','Level'));
+  ls.innerHTML = '<option value="all">'+T('等級：全部','Level: All')+'</option>'+PL.LEVELS.map(function(l){ return '<option value="'+l+'">'+T('等級：','Level: ')+PL.levelName(l)+'</option>'; }).join(''); ls.value = state.lv;
+}
+
+function filtered(){
+  var q = state.q.toLowerCase();
+  var a = SESS.filter(function(s){
+    if(state.date!=='all' && s.date!==state.date) return false;
+    if(!inPeriod(s.date)) return false;
+    if(state.open && s.full) return false;
+    if(!PL.levelMatch(s.level, state.lv)) return false; /* 選某一等級時，「不限」的場次也列出 */
+    /* 方案：專案合作學員只有一個方案，場次全部屬於這個方案，不另外過濾（場次與方案的對應規則待確認） */
+    if(q){ var hay=(s.teacher+' '+(s.topic||'')+' '+(s.topicEn||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true;
+  });
+  return a;
+}
+function actionHtml(s){
+  var L = lg(), remainingForWeek = PL.lounge(U.rid, U.perWeek, PL.weekStart(s.date)).remaining;
+  if(s.mineBooking) return '<span class="badge badge-ok">'+T('已預約','Booked')+'</span><button type="button" class="btn btn-outline btn-sm" onclick="askCancel(\''+s.mineBooking.id+'\')"'+(PL.cancellable(s.mineBooking)?'':' disabled')+'>'+T('取消','Cancel')+'</button>';
+  if(s.full) return '<span class="badge badge-full">'+T('已額滿','Full')+'</span>';
+  if(remainingForWeek<=0) return '<button type="button" class="btn btn-primary btn-sm" disabled>'+T('額度已用完','Quota used up')+'</button>';
+  return '<button type="button" class="btn btn-primary btn-sm" onclick="openBook(\''+s.id+'\')">'+T('預約','Book')+'</button>';
+}
+/* 場次資訊小圖示（BugSmash #41，客戶附圖示意：時鐘＋時長、人像＋老師） */
+var MI = {
+  user:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg>',
+  clock:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><polyline points="10 6 10 10 12.8 11.6"/></svg>',
+  video:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="10.5" height="9" rx="1.5"/><path d="M13 9l4.5-2.5v7L13 11"/></svg>',
+  seat:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7" r="2.6"/><path d="M2.8 16c0-2.7 2.1-4.4 4.7-4.4s4.7 1.7 4.7 4.4"/><circle cx="14" cy="8" r="2"/><path d="M13.6 11.8c2.2 0 3.6 1.5 3.6 4.2"/></svg>',
+  globe:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><line x1="2.5" y1="10" x2="17.5" y2="10"/><path d="M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5z"/></svg>'
+};
+function miItem(k, html, cls){ return '<span'+(cls?' class="'+cls+'"':'')+'>'+MI[k]+html+'</span>'; }
+function sessMeta(s, withSeat){
+  return '<p class="s-meta">'+miItem('user', PL.esc(s.teacher))+miItem('clock', '30 '+T('分鐘','min'))+miItem('video', PL.toolName(s.tool))+
+    (withSeat ? (s.full ? miItem('seat', T('名額已滿','No seats left'), 'full') : miItem('seat', T('剩 ','Seats left: ')+s.left+T(' ／ 上限 ',' / max ')+s.cap+T(' 人',''))) : '')+'</p>';
+}
+function renderList(){
+  var a = filtered(), shown = a.slice(0, state.shown);
+  $('sessList').innerHTML = shown.length ? shown.map(function(s){
+    var title = PL.esc(T(s.topic,s.topicEn));
+    return '<div class="sess"><div class="s-time">'+timeBlock(s)+'</div>'+
+      '<div class="s-body"><h4>'+title+' <span class="badge badge-lv">'+PL.levelName(s.level)+'</span></h4>' /* 20261214：每列都相同的「團體場次」標籤改顯示等級 */+sessMeta(s, true)+(U.mode==='project'?'<p class="s-meta">'+miItem('globe', secondTz(s))+'</p>':'')+'</div>'+
+      '<div class="s-act">'+actionHtml(s)+'</div></div>';
+  }).join('') : '<div class="empty-box">'+(state.view==='list' ? T('沒有符合條件的場次。調整篩選看看。','No sessions match. Try another filter.') : T('這段期間沒有符合條件的場次，換'+(state.view==='week'?'一週':'一個月')+'或調整篩選看看。','No sessions match in this period. Try another '+(state.view==='week'?'week':'month')+' or filter.'))+'</div>';
+  $('moreBtn').classList.toggle('hidden', a.length<=state.shown);
+}
+
+/* 我的預約 */
+function myRecords(){
+  var bs = PL.myBookings(U.rid);
+  var up = bs.filter(function(b){ return b.status==='booked' && b.utc>PL.nowUtc; });
+  var cn = bs.filter(function(b){ return b.status==='cancelled'; });
+  var dn = PL.seedHistory(U.rid);
+  return { up:up.sort(function(a,b){return a.utc-b.utc;}), done:dn, cancel:cn };
+}
+function renderMy(){
+  var R = myRecords();
+  var tabs=[['up',T('即將進行','Upcoming'),R.up.length],['done',T('已完成','Completed'),R.done.length],['cancel',T('已取消','Cancelled'),R.cancel.length]];
+  $('myTabs').innerHTML = tabs.map(function(t){ return '<button type="button" class="mytab-btn'+(state.my===t[0]?' active':'')+'" data-t="'+t[0]+'">'+t[1]+'（'+t[2]+'）</button>'; }).join('');
+  $('myTabs').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ state.my=b.dataset.t; renderMy(); }; });
+  var list = R[state.my];
+  $('myList').innerHTML = list.length ? list.map(function(b){
+    var tzs = b.tpDate ? '' : '';
+    var acts = '';
+    if(state.my==='up'){ acts = '<a class="btn btn-primary btn-sm" href="'+enterHref(b)+'">'+T('進入教室','Enter')+'</a>'+(PL.cancellable(b)?'<button type="button" class="btn btn-outline btn-sm" onclick="askCancel(\''+b.id+'\')">'+T('取消','Cancel')+'</button>':'<span class="small muted">'+T('開始前 2 小時內不可取消','Cannot cancel within 2 hours')+'</span>'); }
+    else if(state.my==='done'){ acts = '<span class="badge badge-ok">'+T('已完成','Completed')+'</span>'; }
+    else { acts = '<span class="badge badge-muted">'+T('已取消','Cancelled')+'</span>'; }
+    /* 客戶回饋（BugSmash #40）：補上時長 */
+    return '<div class="sess"><div class="s-time">'+timeBlock(b)+'</div><div class="s-body"><h4>'+PL.esc(T(b.topic||'日常對話：自我介紹',b.topicEn||'Everyday Talk: Self-introduction'))+' <span class="badge badge-lv">'+PL.levelName(PL.sessLevel(b.sessionId||b.id))+'</span></h4>'+sessMeta(b, false)+'</div><div class="s-act row">'+acts+'</div></div>';
+  }).join('') : '<div class="empty-box">'+T('這裡還沒有紀錄。','Nothing here yet.')+'</div>';
+}
+
+/* 預約確認 */
+var CUR = null;
+function openBook(id){
+  CUR = SESS.filter(function(s){ return s.id===id; })[0]; if(!CUR) return;
+  var s = CUR;
+  var h = '<h3>'+T('確認預約','Confirm booking')+'</h3>'+
+    '<dl class="dl"><dt>'+T('時間','Time')+'</dt><dd>'+dateLabel(s.date)+' '+s.time+'–'+endTime(s.time)+'（30 '+T('分鐘','min')+'）</dd>'+
+    (U.mode==='project'?'<dt>'+T('台北時間','Taipei')+'</dt><dd>'+PL.mdLabel(s.tpDate)+' '+s.tpTime+'</dd>':'')+
+    '<dt>'+T('型態','Type')+'</dt><dd>'+typeName(s.type)+'（6–10 '+T('人','learners')+'）'+'</dd>'+
+    '<dt>'+T('老師','Teacher')+'</dt><dd>'+PL.esc(s.teacher)+'</dd>'+
+    ('<dt>'+T('主題','Topic')+'</dt><dd>'+PL.esc(T(s.topic,s.topicEn))+'</dd><dt>'+T('名額','Seats')+'</dt><dd>'+T('剩 ','Left ')+s.left+T(' ／ 上限 ',' / max ')+s.cap+'</dd>')+'<dt>'+T('視訊工具','Video tool')+'</dt><dd>'+PL.toolName(s.tool)+T('（由場次設定）',' (set by the session)')+'</dd>'+
+    '<dt>'+T('當週額度','Quota that week')+'</dt><dd>'+T('預約後剩 ','After booking: ')+(PL.lounge(U.rid,U.perWeek,PL.weekStart(s.date)).remaining-1)+T(' 次',' left')+'</dd></dl>';
+  h += '<div class="small muted" style="margin:12px 0;">'+T('預約成功後，開始前 2 小時以前都可以取消，額度會退回。','You can cancel up to 2 hours before the start and the quota is returned.')+'</div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn btn-primary" onclick="confirmBook()">'+T('確認預約','Confirm booking')+'</button><button type="button" class="btn btn-outline" onclick="closeSheet()">'+T('先不要','Not now')+'</button></div>';
+  $('sheetBody').innerHTML = h; $('ov').classList.remove('hidden');
+}
+function confirmBook(){
+  var res = PL.book(U, CUR);
+  closeSheet();
+  if(res.ok){ showToast(T('預約完成，當週額度已扣 1 次','Booked. One session deducted from that week’s quota')); }
+  else {
+    var m = {quota:T('本週額度已用完','Your weekly quota is used up'), dup:T('你已預約這個場次','You already booked this session'), full:T('這場名額已滿','This session is full'), clash:T('這個時段你已有其他預約','You already have a booking at this time')};
+    showToast(m[res.code]||T('無法預約','Could not book'));
+  }
+  renderAll();
+}
+function askCancel(id){
+  var b = PL.bookings().filter(function(x){ return x.id===id; })[0]; if(!b) return;
+  $('sheetBody').innerHTML = '<h3>'+T('取消這場預約？','Cancel this booking?')+'</h3><p class="small muted" style="margin:0 0 14px;">'+dateLabel(b.date)+' '+b.time+'・'+typeName(b.type)+'・'+PL.esc(b.teacher)+'<br>'+T('取消後當週額度退回 1 次。','One session is returned to that week’s quota.')+'</p>'+
+    '<div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn btn-primary" onclick="doCancel(\''+id+'\')">'+T('取消預約','Cancel booking')+'</button><button type="button" class="btn btn-outline" onclick="closeSheet()">'+T('保留預約','Keep it')+'</button></div>';
+  $('ov').classList.remove('hidden');
+}
+function doCancel(id){ var ok = PL.cancel(id); closeSheet(); showToast(ok ? T('已取消預約，額度已退回','Cancelled. Quota returned') : T('無法取消','Could not cancel')); renderAll(); }
+function closeSheet(){ $('ov').classList.add('hidden'); }
+
+function renderAll(){ refreshData(); renderQuota(); renderNext(); renderTabs(); renderList(); renderMy(); PL.xl(document); }
+$('q').addEventListener('input', function(){ state.q=this.value.trim(); state.shown=12; renderList(); });
+$('planSel').addEventListener('change', function(){ state.plan=this.value; state.shown=12; renderList(); });
+$('levelSel').addEventListener('change', function(){ state.lv=this.value; state.shown=12; renderList(); });
+$('onlyOpen').addEventListener('change', function(){ state.open=this.checked; state.shown=12; renderList(); });
+$('moreBtn').addEventListener('click', function(){ state.shown+=12; renderList(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+document.addEventListener('click', function(e){ if(!e.target.closest('.bell-btn')&&!e.target.closest('.bell-panel')){ var b=$('bellPanel'); if(b) b.classList.remove('open'); } });
+TLI_I18N.onRefresh(renderAll);
+renderAll();
+TLI_I18N.init();
+PL.xl(document);
+
+</script>
+<script src="../assets/_phase_map.js"></script>
+<script src="../assets/_phase_switch.js"></script>
+<script src="../assets/_idle_logout.js"></script>
+</body>
+</html>
