@@ -152,7 +152,7 @@ function body(d, r, c, O){
   h += sec('07', T('Mandarin Lounge 參與紀錄','Mandarin Lounge participation'), '<div class="kv"><div>'+T('可參加額度','Quota')+'<b>'+lq+T(' 堂（示意）',' sessions (sample)')+'</b></div><div>'+T('實際參加','Attended')+'<b>'+(lu==null?'—':lu+T(' 堂',' sessions'))+'</b></div>'+
     '<div>'+T('未使用','Unused')+'<b>'+(lu==null?'—':(lq-lu)+T(' 堂',' sessions'))+'</b></div><div>'+T('使用率','Usage')+'<b>'+(lu==null?'—':lp+'%')+'</b></div></div>'+
     '<div class="pbar" style="margin-top:10px;"><i style="width:'+lp+'%"></i></div>'+
-    '<p class="note">'+T('Mandarin Lounge 為 30 分鐘線上團體口說練習，參加堂數取自活動參與紀錄（老師勾選出席）；不計入真人授課時數，也不納入完課標準。','Mandarin Lounge is a 30-minute online group speaking session. Counts come from session attendance records; not counted as class hours or toward completion.')+'</p>');
+    '<p class="note">'+T('Mandarin Lounge 為 30 分鐘線上團體口說練習，參加堂數取自活動參與紀錄（老師點名）；不計入真人授課時數，也不納入完課標準。','Mandarin Lounge is a 30-minute online group speaking session. Counts come from session attendance records; not counted as class hours or toward completion.')+'</p>');
   /* 08 */
   h += sec('08', T('教師綜合評語與改善建議','Teacher comments'),
     '<div class="sub-h">'+T('學習優勢','Strengths')+'</div>'+(d.str.length||d.strOther?tags(STR_P, d.str, d.strOther):'<div class="muted small">—</div>')+

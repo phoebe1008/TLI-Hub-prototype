@@ -236,21 +236,42 @@ function sseWrite(act){
   rec.actor = '王大明'; rec.at = now; rec.act = act; rec.sse = JSON.parse(JSON.stringify(SSE));
   if (!p){ SS_PRODUCTS.unshift(rec); SSE.id = rec.id; }
 }
+/* 20261217 使用者指示：沒填的語系前台改顯示英文，所以繁體中文與 English 都必填；排課、預約的編輯頁（a02_products.html edValidate）也用 sseTitleLangErrs 檢查標題 */
+var SSE_REQ_LOCS = [['zh','繁體中文','Traditional Chinese'],['en','English','English']];
+function sseNeedTitle(errs, t, pre, zhLbl, enLbl, jump){
+  SSE_REQ_LOCS.forEach(function(l){ if (!((t && t[l[0]]) || '').trim()) errs.push({msg:pre+T('：'+zhLbl+'（'+l[1]+'）未填', ': '+enLbl+' ('+l[2]+') is empty'), jump:jump}); });
+}
+function sseTitleLangErrs(chs){
+  var errs = [];
+  (chs || []).forEach(function(c, ci){
+    var cn = T('第 '+(ci+1)+' 單元','Chapter '+(ci+1));
+    sseNeedTitle(errs, c.title, cn, '標題', 'title', 'ch_'+c.id);
+    (c.items || []).forEach(function(x, xi){ sseNeedTitle(errs, x.title, cn+' '+T('項目 ','item ')+(xi+1), '標題', 'title', 'it_'+x.id); });
+    (c.sections || []).forEach(function(s, si){
+      var sn = cn+' '+(ci+1)+'-'+(si+1);
+      sseNeedTitle(errs, s.title, sn, '節標題', 'section title', 'sec_'+s.id);
+      (s.items || []).forEach(function(x, xi){ sseNeedTitle(errs, x.title, sn+' '+T('項目 ','item ')+(xi+1), '標題', 'title', 'it_'+x.id); });
+    });
+  });
+  return errs;
+}
 function sseValidate(){
   var errs = [];
   if (!SSE.subId) errs.push({msg:T('子分類未選','Sub-category is not selected'), jump:'sse_subId'});
-  if (!SSE.name.en.trim()) errs.push({msg:T('產品名稱（English）未填','Product name (English) is empty'), jump:'sse_name'});
+  /* 20261217 使用者指示：沒填的語系前台改顯示英文，所以繁體中文與 English 都必填（產品名稱與單元、節、項目標題） */
+  if (!(SSE.name.zh || '').trim()) errs.push({msg:T('產品名稱（繁體中文）未填','Product name (Traditional Chinese) is empty'), jump:'sse_name'});
+  if (!(SSE.name.en || '').trim()) errs.push({msg:T('產品名稱（English）未填','Product name (English) is empty'), jump:'sse_name'});
   if (!SSE.chapters.length) errs.push({msg:T('至少需要一個單元','At least one chapter is required'), jump:'sse_structure'});
   SSE.chapters.forEach(function(c, ci){
     var cn = T('第 '+(ci+1)+' 單元','Chapter '+(ci+1));
-    if (!c.title.en.trim()) errs.push({msg:cn+T('：標題（English）未填',': title (English) is empty'), jump:'ch_'+c.id});
+    sseNeedTitle(errs, c.title, cn, '標題', 'title', 'ch_'+c.id);
     if (!sseChItems(c).length) errs.push({msg:cn+T('：至少需要一個項目（可直接加在單元下或節內）',': needs at least one item (directly in the lesson or in a section)'), jump:'ch_'+c.id});
-    c.items.forEach(function(x, xi){ if (!x.title.en.trim()) errs.push({msg:cn+' '+T('項目 ','item ')+(xi+1)+T('：標題（English）未填',': title (English) is empty'), jump:'it_'+x.id}); });
+    c.items.forEach(function(x, xi){ sseNeedTitle(errs, x.title, cn+' '+T('項目 ','item ')+(xi+1), '標題', 'title', 'it_'+x.id); });
     c.sections.forEach(function(s, si){
       var sn = cn+' '+(ci+1)+'-'+(si+1);
-      if (!s.title.en.trim()) errs.push({msg:sn+T('：節標題（English）未填',': section title (English) is empty'), jump:'sec_'+s.id});
+      sseNeedTitle(errs, s.title, sn, '節標題', 'section title', 'sec_'+s.id);
       if (!s.items.length) errs.push({msg:sn+T('：至少需要一個項目',': needs at least one item'), jump:'sec_'+s.id});
-      s.items.forEach(function(x, xi){ if (!x.title.en.trim()) errs.push({msg:sn+' '+T('項目 ','item ')+(xi+1)+T('：標題（English）未填',': title (English) is empty'), jump:'it_'+x.id}); });
+      s.items.forEach(function(x, xi){ sseNeedTitle(errs, x.title, sn+' '+T('項目 ','item ')+(xi+1), '標題', 'title', 'it_'+x.id); });
     });
   });
   return errs;

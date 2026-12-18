@@ -245,6 +245,8 @@ var S = sessById(PL.qs('sid') || '') || sessionsOf('pcl3').filter(function(x){ r
 var K = kindOf(S);
 var RET = PL.qs('ret') || ('class=all&view=week&d=' + S.date);
 $('backBtn').href = 't15_teaching_calendar.html?' + RET;
+/* 20261217：從我的班級「課程大綱」進來的，返回鍵回我的班級該班的課程大綱 */
+if(PL.qs('from')==='t08'){ $('backBtn').href = 't08_my_classes.html?class=' + encodeURIComponent(S.cid) + '&tab=outline'; var _bs = $('backBtn').querySelector('span'); _bs.textContent = T('回我的班級','Back to my classes'); _bs.setAttribute('data-en','Back to my classes'); }
 
 /* ---------- 時間與狀態（同 m16：開課前 15 分鐘開放進入；上課結束後為已結束） ---------- */
 function startUtc(s){ var p = s.date.split('-'), h = s.start.split(':'); return Date.UTC(+p[0], +p[1]-1, +p[2], +h[0]-TZ_LOCAL, +h[1]); }
@@ -296,6 +298,7 @@ function render(){
   if(location.hash==='#prep' && !window._prepGone){ window._prepGone = true; var _pb = document.querySelector('.cr-prep-blk'); setTimeout(function(){ if(_pb) _pb.scrollIntoView({block:'start'}); }, 0); /* 20261203：課前準備併入本堂內容 */ }
   PL.classUnitMatMount($('unitBox')); /* 20261203 */
   if(K==='class') PL.materialsMount($('lesBox'), null, PL.classLessonItems(S), { bare:true, note:'', fullscreen:true }); /* 20261216 上課教材 */
+  if(K==='class') PL.classVidTeacherMount(document.body); /* 20261217 補充教材播放／查看 */
   if(K!=='lng') PL.materialsMount($('matBox'), MAT_CID, [], { note:T('整門課共用的上課教材；電子書線上閱讀，其他素材線上播放或查看，不提供下載。','Course-wide class materials. E-books are read online; other materials are played or viewed online. Downloads are not available.') /* 20261216 使用者指示：素材預設不可下載，學員端不再有「下載」按鈕——影片、音檔「播放」，圖片、文件「查看」（線上開啟） */, fullscreen:true });
   bind();
   /* 大綱清單捲到本堂，上方保留前兩堂 */
@@ -304,7 +307,7 @@ function render(){
 }
 
 /* 上課狀態（20261203 使用者指示，同學員端 m16：併入課程資訊卡、簡化；線上可進入時出現開啟教室按鈕；實體課不顯示）
-   左：狀態＋一行說明；右：開啟教室／前往點名（勾選出席）按鈕 */
+   左：狀態＋一行說明；右：開啟教室／前往點名按鈕 */
 var ICO_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 function stL(t, sub){ return '<div><div class="st-t">'+t+'</div>'+(sub ? '<div class="st-s">'+sub+'</div>' : '')+'</div>'; }
 function statusHtml(){
@@ -392,11 +395,12 @@ function planHtml(){
   var unit = K==='lng' ? T('本場','This session') : T('本堂','This session'), body;
   if(K==='class'){
     /* 20261216 使用者指示（同學員端 m16 方案 A）：依時間分三段——課前準備 → 上課教材 → 測驗，每個素材只列一次；主題列單元名稱＋節名稱。原寫法見 .bak_20261216 */
-    var secs = PL.classSecNames(S.n), tq = quizHtml()+testHtml();
+    var secs = PL.classSecNames(S.n), tq = quizHtml()+testHtml(), vt = PL.classVidTeacherHtml(S.n); /* 20261217 使用者指示：本堂內容加「補充教材」（影音學習對應節的全部教材，可播放／查看） */
     return '<div class="sec-t">'+unit+T('內容','')+'</div><div class="card c-'+S.cid+'">'+planMeta()+'<div class="plan-goal plan-topic"><b>'+T('主題：','Topic: ')+'</b><div>'+esc(planTxt(S))+(secs.length ? '・'+esc(secs.join('、')) : '')+'</div></div>'+
       '<div class="blk cr-prep-blk"><h4>'+T('課前準備','Before class')+'</h4><div id="prepBox"></div></div>'+
       (PL.classLessonItems(S).length ? '<div class="blk cr-les-blk"><h4>'+T('上課教材','Class materials')+'</h4><div id="lesBox"></div></div>' : '')+
-      (tq ? '<div class="blk cr-tq-blk"><h4>'+T('測驗','Tests')+'</h4>'+tq+'</div>' : '')+'</div>';
+      (tq ? '<div class="blk cr-tq-blk"><h4>'+T('測驗','Tests')+'</h4>'+tq+'</div>' : '')+
+      (vt ? '<div class="blk cr-vid-blk"><h4>'+T('補充教材','Extra materials')+'</h4>'+vt+'</div>' : '')+'</div>';
   } else {
     body = '<p class="prep-ttl">'+esc(planTxt(S))+'</p><ul class="reminder-list">'+planPts().map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
   }
@@ -470,7 +474,7 @@ function materialHtml(){
 
 /* ================= 點名、隨堂記錄、老師請假（20261215 使用者指示） =================
    教學行事曆點一堂直接進教室（同學員端學習行事曆）；點名、隨堂記錄從行事曆彈窗搬到教室頁，各一顆按鈕、各開自己的彈窗；一階段 B 的老師請假／取消請假也搬到這裡（使用者選擇）。
-   資料與規則沿用行事曆原彈窗（_teaching_cal.js，localStorage tli_t15_cal_v1）：上課當天起開放點名與填寫、學生已登記請假先標示、Mandarin Lounge 只勾出席不填隨堂記錄。 */
+   資料與規則沿用行事曆原彈窗（_teaching_cal.js，localStorage tli_t15_cal_v1）：上課當天起開放點名與填寫、學生已登記請假先標示、Mandarin Lounge 只點名不填隨堂記錄。 */
 var ICO_ROLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>';
 var ICO_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
 function rollBadge(){
@@ -487,7 +491,7 @@ function offHtml(){
 function actHtml(){
   var b = [], leaveOn = TLI_PHASE.atLeast('1B'), mk = S.off ? sessById(S.id+'m') : null;
   if(!S.off){
-    b.push('<button type="button" class="btn '+(canRoll(S) && !att(S) ? 'btn-primary' : 'btn-outline')+' btn-sm" id="btnRollM">'+ICO_ROLL+(K==='lng' ? T('勾選出席','Attendance') : T('點名','Roll call'))+'</button>');
+    b.push('<button type="button" class="btn '+(canRoll(S) && !att(S) ? 'btn-primary' : 'btn-outline')+' btn-sm" id="btnRollM">'+ICO_ROLL+T('點名','Roll call')+'</button>'); /* 20261217 使用者指示：Mandarin Lounge 的「勾選出席」全部改稱「點名」（同學期班） */ 
     if(K!=='lng') b.push('<button type="button" class="btn btn-outline btn-sm" id="btnNoteM">'+ICO_NOTE+T('隨堂記錄','Class notes')+'</button>');
   }
   /* 一階段 B 才有老師請假（同原行事曆彈窗）；一對一走「請假／申請代課」 */
@@ -519,7 +523,7 @@ function rollHtml(){
   var opts = K==='lng' ? [['P',T('出席','Present')],['A',T('缺席','Absent')]] : [['P',T('出席','Present')],['L',T('請假','Leave')],['A',T('缺席','Absent')]];
   var cnt = K==='lng' ? T('報名學生（化名）'+rows.length+' 人','Signed-up learners (alias): '+rows.length) : (K==='one' ? T('學員 1 人','Learner: 1') : T('學生 '+rows.length+' 人','Students: '+rows.length));
   var col3 = K==='lng' ? '' : '<th class="num">'+(K==='one' ? T('出席率','Attendance') : T('本班出席率','Attendance'))+'</th>';
-  return mHead(K==='lng' ? T('勾選出席','Attendance') : T('點名','Roll call'))+'<div class="m-bd">'+
+  /* 20261217 使用者指示：Mandarin Lounge 的「勾選出席」全部改稱「點名」（同學期班） */ return mHead(T('點名','Roll call'))+'<div class="m-bd">'+
     (!rollable ? '<div class="hint" style="margin-bottom:10px;">'+(K==='class' ? T('上課當天起開放點名；已登記請假的學生會先標示。','Roll call opens on the class day; students who reported leave are marked.') : T('上課當天起開放點名。','Roll call opens on the class day.'))+'</div>' : '')+
     '<div class="m-sec" style="margin-top:0;"><h5><span>'+cnt+'</span>'+(rollable && rows.length>1 ? '<button type="button" class="btn btn-outline btn-sm" id="mAllP">'+T('其餘全部出席','Mark rest present')+'</button>' : '')+'</h5>'+
     '<div class="tbl-wrap"><table class="tbl'+(K==='lng'?' two':'')+'"><thead><tr><th>'+(K==='class' ? T('學生','Student') : T('學員','Learner'))+'</th><th>'+T('點名','Roll call')+'</th>'+col3+'</tr></thead><tbody>'+
@@ -527,9 +531,9 @@ function rollHtml(){
       return '<tr><td><b>'+esc(r.name)+'</b>'+(pre.indexOf(r.id)>=0 ? ' <span class="badge badge-warn">'+T('已請假','On leave')+'</span>' : '')+'</td><td><div class="rc" role="group" aria-label="'+esc(r.name)+'">'+
         opts.map(function(o){ return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" data-r="'+r.id+'" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'"'+(rollable?'':' disabled')+'>'+o[1]+'</button>'; }).join('')+
         '</div></td>'+(K==='lng' ? '' : '<td class="num">'+pct(rateOf[r.id])+'</td>')+'</tr>'; }).join('')+'</tbody></table></div></div>'+
-    (K==='lng' ? '<p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄。','Mandarin Lounge only records attendance; no class notes.')+'</p>' : '')+
+    (K==='lng' ? '<p class="note">'+T('Mandarin Lounge 只點名，不填課後紀錄。','Mandarin Lounge only takes roll call; no class notes.')+'</p>' : '')+
     (M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>'+
-    mFt(rollable ? T('取消','Cancel') : T('關閉','Close'), rollable ? (K==='lng' ? T('儲存出席','Save attendance') : T('儲存點名','Save roll call')) : '');
+    mFt(rollable ? T('取消','Cancel') : T('關閉','Close'), rollable ? T('儲存點名','Save roll call') : '');
 }
 function noteHtml(){
   var canLog = !S.off && S.date <= TODAY, v = M.draft!=null ? M.draft : logTxt(logOf(S), 'note', S);
@@ -588,7 +592,7 @@ function drawM(){
     if($('mSave')) $('mSave').onclick = function(){
       var miss = rosterOf(S).filter(function(r){ return !M.att[r.id]; });
       if(miss.length){ M.err = T('還有 '+miss.length+' 位未點名：','Not marked yet: ')+miss.map(function(r){ return esc(r.name); }).join('、'); drawM(); return; }
-      DB.att[S.id] = JSON.parse(JSON.stringify(M.att)); save(); closeM(); TC.toast(K==='lng' ? T('出席已儲存','Attendance saved') : T('點名已儲存','Roll call saved')); render();
+      DB.att[S.id] = JSON.parse(JSON.stringify(M.att)); save(); closeM(); TC.toast(T('點名已儲存','Roll call saved')); render();
     };
   } else if(mode==='note'){
     $('mNote').oninput = function(){ M.draft = this.value; };

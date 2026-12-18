@@ -226,6 +226,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       </div>
       <div class="page-tabs hidden" id="csTabs" role="tablist"></div>
       <div id="csPane" class="hidden"></div>
+      <div id="otlPane" class="hidden"></div><!-- 20261217 使用者指示：課程大綱分頁 -->
       <div id="stuPane">
       <div class="sum-row" id="sumRow"></div>
       <div class="tool-bar">
@@ -272,6 +273,9 @@ var st = {f:'all', cid:PL.qs('class'), q:'', filt:'all', sort:'name', tab:PL.qs(
 /* 20261209 一階段 B 才有班級空間分頁；一階段 A 的班級老師維持原本只看學生名單 */
 var CS_ON = (typeof TLI_PHASE !== 'undefined') && TLI_PHASE.atLeast('1B') && !!window.TLI_CS && !!window.CSUI;
 var CS_TABS = [['overview','概況','Overview'],['prep','備課','Prep'],['hw','功課','Homework'],['exam','考試','Exams'],['students','學生','Students']];
+/* 20261217 使用者指示：班級加「課程總覽」分頁（原稱課程大綱），1A 也有（學生 → 課程大綱）；1B 接在「學生」後面 */
+var OUT_TAB = ['outline','課程總覽','Course overview']; /* 20261217 使用者指示：分頁名稱「課程大綱」改「課程總覽」（分頁內標題為課程名稱） */
+function tabList(){ return CS_ON ? CS_TABS.concat([OUT_TAB]) : [['students','學生','Students'], OUT_TAB]; }
 function clsRows(c){ return TC.rows([c.id]); }
 function avg(a,f){ return a.length ? a.reduce(function(s,x){ return s+f(x); },0)/a.length : 0; }
 
@@ -344,18 +348,19 @@ function renderList(){
    原 20261124 使用者指示：卡片的「匯出班級報告」改為直接下載班級學習報告（開學習報告頁並帶 print=1 叫出 PDF） */
 /* 20261215：待處理連結帶篩選（filt）或分頁（tab）進入班級 */
 function openClass(cid, filt, tab){ st.cid=cid; st.q=''; st.filt=filt||'all'; st.sort='name'; st.tab = tab || (filt ? 'students' : (CS_ON ? 'overview' : 'students')); $('q').value=''; syncUrl(); renderClass(); }
-function syncUrl(){ history.replaceState(null,'','?class='+st.cid+(CS_ON?'&tab='+(st.tab||'overview'):'')+(PL.qs('rid')?'&rid='+PL.qs('rid'):'')); }
+function syncUrl(){ history.replaceState(null,'','?class='+st.cid+'&tab='+(st.tab||(CS_ON?'overview':'students'))+(PL.qs('rid')?'&rid='+PL.qs('rid'):'')); }
 function setCsTab(t){ st.tab=t; syncUrl(); renderClass(); }
 function renderTabs(c){
   var tabsEl = $('csTabs'), pane = $('csPane'), stu = $('stuPane');
-  if(!CS_ON){ tabsEl.classList.add('hidden'); pane.classList.add('hidden'); stu.classList.remove('hidden'); return; }
-  if(!st.tab || !CS_TABS.some(function(x){ return x[0]===st.tab; })) st.tab = 'overview';
-  var pg = TLI_CS.pendingGrade(c.id);
-  tabsEl.innerHTML = CS_TABS.map(function(x){ return '<button type="button" class="page-tab'+(st.tab===x[0]?' active':'')+'" role="tab" onclick="setCsTab(\''+x[0]+'\')">'+T(x[1],x[2])+(x[0]==='hw'&&pg?' <span class="badge badge-warn">'+pg+'</span>':'')+'</button>'; }).join('');
+  var otl = $('otlPane'), tabs = tabList(); /* 20261217 課程大綱分頁 */
+  if(!st.tab || !tabs.some(function(x){ return x[0]===st.tab; })) st.tab = CS_ON ? 'overview' : 'students';
+  var pg = CS_ON ? TLI_CS.pendingGrade(c.id) : 0;
+  tabsEl.innerHTML = tabs.map(function(x){ return '<button type="button" class="page-tab'+(st.tab===x[0]?' active':'')+'" role="tab" onclick="setCsTab(\''+x[0]+'\')">'+T(x[1],x[2])+(x[0]==='hw'&&pg?' <span class="badge badge-warn">'+pg+'</span>':'')+'</button>'; }).join('');
   tabsEl.classList.remove('hidden');
-  $('clsMeta').innerHTML = PL.esc(PL.partner().name+'・'+c.from+' ～ '+c.to)+' '+TLI_CS.tbc('H2')+' '+TLI_CS.tbc('H13');
-  stu.classList.toggle('hidden', st.tab!=='students'); pane.classList.toggle('hidden', st.tab==='students');
-  if(st.tab!=='students') CSUI.render(st.tab, c.id, pane, function(){ renderClass(); });
+  if(CS_ON) $('clsMeta').innerHTML = PL.esc(PL.partner().name+'・'+c.from+' ～ '+c.to)+' '+TLI_CS.tbc('H2')+' '+TLI_CS.tbc('H13');
+  stu.classList.toggle('hidden', st.tab!=='students'); otl.classList.toggle('hidden', st.tab!=='outline'); pane.classList.toggle('hidden', !CS_ON || st.tab==='students' || st.tab==='outline');
+  if(st.tab==='outline') PL.teacherOutlineMount(otl, c.id);
+  else if(CS_ON && st.tab!=='students') CSUI.render(st.tab, c.id, pane, function(){ renderClass(); });
 }
 function renderClass(){
   var c = PL.classById(st.cid);
@@ -383,7 +388,7 @@ function renderClass(){
 $('backLink').onclick = function(e){ e.preventDefault(); st.cid=null; history.replaceState(null,'','?'+(PL.qs('rid')?'rid='+PL.qs('rid'):'')); renderClass(); };
 $('q').addEventListener('input', function(){ st.q=this.value.trim(); renderClass(); });
 $('stuSearch').addEventListener('input', function(){ st.sq=this.value.trim(); renderList(); });
-$('clsSel').addEventListener('change', function(){ openClass(this.value, null, CS_ON ? st.tab : null); });
+$('clsSel').addEventListener('change', function(){ openClass(this.value, null, st.tab); }); /* 20261217：1A 也有分頁，換班保留分頁 */
 $('fSel').addEventListener('change', function(){ st.filt=this.value; renderClass(); });
 $('sSel').addEventListener('change', function(){ st.sort=this.value; renderClass(); });
 if($('btnCsv')) $('btnCsv').onclick = function(){ TC.exportRows(clsRows(PL.classById(st.cid)), 'class_'+PL.classById(st.cid).name.replace(/\s+/g,'_')); };

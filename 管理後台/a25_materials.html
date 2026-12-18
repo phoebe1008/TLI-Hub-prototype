@@ -931,7 +931,7 @@ function renderBasic(){
     '<div class="loctabs">' + TITLE_LOCS.map(function(l){
       return '<button class="' + (curLoc === l.id ? 'on' : '') + '" onclick="setLoc(\'' + l.id + '\')">' + l.label + (l.star ? ' <span title="' + T('回退語系','Fallback locale') + '" style="color:var(--navy);font-size:12px">★</span>' : '') + '</button>';
     }).join('') + '</div>' +
-    '<div class="formrow"><label>' + T('標題','Title') + '</label>' + (zh ? '<span class="req">*</span>' : '') +
+    '<div class="formrow"><label>' + T('標題','Title') + '</label>' + ((zh || curLoc === 'en') ? '<span class="req">*</span>' : '') +   /* 20261217：繁中、English 都必填 */
     '<input type="text" id="bk_title" value="' + escAttr(draft[locKey()] || '') + '" oninput="onTitleInput(this.value)">' +
     (zh ? '' : '<div class="refbox"><div class="rl">' + T('對照語系：繁體中文（唯讀）','Reference locale: Traditional Chinese (read-only)') + '</div><div class="rt' + (draft.titleZh ? '' : ' empty') + '">' + (draft.titleZh ? escHtml(draft.titleZh) : T('（尚未填寫）','(not filled in)')) + '</div></div>') + '</div>' +
     /* 簡稱（BugSmash #14）：教材全名較長，後台列表與日常溝通用；20261119 使用者指示（BugSmash #24）改為依語系分開填 */
@@ -1334,6 +1334,10 @@ function saveBook(){
   if (!draft.titleZh){ curLoc = 'zh'; renderBasic(); toast(T('請填寫繁體中文標題','Please fill in the Traditional Chinese title')); return; }
   var emptyTitle = (draft.audios || []).some(function(a){ return !(a.titleZh || '').trim(); });
   if (emptyTitle){ curLoc = 'zh'; renderBasic(); renderAudio(); toast(T('有音檔沒有繁體中文標題','Some audio items have no Traditional Chinese title')); return; }
+  /* 20261217 使用者指示：沒填的語系前台改顯示英文，所以繁體中文與 English 都必填（教材標題與附屬音檔標題） */
+  if (!draft.titleEn){ curLoc = 'en'; renderBasic(); toast(T('請填寫 English 標題','Please fill in the English title')); return; }
+  var emptyTitleEn = (draft.audios || []).some(function(a){ return !(a.titleEn || '').trim(); });
+  if (emptyTitleEn){ curLoc = 'en'; renderBasic(); renderAudio(); toast(T('有音檔沒有 English 標題','Some audio items have no English title')); return; }
   var orig = isNew ? null : BOOKS.find(function(x){ return x.id === draft.id; });
   var doSave = function(){
     if (orig){ Object.keys(orig).forEach(function(k){ delete orig[k]; }); Object.assign(orig, JSON.parse(JSON.stringify(draft))); }

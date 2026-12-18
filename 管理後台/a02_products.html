@@ -1204,7 +1204,7 @@ function editGroupItem(id){
   if (!it){
     /* 既有產品：載入同一個表單。名稱、子分類、狀態帶入；表單其餘欄位原本沒有資料，維持預設值。既有內容視為「已發佈內容」 */
     var lp = TLI_MASTERS.products.find(function(x){return x.id===id;}); if (!lp) return;
-    it = edBlank(curGroup); it.legacyId = lp.id; it.code = lp.code; it.name.zh = lp.name; it.subId = lp.categoryId; it.status = legacyStatus3(lp.status);
+    it = edBlank(curGroup); it.legacyId = lp.id; it.code = lp.code; it.name.zh = lp.name; it.name.en = lp.nameEn || '';   /* 20261217：英文名稱一起帶入（繁中、English 都必填） */ it.subId = lp.categoryId; it.status = legacyStatus3(lp.status);
     it.cap = ''; it.qty = 1; it.tags = (lp.contentTags || []).slice();
     /* 20261214 預約分類調整：班型、上課方式、Lounge 每場時長與人數範圍帶入編輯頁 */
     if (lp.categoryId !== 'c_chat') it.classType = lp.classType || '';
@@ -1263,6 +1263,8 @@ function edSaveDraft(silent){
 function edValidate(){
   var errs = [], isEvt = ED.group === 'g_event';
   if (!ED.name.zh.trim()) errs.push({msg:T(isEvt?'活動名稱（繁體中文）未填':'產品名稱（繁體中文）未填', isEvt?'Event name (Traditional Chinese) is empty':'Product name (Traditional Chinese) is empty'), jump:'ed_name'});
+  /* 20261217 使用者指示：沒填的語系前台改顯示英文，所以繁體中文與 English 都必填（名稱與單元、節、項目標題） */
+  if (!(ED.name.en || '').trim()) errs.push({msg:T(isEvt?'活動名稱（English）未填':'產品名稱（English）未填', isEvt?'Event name (English) is empty':'Product name (English) is empty'), jump:'ed_name'});
   if (!isEvt && !ED.subId) errs.push({msg:T('子分類未選','Sub-category is not selected'), jump:'ed_subId'});
   if (!isEvt && ED.subId){
     if (apHas(ED.subId,'classType') && (AP_CT_OPTS[ED.subId]||[]).indexOf(ED.classType) < 0) errs.push({msg:T('班型未選','Class type is not selected'), jump:'ed_classType'});
@@ -1275,6 +1277,7 @@ function edValidate(){
     }
   }
   if (!ED.tags.length) errs.push({msg:T('內容標籤為必填，請至少選一個','Content tags are required; pick at least one'), jump:'ed_tagsel'});
+  if (!isEvt && typeof sseTitleLangErrs === 'function') errs = errs.concat(sseTitleLangErrs(ED.chapters));
   return errs;
 }
 function edJump(id){ closeModalId('ssModal'); var el = document.getElementById(id); if (el){ el.scrollIntoView({block:'center'}); if (el.focus) el.focus(); } }
@@ -1898,7 +1901,7 @@ function pgLocaleTabsHtml(){
     return '<button type="button" class="'+(PGE.locale===t[0]?'on':'')+'" onclick="pgSwitchLocale(\''+t[0]+'\')">'+t[2]+(t[4] ? ' <span title="'+T('回退語系','Fallback locale')+'" style="color:var(--navy);font-size:12px">★</span>' : '')+'</button>';
   }).join('');
   return '<div class="loctabs" style="margin:6px 0 0">' + tabs + '</div><div class="small" style="color:var(--g500);margin:8px 0 4px">'+
-    '<span>★ '+T('回退語系：其他語系沒填的內容，前台改顯示英文；要在官網顯示的語系都要填','Fallback: content missing in another language is shown in English; fill every language shown on the website')+'</span></div>';
+    '<span>★ '+T('回退語系：其他語系沒填的內容，前台改顯示英文；所以繁體中文與英文都必填','Fallback: content missing in another language is shown in English, so Traditional Chinese and English are both required')+'</span></div>';
 }
 function openProgramModal(id){
   editingProgramId = id;
@@ -1915,7 +1918,7 @@ function renderProgramModal(){
     return '<tr><td>'+escHtml(c.code||'—')+'</td><td><b>'+escHtml(c.name)+'</b></td><td>'+escHtml(c.grp||'—')+'</td><td style="text-align:right"><button class="btn ghost sm" onclick="pgRemoveCourse('+'\''+escAttr(id)+'\''+')">'+T('移除','Remove')+'</button></td></tr>';
   }).join('');
   var courseBoxes = selRows ? '<table class="tbl" style="width:100%"><tr><th>'+T('課程代碼','Code')+'</th><th>'+T('課程名稱','Course')+'</th><th>'+T('類別','Type')+'</th><th></th></tr>'+selRows+'</table>' : '<div class="small" style="padding:8px 0">'+T('尚未選擇課程','No courses selected')+'</div>';
-  var fb = l === 'zh' ? '' : '<div class="hint">'+T('這個語系沒填時，前台改顯示英文。','If left empty, the website shows the English text.')+'</div>';
+  var fb = (l === 'zh' || l === 'en') ? '' : '<div class="hint">'+T('這個語系沒填時，前台改顯示英文。','If left empty, the website shows the English text.')+'</div>';
   document.getElementById('programModalBody').innerHTML =
     '<h3>'+(p ? T('編輯產品','Edit Product') : T('新增產品','Add Product'))+'</h3>' +
     '<div class="hint" style="margin-bottom:6px"><span class="req">*</span> '+T('為必填','Required')+'</div>' +
@@ -1927,7 +1930,7 @@ function renderProgramModal(){
     '<div class="formrow"><label>'+T('定價','List price')+'</label><div style="display:flex;gap:8px;align-items:center;max-width:260px"><input type="number" min="0" step="1" id="pg_price" value="'+escAttr(String(d.price == null ? '' : d.price))+'" placeholder="'+T('例：30000','e.g. 30000')+'" style="flex:1"><span>NTD</span></div></div>' +
     '<div class="sec">'+T('名稱與對外介紹（五個語系）','Name & outward-facing content (five languages)')+'</div>' +
     pgLocaleTabsHtml() +
-    '<div class="formrow" style="margin-top:10px"><label>'+T('產品名稱','Product name')+'（'+loc[2]+'）</label>'+(l==='zh'?req:'')+'<input type="text" id="pg_name" value="'+escAttr(d.names[l]||'')+'" placeholder="'+(l==='zh'?T('例：職場與生活華語（一）','e.g. Mandarin for Work & Life I'):'')+'">'+fb+'</div>' +
+    '<div class="formrow" style="margin-top:10px"><label>'+T('產品名稱','Product name')+'（'+loc[2]+'）</label>'+((l==='zh'||l==='en')?req:'')+'<input type="text" id="pg_name" value="'+escAttr(d.names[l]||'')+'" placeholder="'+(l==='zh'?T('例：職場與生活華語（一）','e.g. Mandarin for Work & Life I'):'')+'">'+fb+'</div>' +
     '<div class="formrow"><label for="chg_pgIntro">'+T('產品介紹','Introduction')+'（'+loc[2]+'）</label>'+sseRteHtml('pgIntro', d.intro[l]||'', T('給學員與官網看的產品介紹（選填）','Introduction shown to learners and on the website (optional)'), T('產品介紹格式工具列','Introduction formatting'))+'</div>' +
     '<div class="formrow"><label for="chg_pgGoal">'+T('學習目標', {en:'Learning outcomes', ja:'学習目標', de:'Lernziele'})+'（'+loc[2]+'）</label>'+sseRteHtml('pgGoal', d.goal[l]||'', T('學員完成本產品後能做到什麼（選填）','What learners can do after this product (optional)'), T('學習目標格式工具列','Learning outcomes formatting'))+'</div>' +
     '<div class="formrow"><label for="chg_pgFeat">'+T('學習特色', {en:'Learning approach', ja:'学習の特色', de:'Lernansatz'})+'（'+loc[2]+'）</label>'+sseRteHtml('pgFeat', d.feat[l]||'', T('本產品的學習特色（選填）','Learning approach of this product (optional)'), T('學習特色格式工具列','Learning approach formatting'))+'</div>' +
@@ -1975,6 +1978,8 @@ function saveProgram(){
   pgCollect();
   var d = PGE;
   if (!d.names.zh){ showToast(T('請填寫所有必填欄位（標 * 者）：繁體中文的產品名稱','Please fill in all required fields (marked with *): the Traditional Chinese product name')); if (d.locale !== 'zh'){ pgSwitchLocale('zh'); } return; }
+  /* 20261217 使用者指示：沒填的語系前台改顯示英文，所以繁體中文與 English 都必填 */
+  if (!d.names.en){ showToast(T('請填寫所有必填欄位（標 * 者）：English 的產品名稱','Please fill in all required fields (marked with *): the English product name')); if (d.locale !== 'en'){ pgSwitchLocale('en'); } return; }
   if (d.status === '已發佈' && !d.courseIds.length){ showToast(T('已發佈的產品至少要引入一門課程','A published product must include at least one course')); return; }
   var p = editingProgramId ? pgFind(editingProgramId) : null;
   var fields = { name:d.names.zh, names:d.names, status:d.status, courseIds:d.courseIds, price:(d.price === '' || d.price == null) ? null : Number(d.price), intro:d.intro, goal:d.goal, feat:d.feat, updatedAt:new Date().toISOString() };

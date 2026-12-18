@@ -511,7 +511,7 @@ function renderStats(){
     $('stats').innerHTML = stBack()+'<div class="sec-h c-lng"><h4><span class="dot"></span>'+T('Mandarin Lounge 已帶場次','Mandarin Lounge sessions led')+'</h4><span class="small muted">'+T('報名者出席率 ','Sign-up attendance ')+pct(g.rate)+'</span></div>'+
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+T('日期','Date')+'</th><th>'+T('主題','Topic')+'</th><th>'+T('適用對象','Audience')+'</th><th class="num">'+T('報名／名額','Signed up / cap')+'</th><th class="num">'+T('出席','Present')+'</th></tr></thead><tbody>'+
       (g.rows.length ? g.rows.slice().reverse().map(function(x){ return '<tr data-sid="'+x.s.id+'" style="cursor:pointer;"><td>'+dLabel(x.s.date)+' '+x.s.start+'</td><td><b>'+esc(topicOf(x.s))+'</b></td><td>'+esc(audOf(x.s))+'</td><td class="num">'+x.s.roster.length+' / '+x.s.cap+'</td><td class="num">'+x.p+'</td></tr>'; }).join('') : '<tr><td colspan="5" class="muted">'+T('尚無已點名場次','No sessions with roll call yet')+'</td></tr>')+
-      '</tbody></table></div><p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄（同中心教師課表）。','Mandarin Lounge only records attendance, no class notes.')+'</p>';
+      '</tbody></table></div><p class="note">'+T('Mandarin Lounge 只點名，不填課後紀錄（同中心教師課表）。','Mandarin Lounge only takes roll call, no class notes.')+'</p>';
     document.querySelectorAll('#stats [data-sid]').forEach(function(b){ b.onclick = function(){ openSess(b.dataset.sid); }; });
     return;
   }
@@ -594,7 +594,7 @@ function drawModal(){
   (K==='class' ? stats(s.cid).rows : (K==='one' ? statsOne() : [])).forEach(function(x){ rateOf[x.r.id] = x.rate; });
   var rollable = canRoll(s);
   var opts = K==='lng' ? [['P',T('出席','Present')],['A',T('缺席','Absent')]] : [['P',T('出席','Present')],['L',T('請假','Leave')],['A',T('缺席','Absent')]];
-  var secTtl = K==='lng' ? T('報名學生（化名）與出席（'+rows.length+' 人）','Signed-up learners (alias) & attendance ('+rows.length+')') : (K==='one' ? T('學員與點名','Learner & roll call') : T('學生名單與點名（'+rows.length+' 人）','Students & roll call ('+rows.length+')'));
+  var secTtl = K==='lng' ? T('報名學生（化名）與點名（'+rows.length+' 人）','Signed-up learners (alias) & roll call ('+rows.length+')') : (K==='one' ? T('學員與點名','Learner & roll call') : T('學生名單與點名（'+rows.length+' 人）','Students & roll call ('+rows.length+')'));
   /* Lounge 名單不顯示來源欄（使用者 2026-11-25：來源先不用） */
   var col3 = K==='lng' ? '' : '<th class="num">'+(K==='one' ? T('出席率','Attendance') : T('本班出席率','Attendance'))+'</th>';
   h += '<div class="m-sec"><h5>'+secTtl+(rollable && rows.length>1 ? '<button type="button" class="btn btn-outline btn-sm" id="mAllP">'+T('其餘全部出席','Mark rest present')+'</button>' : '')+'</h5>'+
@@ -605,9 +605,9 @@ function drawModal(){
         opts.map(function(o){ return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" data-r="'+r.id+'" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'"'+(rollable?'':' disabled')+'>'+o[1]+'</button>'; }).join('')+
         '</div></td>'+(K==='lng' ? '' : '<td class="num">'+pct(rateOf[r.id])+'</td>')+'</tr>'; }).join('')+'</tbody></table></div></div>';
 
-  /* 隨堂記錄（Lounge 只勾出席，不填課後紀錄） */
+  /* 隨堂記錄（Lounge 只點名，不填課後紀錄；20261217 由「勾出席」改稱） */
   var canLog = K!=='lng' && !s.off && s.date <= TODAY, vNote = M.draft ? M.draft.note : logTxt(lg,'note',s);
-  if(K==='lng') h += '<p class="note">'+T('Mandarin Lounge 只勾出席，不填課後紀錄。','Mandarin Lounge only records attendance; no class notes.')+'</p>'+(M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>';
+  if(K==='lng') h += '<p class="note">'+T('Mandarin Lounge 只點名，不填課後紀錄。','Mandarin Lounge only takes roll call; no class notes.')+'</p>'+(M.err ? '<div class="errbox">'+M.err+'</div>' : '')+'</div>';
   else h +='<div class="m-sec"><h5>'+T('老師隨堂記錄','Teacher class notes')+'</h5>'+
     '<div class="fld"><label for="mNote">'+T('隨堂記錄','Class notes')+'</label><textarea id="mNote"'+(canLog?'':' disabled')+' placeholder="'+T('課堂狀況、需要追蹤的學生等','How the class went, students to follow up, etc.')+'">'+esc(vNote)+'</textarea></div>'+
     (canLog ? '' : '<div class="small muted" style="margin-top:4px;">'+(s.off ? T('停課堂次不需填寫。','Not needed for a cancelled session.') : T('上課當天起可填寫。','Available from the class day.'))+'</div>')+'</div>'+
@@ -622,7 +622,7 @@ function drawModal(){
   if(leaveOn && K==='class' && !s.off && !s.makeup && s.date > TODAY) left = '<button type="button" class="btn btn-outline btn-sm" id="mLeave">'+T('老師請假','Request leave')+'</button>';
   var mk = s.off ? sessById(s.id+'m') : null;
   if(leaveOn && K==='class' && s.off && s.date > TODAY && !(mk && att(mk))) left = '<button type="button" class="btn btn-outline btn-sm" id="mUnleave">'+T('取消請假','Cancel leave')+'</button>';
-  h += '<div class="m-ft">'+left+'<div class="r"><button type="button" class="btn btn-outline btn-sm" id="mClose">'+T('關閉','Close')+'</button>'+((rollable||canLog) ? '<button type="button" class="btn btn-primary btn-sm" id="mSave">'+(K==='lng' ? T('儲存出席','Save attendance') : T('儲存點名與記錄','Save'))+'</button>' : '')+'</div></div>';
+  h += '<div class="m-ft">'+left+'<div class="r"><button type="button" class="btn btn-outline btn-sm" id="mClose">'+T('關閉','Close')+'</button>'+((rollable||canLog) ? '<button type="button" class="btn btn-primary btn-sm" id="mSave">'+(K==='lng' ? T('儲存點名','Save roll call') : T('儲存點名與記錄','Save'))+'</button>' : '')+'</div></div>';
   $('mBox').innerHTML = h;
 
   $('mX').onclick = closeModal; $('mClose').onclick = closeModal;
